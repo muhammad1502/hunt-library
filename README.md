@@ -50,4 +50,4 @@ Pack content is under [CC BY 4.0](LICENSE-CONTENT). Code in `tools/`, `site/` an
 
 Found a mistake? Open an issue with the pack name and a source.
 
-Made by Muhammad Abdullah from Ninpo.
+Built by Muhammad Abdullah at Ninpo.
