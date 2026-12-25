@@ -1,0 +1,9 @@
+schema/attack.json contains technique names and IDs from MITRE ATT&CK.
+(c) The MITRE Corporation. This work is reproduced and distributed with the permission of
+The MITRE Corporation. https://attack.mitre.org/resources/legal-and-branding/terms-of-use/
+
+schema/ecs.json is derived from the Elastic Common Schema, Copyright Elasticsearch B.V.,
+Apache License 2.0. https://github.com/elastic/ecs
+
+site/fonts/inter.woff2 is Inter, SIL Open Font License 1.1, see site/fonts/inter-LICENSE.txt.
+site/fonts/mono.woff2 is JetBrains Mono, SIL Open Font License 1.1, see site/fonts/mono-LICENSE.txt.

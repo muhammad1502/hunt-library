@@ -1,0 +1,9 @@
+# Site settings. Change these without touching code.
+name: Hunt Library
+headline: Threat hunts for the attacks in the news
+tagline: Each pack covers one current threat, with ES|QL, KQL and Sigma queries, sourced indicators, triage steps and hardening.
+# Full URL of the published site, with a trailing slash. Used in the RSS feed and link previews.
+url: https://muhammad1502.github.io/hunt-library/
+repo: https://github.com/muhammad1502/hunt-library
+# Credit line in the footer. Left out of the site while empty. The owner decides the wording.
+credit: ""

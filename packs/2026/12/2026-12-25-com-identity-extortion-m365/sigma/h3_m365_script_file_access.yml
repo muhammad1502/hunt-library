@@ -1,0 +1,32 @@
+title: SharePoint Or OneDrive Files Read By A Script Client
+id: 4e8a1c7d-2f35-4a96-b0d8-6a9c3b5e7f21
+status: experimental
+description: Detects file access in SharePoint or OneDrive with the user agent of a scripting library. Extortion crews used python-requests to copy files with a stolen identity.
+references:
+  - https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/
+  - https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.collection
+  - attack.t1213.002
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    Workload:
+      - 'SharePoint'
+      - 'OneDrive'
+    Operation:
+      - 'FileAccessed'
+      - 'FileDownloaded'
+    UserAgent|contains:
+      - 'python-requests'
+      - 'aiohttp'
+      - 'Go-http-client'
+      - 'WindowsPowerShell'
+  condition: selection
+falsepositives:
+  - Backup, migration and reporting scripts that run with a user account
+level: medium

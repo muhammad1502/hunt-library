@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-25-mitel-micollab-awv",
+  "title": "Mitel MiCollab attacks that turn a phone server into a path to Active Directory",
+  "date": "2026-12-25",
+  "severity": "critical",
+  "severity_reason": "Eight flaws confirmed as exploited, code execution without a login, and tooling aimed at domain takeover.",
+  "summary": "Attackers exploit the conferencing component of Mitel MiCollab, read its stored credentials and use them against domain controllers. Hunts cover the web requests, the server and Active Directory.",
+  "cves": ["CVE-2026-146888", "CVE-2026-146879", "CVE-2026-146868", "CVE-2026-146859", "CVE-2026-146857", "CVE-2026-155117", "CVE-2026-155111", "CVE-2026-155112", "CVE-2026-133275", "CVE-2026-133303", "CVE-2026-133311", "CVE-2026-133323", "CVE-2026-133324", "CVE-2020-1472", "CVE-2021-4034"],
+  "malware": ["chisel", "PwnKit"],
+  "actors": [],
+  "attack": ["T1190", "T1505.003", "T1059.004", "T1105", "T1552.001", "T1087.002", "T1018", "T1110.004", "T1558.004", "T1068", "T1210", "T1187", "T1572", "T1686", "T1048.003"],
+  "sources": [
+    {"title": "Mitel Product Security Advisory MISA-2026-0015", "publisher": "Mitel", "url": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015", "published": "2026-12-02", "tier": "primary"},
+    {"title": "CISA Adds 10 Known Exploited Vulnerabilities to Catalog", "publisher": "CISA", "url": "https://www.cisa.gov/news-events/alerts/2026/12/18/cisa-adds-10-known-exploited-vulnerabilities-catalog", "published": "2026-12-18", "tier": "primary"},
+    {"title": "MiCollab AWV: from a conference upload to the domain controller", "publisher": "Lupovis", "url": "https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory", "published": "2026-12-14", "tier": "primary"},
+    {"title": "Mitel Product Security Advisory MISA-2026-0012", "publisher": "Mitel", "url": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0012", "published": "2026-11-16", "tier": "primary"},
+    {"title": "4768(S, F): A Kerberos authentication ticket (TGT) was requested", "publisher": "Microsoft", "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768", "published": "undated", "tier": "documentation"}
+  ],
+  "platforms": ["Linux", "Windows", "Network"],
+  "tags": ["exploited-vulnerability", "unified-communications", "web-shell", "active-directory", "edge-device"]
+}

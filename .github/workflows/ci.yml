@@ -1,0 +1,83 @@
+name: Checks and site
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  static:
+    name: Schema, IOCs, defanging, style and Sigma
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.13", cache: pip}
+      - &install
+        run: pip install -q -r requirements.txt
+      - run: python tools/test_tools.py
+      - run: python tools/check.py
+      - run: python tools/sync.py --check
+      - run: python tools/check_sigma.py
+  queries:
+    name: Queries on Elasticsearch ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["8.19.27", "9.6.0"]
+    services:
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:${{ matrix.version }}
+        ports: ["9200:9200"]
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: "false"
+          ES_JAVA_OPTS: -Xms1g -Xmx1g
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - run: python tools/test_queries.py
+  links:
+    name: Links and IOC sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - run: python tools/check_links.py
+  site:
+    name: Build site
+    needs: [static, queries, links]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - run: python tools/build_site.py
+      # The site is public even when the repository is private, so nothing is uploaded until the repository is public.
+      - if: github.ref == 'refs/heads/main' && !github.event.repository.private
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: {path: _site}
+  deploy:
+    name: Publish site
+    needs: site
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

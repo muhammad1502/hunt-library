@@ -1,0 +1,29 @@
+type,value,context,source,first_seen
+ipv4,204.76.203[.]204,Actor server from the November intrusions. Checked a MiCollab version file on 13 December,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-12-11
+ipv4,188.191.144[.]63,Timed test of command injection through the upload file name,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-12-08
+url-path,/awcuser/cgi-bin/vcs_conf_schedule,Upload endpoint abused for code execution. Also used by real conferences,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-12-04
+url-path,/awcuser/cgi-bin/upload_new_docs,Upload endpoint abused to write PHP files. Also used by real conferences,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-12-13
+url-path,/awc/slides/w1.php,Web shell requested after upload,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-12-13
+url-path,/ucs/micollab/version.json,Version check before exploitation. Weak on its own,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-12-08
+cookie,edial_vcs.login,Cookie sent in place of a login on malicious uploads,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-12-13
+user-agent,Python/3.12 aiohttp/3.9.1,Client used for the timed injection test,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-12-08
+file-path,/tmp/r2.sh,Second stage script,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+file-path,/tmp/r2.log,Second stage log,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+file-path,/tmp/rc/recon.txt,Collected system data,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+file-path,/home/e-smith/awc/slides/zl/chroot.log,Tunnel log,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+file-path,/home/e-smith/awc/slides/bind12.out,Results of password tests against a domain controller,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,7ac74ec1bd7df7d31004ec19460b19dc823d1bac612948baf127ec5833a59ad8,"scan1.sh, sends the exploit",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,e2b168a471b9e668e05dc78b0d91f48fc1c4df815050c71ec90f923ae829226e,"mkcand.sh, builds the target list",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,14b14004ff501d6c609dc2a09b63f68bbff92ffbe90d95fdd43ab234717134d9,"r1.sh, collects data from the server",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,e413dba565308435727ef00d8009c88650cf56e71e72b5c7ea4f810971fd8503,"ru.sh, collects data from the server",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,9c03788e52ce81a69c16ae913148cf26682488361e7273763a159e9f8faa94e3,"ru2.sh, collects data from the server",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,7f20cb8f5126bd0611469d918039d9067a320de81156ffdf650ac4130546c626,"ar.sh, AS-REP roasting",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,e11b4b6ce75a5b56058a10656333eeac27b610ebb3ffb284e88cf4df05c5bc64,"dc2.sh, finds domain controllers",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,e90034093c9d49c73c36c92b14411485121ccd9ec2aab97445ff4336016ef10b,"gdm.sh, dumps MiCollab logins",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,239f357b123cadf4143681f70cb27ccf07c1236916b5fac945eb8fc47b97253c,"pt.sh, tries passcodes as domain passwords",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,894b03144681007534ce1bcf90da04c01ab00d16ed56efbcc93a1ef49531fd3c,"rootch.sh, starts the tunnel",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,f08cfc6b46ab31dea2d19fa1793d093c2d7682e2c5e8e72203b2c117997d6d2a,zerologon_fast.py,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,44e83f84a5d5219e2f7c3cf1e4f02489cae81361227f46946abe4b8d8245b879,PwnKit build,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,cca9accd3c1554703ab11eb9c10b146d9d8a84ea165450003200de1ebbc2ac4c,chisel,https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,d2e8c1762da04d98e9b0491d96c50c58e5e49bb54bc2e1e8a7a4c53fdb4ae182,"vbkview, reads Veeam backups",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27
+sha256,86b7012d25faeca497ff5cf1ab525049ba753fba233f155ac0c27d31bfaaadad,"vbkextract, reads Veeam backups",https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory,2026-11-27

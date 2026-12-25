@@ -1,0 +1,35 @@
+title: Mitel MiCollab Post Exploitation Command Lines
+id: 5b0a4c1f-6a53-4c0b-8f0e-9f6f1f2f7d02
+status: experimental
+description: Detects command lines seen after exploitation of the MiCollab conferencing component, such as a hidden slash, a detached script in /tmp or a chisel client.
+references:
+  - https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - attack.command-and-control
+  - attack.t1572
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_hidden_slash:
+    CommandLine|contains: '${PWD:0:1}'
+  selection_detached:
+    CommandLine|contains|all:
+      - 'setsid'
+      - 'nohup'
+      - '/tmp/'
+  selection_tunnel:
+    CommandLine|contains|all:
+      - 'chisel'
+      - ' client '
+  selection_roast:
+    CommandLine|contains: 'GetNPUsers'
+  condition: 1 of selection_*
+falsepositives:
+  - Vendor or administrator scripts that detach jobs from /tmp
+  - Approved use of chisel for remote support
+level: high

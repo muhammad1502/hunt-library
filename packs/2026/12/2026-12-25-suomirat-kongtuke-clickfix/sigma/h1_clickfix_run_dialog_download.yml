@@ -1,0 +1,37 @@
+title: ClickFix Download Command Started From Explorer
+id: 3c1e7a52-6d0b-4b7e-9f5e-0b7a2c9d1e11
+status: experimental
+description: Detects a command shell started by Explorer that downloads a script with curl or bitsadmin, as in ClickFix lures that tell the user to paste a command into the Run dialog.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-12-ClickFix-Campaign-Abuses-Mozilla-Firefox-Binary.txt
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.t1059.003
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_parent:
+    ParentImage|endswith: '\explorer.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\conhost.exe'
+  selection_download:
+    CommandLine|contains:
+      - 'c?rl' # also matches the lure's literal spelling c?rl
+      - 'bitsadmin'
+  selection_style:
+    CommandLine|contains:
+      - '.bat'
+      - '.cmd'
+      - '.cfg'
+      - '/min '
+      - '--headless'
+  condition: all of selection_*
+falsepositives:
+  - Shortcuts that run a download script on purpose
+level: high

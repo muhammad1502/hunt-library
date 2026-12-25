@@ -1,0 +1,37 @@
+type,value,context,source,first_seen
+ipv4,179.43.185[.]226,API requests with python-requests against the tenant (CL-CRI-1116),https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/,
+ipv4,72.128.36[.]36,Exit address during a compliance search (CL-CRI-1116),https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/,
+ipv4,213.210.58[.]97,Proxy used to register apps and change MFA (CL-CRI-1116),https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/,
+user-agent,python-requests/2.28.1,"Client used to copy files. Common library, weak on its own",https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/,
+domain,itkeyhelp[.]com,Server contacted by the malicious browser extension (CL-CRI-1192),https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/,
+domain,passkeyhelpdesk[.]com,"Phishing root domain, Falcon and Helix",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,portalpasskey[.]com,"Phishing root domain, Falcon",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,addssopasskey[.]com,"Phishing root domain, Falcon",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,createssopasskey[.]com,"Phishing root domain, shared template",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,passkeyms[.]com,"Phishing root domain, Pink cluster",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,mysecurepasskey[.]com,"Phishing root domain, Pink and BlackFile clusters",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,passkeydeploy[.]com,"Phishing root domain, Pink",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,oskeysync[.]com,"Phishing root domain, Helix cluster",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,keysyncos[.]com,"Phishing root domain, Helix cluster",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,setupsso[.]com,"Phishing root domain, BlackFile",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,idokta[.]com,"Phishing root domain, BlackFile",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,passkeyuser[.]com,"Phishing root domain, BlackFile",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,passkeyportal[.]com,"Phishing root domain, Helix",https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments,
+domain,mfa-passkey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-04
+domain,new-passkey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-07
+domain,apply-passkey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-08
+domain,mfapasskeysetup[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-10
+domain,confirmpasskey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-12
+domain,startmypasskey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-12
+domain,verify-passkey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-12
+domain,onboardpasskey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-13
+domain,mypasskeyapp[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-15
+domain,fastpasskeys[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-17
+domain,enrollssopasskey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-18
+domain,enroll-passkey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-20
+domain,passkeyconnect[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-20
+domain,deploypasskeys[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-22
+domain,register-passkey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-23
+domain,mypasskeyapps[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-24
+domain,myapps2fa[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-24
+domain,my-passkey[.]com,Phishing root domain with a passkey or MFA theme,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt,2026-08-25

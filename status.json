@@ -1,0 +1,12 @@
+{
+  "schedule_active": false,
+  "last_run": "2026-12-25T20:24:26Z",
+  "last_success": "2026-12-25T20:24:26Z",
+  "packs_written": [],
+  "errors": [],
+  "pack_ids": [
+    "2026-12-25-com-identity-extortion-m365",
+    "2026-12-25-mitel-micollab-awv",
+    "2026-12-25-suomirat-kongtuke-clickfix"
+  ]
+}

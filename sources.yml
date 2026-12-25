@@ -1,0 +1,22 @@
+# Feeds read by tools/collect.py. Add or remove entries here; no code change needed.
+# tier: primary = can be cited. news = triage only, always confirm against a primary source.
+# type: rss (RSS or Atom) or kev (CISA KEV JSON).
+sources:
+  - {name: CISA KEV, type: kev, tier: primary, url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"}
+  - {name: CISA advisories, type: rss, tier: primary, url: "https://www.cisa.gov/cybersecurity-advisories/all.xml"}
+  - {name: Canadian Centre for Cyber Security, type: rss, tier: primary, url: "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=en"}
+  - {name: The DFIR Report, type: rss, tier: primary, url: "https://thedfirreport.com/feed/"}
+  - {name: Microsoft Security, type: rss, tier: primary, url: "https://www.microsoft.com/en-us/security/blog/feed/"}
+  - {name: Google Threat Intelligence, type: rss, tier: primary, url: "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/"}
+  - {name: Unit 42, type: rss, tier: primary, url: "https://unit42.paloaltonetworks.com/feed/"}
+  - {name: Cisco Talos, type: rss, tier: primary, url: "https://blog.talosintelligence.com/rss/"}
+  - {name: Elastic Security Labs, type: rss, tier: primary, url: "https://www.elastic.co/security-labs/rss/feed.xml"}
+  - {name: Sophos, type: rss, tier: primary, url: "https://www.sophos.com/en-us/blog/feed"}
+  - {name: Huntress, type: rss, tier: primary, url: "https://www.huntress.com/blog/rss.xml"}
+  - {name: Red Canary, type: rss, tier: primary, url: "https://redcanary.com/feed/"}
+  - {name: SentinelLabs, type: rss, tier: primary, url: "https://www.sentinelone.com/labs/feed/"}
+  - {name: ESET, type: rss, tier: primary, url: "https://www.welivesecurity.com/en/rss/feed/"}
+  - {name: Check Point Research, type: rss, tier: primary, url: "https://research.checkpoint.com/feed/"}
+  - {name: BleepingComputer, type: rss, tier: news, url: "https://www.bleepingcomputer.com/feed/"}
+  - {name: The Record, type: rss, tier: news, url: "https://therecord.media/feed"}
+  - {name: SecurityWeek, type: rss, tier: news, url: "https://www.securityweek.com/feed/"}

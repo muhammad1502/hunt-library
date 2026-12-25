@@ -1,0 +1,50 @@
+# pySigma pipeline: maps log sources that the stock ecs_windows pipeline does not cover to ECS.
+# Use together with ecs_windows:
+#   sigma convert -t lucene -p ecs_windows -p schema/sigma-ecs.yml packs/.../sigma/
+name: Hunt Library ECS mapping
+priority: 30
+transformations:
+  - id: webserver
+    type: field_name_mapping
+    mapping:
+      cs-method: http.request.method
+      cs-uri-stem: url.path
+      cs-uri-query: url.query
+      cs-user-agent: user_agent.original
+      c-ip: source.ip
+    rule_conditions:
+      - {type: logsource, category: webserver}
+  - id: proxy
+    type: field_name_mapping
+    mapping:
+      cs-method: http.request.method
+      cs-uri-stem: url.path
+      cs-host: url.domain
+      c-useragent: user_agent.original
+    rule_conditions:
+      - {type: logsource, category: proxy}
+  - id: linux_process
+    type: field_name_mapping
+    mapping:
+      Image: process.executable
+      CommandLine: process.command_line
+      ParentImage: process.parent.executable
+      User: user.name
+    rule_conditions:
+      - {type: logsource, product: linux, category: process_creation}
+  - id: m365
+    type: field_name_mapping
+    mapping:
+      Operation: event.action
+      Workload: event.provider
+      UserAgent: user_agent.original
+      UserId: user.id
+      ClientIP: source.ip
+    rule_conditions:
+      - {type: logsource, product: m365}
+  - id: entra_audit
+    type: field_name_mapping
+    mapping:
+      operationName: azure.auditlogs.operation_name
+    rule_conditions:
+      - {type: logsource, product: azure, service: auditlogs}

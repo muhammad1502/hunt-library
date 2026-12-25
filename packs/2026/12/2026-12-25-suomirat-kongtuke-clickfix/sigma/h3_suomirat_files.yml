@@ -1,0 +1,33 @@
+title: SUOMIRAT Loader Or Worm File Created
+id: a2f94d1c-0e6b-4f0d-b8a7-1d5c3e7f9b13
+status: experimental
+description: Detects files that the SUOMIRAT loader and its worm module write, including the launcher placed in Startup folders of other computers.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.persistence
+  - attack.t1547.001
+  - attack.lateral-movement
+  - attack.t1570
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection_worm:
+    TargetFilename|endswith:
+      - '\Startup\ThemeCache.cmd'
+      - '\.vclimg370.tmp'
+      - '\vclimg370-host.exe'
+      - '\vclimg370.bpl'
+  selection_loader:
+    TargetFilename|contains: '\Microsoft\Windows\Themes\'
+    TargetFilename|endswith:
+      - '.exe'
+      - '.bpl'
+      - '.dat'
+  condition: 1 of selection_*
+falsepositives:
+  - Unlikely
+level: high

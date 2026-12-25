@@ -1,0 +1,14 @@
+// H1: Download command pasted into the Run dialog
+process.parent.name : "explorer.exe" and process.name : ("cmd.exe" or "conhost.exe") and process.command_line : (*curl* or *c?rl* or *bitsadmin*)
+
+// H2: Loader running from a user profile folder
+process.executable : (*AppData*Roaming*Microsoft*Windows*Themes*.exe or *AppData*Local*Mozilla*Firefox*Updates*plugin-container.exe) or process.name : "vclreg.exe"
+
+// H3: SUOMIRAT files written to disk or to a remote profile
+file.name : ("vclreg.exe" or "ThemeCache.cmd" or vclx370.* or *vclimg370*) or file.path : *Explorer*b0*thumbcache_idx.db
+
+// H4: ThemeCache value in a Run key
+registry.path : *CurrentVersion*Run*ThemeCache
+
+// H6: Delivery and command paths in proxy logs
+url.path : ("/agent/v2/handshake" or "/agent/v2/beacon" or "/agent/v2/task-ack" or /agent/v2/result* or /ue/c/* or /ue/x/* or /ue/b/*)

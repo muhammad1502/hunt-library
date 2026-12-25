@@ -1,0 +1,28 @@
+"""Self-checks for the parts where a silent mistake would publish something harmful or wrong."""
+import datetime as dt
+
+from collect import covered_by, score, when
+from common import live_indicators, refang, sections
+
+# Defanging: live values are found, defanged values and look-alikes are not.
+for live in ["see http://bad.example.com/x", "evil.com", "a.b.evil.top", "at 8.8.8.8 now", "`evil.net`", "(evil.org)", "evil.com."]:
+    assert live_indicators(live), live
+for safe in ["evil[.]com", "hxxp://evil[.]com/x", "1.2.3[.]4", "process.name", "dns.question.name", "host.name", "event.code", "10.3.0.18",
+             "192.0.2.10", "version 9.9.9.9", "iocs.csv", "vclreg.exe", "a.sh", "logs-endpoint.events.process-*", "ASP.NET", "file.path"]:
+    assert not live_indicators(safe), (safe, live_indicators(safe))
+assert refang("hxxps://evil[.]com/a") == "https://evil.com/a"
+
+# Headings inside code are not sections.
+assert list(sections("## A\n```\n## no\n```\n## B\n")) == ["A", "B"]
+
+# Dates from both feed styles, and the duplicate check by CVE, name and URL.
+assert when("Fri, 25 Dec 2026 10:00:00 +0000") == when("2026-12-25T10:00:00Z") == dt.datetime(2026, 12, 25, 10, tzinfo=dt.timezone.utc)
+assert when("not a date") is None
+pack = {"id": "p", "cves": ["CVE-2026-1111"], "malware": ["FakeRAT"], "actors": ["Helix"], "sources": [{"url": "https://a.test/1"}]}
+item = lambda title, text="", url="": {"title": title, "text": text, "url": url, "tier": "news"}
+assert covered_by(item("x", "about CVE-2026-1111"), [pack]) == "p"
+assert covered_by(item("New fakerat campaign"), [pack]) == "p"
+assert covered_by(item("x", url="https://a.test/1"), [pack]) == "p"
+assert covered_by(item("CVE-2026-11112 and FakeRATs"), [pack]) is None
+assert score(item("Windows flaw actively exploited")) > score(item("Loader analysis")) > score(item("Company buys company"))
+print("ok")

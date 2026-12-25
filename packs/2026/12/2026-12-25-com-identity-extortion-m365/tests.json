@@ -1,0 +1,475 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "method added 12 minutes after first use of an address",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "@timestamp": -60
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.auditlogs.operation_name": "User registered security info",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "Ana@example.test",
+      "@timestamp": -48
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "user on a known address changes phone",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.outcome": "success",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "@timestamp": -20000
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.outcome": "success",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "@timestamp": -60
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "event.outcome": "success",
+      "source.ip": "10.1.1.5",
+      "azure.auditlogs.operation_name": "User registered security info",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ana@example.test",
+      "@timestamp": -48
+     }
+    ]
+   },
+   {
+    "name": "sign-in from a new address without changes",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.8",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "@timestamp": -60
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "one address, two employees",
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.auditlogs.operation_name": "User registered security info",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ana@example.test",
+      "@timestamp": -60
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.auditlogs.operation_name": "User registered security info",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "bo@example.test",
+      "@timestamp": -50
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "two employees at two addresses",
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.auditlogs.operation_name": "User registered security info",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ana@example.test",
+      "@timestamp": -60
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "event.outcome": "success",
+      "source.ip": "203.0.113.9",
+      "azure.auditlogs.operation_name": "User registered security info",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "bo@example.test",
+      "@timestamp": -50
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "python-requests reads 80 files",
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "FileAccessed",
+      "source.ip": "198.51.100.7",
+      "user_agent.original": "python-requests/2.28.1",
+      "o365.audit.ObjectId": "https://example.test/f{n}.docx",
+      "user.id": "ana@example.test",
+      "@timestamp": -90,
+      "_repeat": 80
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "browser user opens many files",
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "FileAccessed",
+      "source.ip": "10.1.1.5",
+      "user_agent.original": "Mozilla/5.0 Firefox/146.0",
+      "o365.audit.ObjectId": "https://example.test/f{n}.docx",
+      "user.id": "ana@example.test",
+      "@timestamp": -90,
+      "_repeat": 80
+     }
+    ]
+   },
+   {
+    "name": "small script",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "FileAccessed",
+      "source.ip": "10.1.1.5",
+      "user_agent.original": "python-requests/2.32.0",
+      "o365.audit.ObjectId": "https://example.test/f{n}.docx",
+      "user.id": "ana@example.test",
+      "@timestamp": -90,
+      "_repeat": 5
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "site admin added from a new address",
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "PageViewed",
+      "source.ip": "10.1.1.5",
+      "user_agent.original": "Mozilla/5.0 Firefox/146.0",
+      "user.id": "ana@example.test",
+      "@timestamp": -20000,
+      "_repeat": 1
+     },
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "SiteCollectionAdminAdded",
+      "source.ip": "198.51.100.7",
+      "user_agent.original": "python-requests/2.28.1",
+      "user.id": "ana@example.test",
+      "@timestamp": -60,
+      "_repeat": 1
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "administrator on the usual address",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "PageViewed",
+      "source.ip": "10.1.1.5",
+      "user_agent.original": "Mozilla/5.0 Firefox/146.0",
+      "user.id": "ana@example.test",
+      "@timestamp": -20000,
+      "_repeat": 1
+     },
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "SiteCollectionAdminAdded",
+      "source.ip": "10.1.1.5",
+      "user_agent.original": "Mozilla/5.0 Firefox/146.0",
+      "user.id": "ana@example.test",
+      "@timestamp": -60,
+      "_repeat": 1
+     }
+    ]
+   },
+   {
+    "name": "normal page view",
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "PageViewed",
+      "source.ip": "198.51.100.8",
+      "user_agent.original": "Mozilla/5.0 Firefox/146.0",
+      "user.id": "ana@example.test",
+      "@timestamp": -60,
+      "_repeat": 1
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "AES user suddenly gets an RC4 ticket",
+    "events": [
+     {
+      "_index": "logs-system.security-*",
+      "event.code": "4768",
+      "winlog.channel": "Security",
+      "winlog.event_id": "4768",
+      "source.ip": "10.1.1.5",
+      "_repeat": 10,
+      "winlog.event_data.TargetUserName": "ana",
+      "winlog.event_data.Status": "0x0",
+      "winlog.event_data.TicketEncryptionType": "0x12"
+     },
+     {
+      "_index": "logs-system.security-*",
+      "event.code": "4768",
+      "winlog.channel": "Security",
+      "winlog.event_id": "4768",
+      "source.ip": "10.1.1.77",
+      "_repeat": 1,
+      "winlog.event_data.TargetUserName": "ana",
+      "winlog.event_data.Status": "0x0",
+      "winlog.event_data.TicketEncryptionType": "0x17"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "AES only, and a computer account with RC4",
+    "events": [
+     {
+      "_index": "logs-system.security-*",
+      "event.code": "4768",
+      "winlog.channel": "Security",
+      "winlog.event_id": "4768",
+      "source.ip": "10.1.1.5",
+      "_repeat": 10,
+      "winlog.event_data.TargetUserName": "ana",
+      "winlog.event_data.Status": "0x0",
+      "winlog.event_data.TicketEncryptionType": "0x12"
+     },
+     {
+      "_index": "logs-system.security-*",
+      "event.code": "4768",
+      "winlog.channel": "Security",
+      "winlog.event_id": "4768",
+      "source.ip": "10.1.1.9",
+      "_repeat": 1,
+      "winlog.event_data.TargetUserName": "OLDNAS$",
+      "winlog.event_data.Status": "0x0",
+      "winlog.event_data.TicketEncryptionType": "0x17"
+     }
+    ]
+   },
+   {
+    "name": "old account that always uses RC4",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-system.security-*",
+      "event.code": "4768",
+      "winlog.channel": "Security",
+      "winlog.event_id": "4768",
+      "source.ip": "10.1.1.9",
+      "_repeat": 10,
+      "winlog.event_data.TargetUserName": "svc-scan",
+      "winlog.event_data.Status": "0x0",
+      "winlog.event_data.TicketEncryptionType": "0x17"
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "ZIP saved by Edge, then unpacked in Explorer",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "host.os.type": "windows",
+      "user.name": "ana",
+      "process.name": "msedge.exe",
+      "file.path": "C:\\Users\\ana\\Downloads\\helper.zip",
+      "@timestamp": -60
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "host.os.type": "windows",
+      "user.name": "ana",
+      "process.name": "explorer.exe",
+      "file.path": "C:\\Users\\ana\\Downloads\\helper\\manifest.json",
+      "@timestamp": -57
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "extension installed from the store",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "host.os.type": "windows",
+      "user.name": "ana",
+      "process.name": "msedge.exe",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Extensions\\abc\\1.0\\manifest.json",
+      "@timestamp": -60
+     }
+    ]
+   },
+   {
+    "name": "ZIP with documents",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "host.os.type": "windows",
+      "user.name": "ana",
+      "process.name": "msedge.exe",
+      "file.path": "C:\\Users\\ana\\Downloads\\report.zip",
+      "@timestamp": -60
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "host.os.type": "windows",
+      "user.name": "ana",
+      "process.name": "explorer.exe",
+      "file.path": "C:\\Users\\ana\\Downloads\\report\\q3.xlsx",
+      "@timestamp": -57
+     }
+    ]
+   }
+  ]
+ },
+ "H7": {
+  "hit": [
+   {
+    "name": "victim named subdomain",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "dns.question.name": "@refang:examplecorp.createssopasskey[.]com"
+     }
+    ]
+   },
+   {
+    "name": "hyphenated root",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "dns.question.name": "@refang:examplecorp.enroll-passkey[.]com"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal sign-in names",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "dns.question.name": "@refang:login.microsoftonline[.]com"
+     },
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "dns.question.name": "@refang:sso.example[.]com"
+     },
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "dns.question.name": "@refang:passkey[.]com"
+     }
+    ]
+   }
+  ]
+ },
+ "H8": {
+  "hit": [
+   {
+    "name": "tenant access from a listed address",
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "FileAccessed",
+      "source.ip": "@refang:179.43.185[.]226"
+     }
+    ]
+   },
+   {
+    "name": "subdomain of a listed root",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "dns.question.name": "@refang:examplecorp.passkeyhelpdesk[.]com"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "unrelated address and name",
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "event.provider": "SharePoint",
+      "event.action": "FileAccessed",
+      "source.ip": "198.51.100.7"
+     },
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "dns.question.name": "@refang:helpdesk[.]com"
+     }
+    ]
+   }
+  ]
+ }
+}

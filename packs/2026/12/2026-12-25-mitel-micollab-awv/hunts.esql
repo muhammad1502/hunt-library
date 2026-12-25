@@ -1,0 +1,86 @@
+// H1: AWV upload followed by a script request in the slides folder
+FROM logs-apache.access-*, logs-nginx.access-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path)
+| EVAL upload = CASE(http.request.method == "POST" AND path RLIKE """.*/awcuser/cgi-bin/(vcs_conf_schedule|upload_new_docs).*""", 1, 0),
+       script = CASE(path RLIKE """.*/awc/slides/.*\.(php[0-9]?|phtml|sh|cgi|pl)""", 1, 0),
+       version_check = CASE(path LIKE "*/ucs/micollab/version.json", 1, 0),
+       internal = CIDR_MATCH(source.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+| WHERE upload + script + version_check > 0
+| STATS uploads = SUM(upload), script_requests = SUM(script), version_checks = SUM(version_check),
+        paths = VALUES(path), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, internal
+| WHERE script_requests > 0 OR (uploads > 0 AND version_checks > 0 AND NOT internal)
+| SORT script_requests DESC, uploads DESC
+
+// H2: Attack tooling started on the MiCollab server
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux"
+| EVAL cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    cmd LIKE "*${pwd:0:1}*", "slash hidden with a PWD substring",
+    cmd RLIKE """.*(setsid|nohup).*/tmp/[^ ]+\.sh.*""", "script detached from /tmp",
+    cmd RLIKE """.*chisel.* client .*""", "chisel tunnel client",
+    cmd RLIKE """.*iptables.*(-a|-i) input.*--dport 445.*accept.*""", "firewall opened for SMB",
+    cmd RLIKE """.*(getnpusers|zerologon|petitpotam|dfscoerce|shadowcoerce|printerbug).*""", "Active Directory attack tool",
+    cmd RLIKE """.*(cat|cp|tar|grep) .*/etc/masldap.*""", "directory root password read",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.name), first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H3: AS-REP roasting of a user list from one address
+FROM logs-system.security-*, logs-windows.forwarded-*
+| WHERE @timestamp > NOW() - 60 days AND event.code == "4768"
+| EVAL roasted = CASE(winlog.event_data.PreAuthType == "0" AND winlog.event_data.Status == "0x0", 1, 0),
+       unknown_user = CASE(winlog.event_data.Status == "0x6", 1, 0)
+| WHERE roasted + unknown_user > 0
+| STATS roasted = SUM(roasted), unknown_users = SUM(unknown_user),
+        accounts = COUNT_DISTINCT(winlog.event_data.TargetUserName),
+        names = VALUES(winlog.event_data.TargetUserName),
+        first_seen = MIN(@timestamp) BY source.ip, hour = BUCKET(@timestamp, 1 hour)
+| WHERE accounts >= 5 AND roasted >= 1
+| SORT accounts DESC
+
+// H4: One password try per user from one address
+FROM logs-system.security-*, logs-windows.forwarded-*
+| WHERE @timestamp > NOW() - 60 days AND event.code IN ("4625", "4771") AND source.ip IS NOT NULL
+| STATS failures = COUNT(*), users = COUNT_DISTINCT(winlog.event_data.TargetUserName),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, window = BUCKET(@timestamp, 1 hour)
+| EVAL tries_per_user = ROUND(TO_DOUBLE(failures) / users, 1)
+| WHERE users >= 15 AND tries_per_user <= 2
+| SORT users DESC
+
+// H5: MiCollab server reaching Windows services
+FROM logs-endpoint.events.network-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days
+  AND source.ip == TO_IP("192.0.2.10") // replace with the address of your MiCollab server
+  AND destination.port IN (88, 135, 139, 389, 445, 636, 3389, 5985)
+| EVAL ldap_target = CASE(destination.port IN (389, 636), TO_STRING(destination.ip), null)
+| STATS connections = COUNT(*), ports = VALUES(destination.port), targets = COUNT_DISTINCT(destination.ip),
+        ldap_targets = COUNT_DISTINCT(ldap_target), target_list = VALUES(destination.ip),
+        windows_service = MAX(CASE(destination.port IN (389, 636), 0, 1)),
+        first_seen = MIN(@timestamp) BY source.ip
+| WHERE windows_service == 1 OR ldap_targets >= 5
+
+// H6: Published indicators
+FROM logs-endpoint.events.*, logs-apache.access-*, logs-nginx.access-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256)
+| WHERE src IN ("204.76.203[.]204", "188.191.144[.]63")
+  OR dst IN ("204.76.203[.]204", "188.191.144[.]63")
+  OR sha256 IN (
+    "7ac74ec1bd7df7d31004ec19460b19dc823d1bac612948baf127ec5833a59ad8",
+    "14b14004ff501d6c609dc2a09b63f68bbff92ffbe90d95fdd43ab234717134d9",
+    "e413dba565308435727ef00d8009c88650cf56e71e72b5c7ea4f810971fd8503",
+    "9c03788e52ce81a69c16ae913148cf26682488361e7273763a159e9f8faa94e3",
+    "7f20cb8f5126bd0611469d918039d9067a320de81156ffdf650ac4130546c626",
+    "e11b4b6ce75a5b56058a10656333eeac27b610ebb3ffb284e88cf4df05c5bc64",
+    "894b03144681007534ce1bcf90da04c01ab00d16ed56efbcc93a1ef49531fd3c",
+    "44e83f84a5d5219e2f7c3cf1e4f02489cae81361227f46946abe4b8d8245b879",
+    "cca9accd3c1554703ab11eb9c10b146d9d8a84ea165450003200de1ebbc2ac4c")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, src, dst, sha256
+| SORT first_seen

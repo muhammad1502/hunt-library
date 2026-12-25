@@ -1,0 +1,26 @@
+title: Kerberos Ticket Granting Ticket Issued With RC4
+id: 61c0d5a8-7b9e-4f42-a3c6-9d8e2f1b5a23
+status: experimental
+description: Detects a successful ticket request for a user account that uses RC4. A request made with a stolen NTLM hash looks like this in domains where users normally get AES tickets.
+references:
+  - https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.lateral-movement
+  - attack.t1550.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4768
+    Status: '0x0'
+    TicketEncryptionType: '0x17'
+  filter_machine:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine
+falsepositives:
+  - Old systems and service accounts that support only RC4
+level: medium

@@ -1,0 +1,11 @@
+// H1: MFA method added within an hour of the first sign-in from an address
+azure.auditlogs.operation_name : "User registered security info"
+
+// H3: Script reads many SharePoint or OneDrive files
+event.provider : ("SharePoint" or "OneDrive") and event.action : ("FileAccessed" or "FileDownloaded") and user_agent.original : (*python-requests* or *aiohttp* or *Go-http-client* or *WindowsPowerShell*)
+
+// H4: Site admin rights or content search from an address new to the user
+event.action : ("SiteCollectionAdminAdded" or "SearchCreated" or "SearchStarted" or "SearchExported" or "SearchExportDownloaded")
+
+// H5: RC4 ticket requests that suggest a stolen NTLM hash
+event.code : "4768" and winlog.event_data.Status : "0x0" and winlog.event_data.TicketEncryptionType : "0x17" and not winlog.event_data.TargetUserName : *$

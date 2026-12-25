@@ -1,0 +1,26 @@
+title: Kerberos Ticket Issued Without Pre-Authentication
+id: 9f3c5d7e-1b2a-4d64-8c1b-3e7a5d9b4c03
+status: experimental
+description: Detects a successful ticket request for an account that does not need Kerberos pre-authentication. MiCollab attackers request these tickets for every user name found on the phone server and crack them offline.
+references:
+  - https://www.lupovis.io/blog/mitel-micollab-awv-exploitation-active-directory
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.credential-access
+  - attack.t1558.004
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4768
+    PreAuthType: 0
+    Status: '0x0'
+  filter_machine:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine
+falsepositives:
+  - Service accounts that have pre-authentication turned off on purpose
+level: medium

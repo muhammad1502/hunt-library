@@ -1,0 +1,266 @@
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+/* Sized to match Inter, so text does not shift when the font arrives. */
+@font-face{font-family:"Inter Fallback";src:local("Arial"),local("Liberation Sans");ascent-override:90.49%;descent-override:22.56%;line-gap-override:0%;size-adjust:107.06%}
+
+:root{
+  color-scheme:light dark;
+  /* The palette. Every other colour is a mix of these four and white. */
+  --ink:#1b262c;--deep:#0f4c75;--mid:#3282b8;--pale:#bbe1fa;
+  --bg:light-dark(#fff,var(--ink));
+  --surface:light-dark(color-mix(in srgb,var(--pale) 22%,#fff),color-mix(in srgb,var(--mid) 13%,var(--ink)));
+  --fill:light-dark(color-mix(in srgb,var(--pale) 55%,#fff),color-mix(in srgb,var(--mid) 30%,var(--ink)));
+  --raised:light-dark(#fff,color-mix(in srgb,var(--mid) 20%,var(--ink)));
+  --text:light-dark(var(--ink),color-mix(in srgb,var(--pale) 25%,#fff));
+  --quiet:light-dark(color-mix(in srgb,var(--ink) 74%,var(--pale)),color-mix(in srgb,var(--pale) 80%,var(--ink)));
+  --line:light-dark(color-mix(in srgb,var(--deep) 16%,#fff),color-mix(in srgb,var(--pale) 18%,var(--ink)));
+  --edge:light-dark(color-mix(in srgb,var(--deep) 60%,#fff),color-mix(in srgb,var(--pale) 55%,var(--ink)));
+  --thumb:light-dark(#fff,color-mix(in srgb,var(--mid) 62%,var(--ink)));
+  --accent:light-dark(var(--deep),var(--pale));--on-accent:light-dark(#fff,var(--ink));
+  --accent-hover:light-dark(color-mix(in srgb,var(--deep) 82%,var(--ink)),#fff);
+  --string:light-dark(color-mix(in srgb,var(--mid) 72%,var(--ink)),color-mix(in srgb,var(--mid) 45%,var(--pale)));
+  --focus:light-dark(var(--mid),var(--pale));
+  --shadow:0 12px 32px color-mix(in srgb,var(--deep) 22%,transparent),0 2px 6px color-mix(in srgb,var(--deep) 14%,transparent);
+  --round:18px;--pill:999px;--gutter:20px;--nav:52px;
+  /* Material 3 emphasized decelerate for things that arrive, standard for things that move. */
+  --arrive:cubic-bezier(.05,.7,.1,1);--move:cubic-bezier(.2,0,0,1);
+  --quick:.15s;--steady:.3s;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-contrast:more){:root{--quiet:var(--text);--line:var(--edge)}}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--nav) + 24px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.55 Inter,"Inter Fallback",sans-serif;font-optical-sizing:auto;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2,h3{font-weight:650;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(36px,5.6vw,60px);line-height:1.06;letter-spacing:-.03em;max-width:18ch}
+h2{font-size:clamp(26px,3vw,32px);line-height:1.15}
+h3{font-size:21px;line-height:1.3;letter-spacing:-.012em}
+p{text-wrap:pretty}
+a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);transition:text-decoration-color var(--quick)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1080px,100% - 2*var(--gutter));margin-inline:auto}
+.quiet{color:var(--quiet)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:12px;top:8px;z-index:9;padding:8px 16px;border-radius:var(--pill);background:var(--accent);color:var(--on-accent)}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* The blur sits on ::before: on the header it would trap the fixed menus inside it. */
+.top{position:sticky;top:0;z-index:5;height:var(--nav)}
+.top::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px)}
+.top nav{position:relative;height:100%;display:flex;align-items:center;gap:8px}
+.top a{color:var(--text);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.top a:hover{color:var(--accent)}
+.brand{font-weight:650;letter-spacing:-.01em;margin-right:auto}
+.links{display:flex;gap:24px;margin-right:12px;transition:opacity var(--quick)}
+
+/* Search opens out of its icon. clip-path keeps it off the layout. */
+.find{position:relative;width:44px;height:44px}
+.find input[type=search]{position:absolute;right:0;top:2px;width:44px;min-height:40px;padding-right:44px;clip-path:inset(0 0 0 max(0px,100% - 44px) round var(--pill));border-color:transparent;background:transparent;cursor:pointer;transition:clip-path var(--steady) var(--arrive),width 0s var(--steady),background var(--quick)}
+.find input::placeholder{opacity:0;transition:opacity var(--quick)}
+.find:hover input[type=search]{background:var(--fill)}
+.find:focus-within input[type=search]{width:264px;transition:clip-path var(--steady) var(--arrive),background var(--quick);clip-path:inset(0 round var(--pill));background:var(--raised);border-color:var(--edge);cursor:text}
+.find:focus-within input::placeholder{opacity:1}
+.find svg{position:absolute;right:13px;top:13px;pointer-events:none}
+.top nav:has(.find:focus-within) .links{opacity:0;pointer-events:none}
+
+/* Theme switch: the thumb squashes while pressed, then slides. */
+.switch{width:52px;height:32px;min-height:0;padding:0;border-radius:var(--pill);border:0;background:var(--fill);position:relative;cursor:pointer}
+.switch::after{content:"";position:absolute;inset:-6px 0}
+.switch i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;transform-origin:left;transition:translate var(--steady) var(--move),width var(--quick) var(--move)}
+.switch svg{width:14px;height:14px;grid-area:1/1}
+.switch .moon{opacity:0}
+.switch:active i{width:30px}
+.switch[aria-checked=true] i{translate:20px}
+.switch[aria-checked=true]:active i{translate:14px}
+.switch[aria-checked=true] .moon{opacity:1}.switch[aria-checked=true] .sun{opacity:0}
+html:not(.js) :is(.switch,.filters,.copy,.showall){display:none}
+
+.button,.menu-button,.copy,input[type=search]{font:inherit;font-size:16px;min-height:44px;border-radius:var(--pill);border:1px solid var(--edge);background:var(--raised);color:var(--text)}
+.button,.menu-button,.copy{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;font-weight:550;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background var(--quick),scale var(--quick)}
+:is(.button,.menu-button,.copy):hover{background:var(--fill)}
+:is(.button,.menu-button,.copy):active{scale:.97}
+.button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;width:max-content;max-width:100%;margin-top:28px}
+input[type=search]{width:100%;padding:0 20px;appearance:none}
+input::placeholder{color:var(--quiet);opacity:1}
+
+/* One sliding pill for every "pick one of these": severity, query language, page contents. */
+.pick{position:relative;isolation:isolate;display:inline-flex;padding:4px;border-radius:var(--pill);background:var(--fill)}
+.pick :is(label,button){font:inherit;font-size:15px;font-weight:550;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;border:0;border-radius:var(--pill);background:none;color:var(--quiet);cursor:pointer;white-space:nowrap;transition:color var(--quick)}
+.pick :is(label:has(:checked),[aria-selected=true]){color:var(--text)}
+.pick :is(label,button):hover{color:var(--text)}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:1px}
+.glide{position:absolute;z-index:-1;left:0;top:0;border-radius:var(--pill);background:var(--thumb);box-shadow:0 1px 4px color-mix(in srgb,var(--deep) 24%,transparent)}
+.ready .glide{transition:translate var(--steady) var(--move),width var(--steady) var(--move),height var(--steady) var(--move)}
+
+/* Menus grow out of the button that opened them. app.js sets the position and origin. */
+[popover]{color:inherit;border:0;margin:0;inset:auto}
+.menu{position:fixed;padding:8px;border-radius:var(--round);background:var(--raised);box-shadow:var(--shadow),0 0 0 1px var(--line);overflow-y:auto;overscroll-behavior:contain;min-width:200px;max-width:min(400px,100vw - 2*var(--gutter));opacity:0;scale:.9;transition:opacity var(--quick),scale var(--quick) var(--move),overlay var(--quick) allow-discrete,display var(--quick) allow-discrete}
+.menu:popover-open{opacity:1;scale:1;transition-duration:var(--quick),var(--steady),var(--steady),var(--steady);transition-timing-function:linear,var(--arrive)}
+@starting-style{.menu:popover-open{opacity:0;scale:.9}}
+.menu label{text-wrap:pretty;display:flex;align-items:baseline;gap:12px;min-height:44px;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.5;cursor:pointer}
+.menu label:hover{background:var(--fill)}
+.menu label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:-3px}
+.menu input{position:absolute;opacity:0}
+.menu label:has(:checked){background:var(--accent);color:var(--on-accent)}
+.menu b{flex:none;font-weight:600;white-space:nowrap}
+.menu-button svg{width:16px;height:16px;transition:rotate var(--steady) var(--move)}
+.menu-button:has(+.menu:popover-open) svg{rotate:180deg}
+.menu-button.set{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+.sev{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:var(--pill);font-size:14px;font-weight:600;border:1px solid var(--edge)}
+.sev.critical{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sev.high{background:var(--fill);border-color:var(--fill);color:var(--text)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:15px;color:var(--quiet)}
+
+.intro{padding:72px 0 56px}
+.intro .lede{font-size:clamp(18px,2vw,21px);line-height:1.45;color:var(--quiet);max-width:56ch;margin-top:20px}
+.intro .facts{margin-top:20px;font-size:15px;color:var(--quiet)}
+
+/* The newest pack leads the page, in the brand blue in both themes. */
+.lead{color-scheme:dark;background:var(--deep);color:#fff;border-radius:var(--round);display:grid;grid-template-columns:1fr 1fr;overflow:hidden;--focus:var(--pale)}
+.lead>div{padding:40px;display:flex;flex-direction:column;align-items:flex-start}
+.lead .meta,.lead p{color:var(--pale)}
+.lead .sev{background:var(--pale);border-color:var(--pale);color:var(--ink)}
+.lead h2{margin:20px 0 12px}
+.lead .button{margin-top:auto}
+.lead p:not(.meta){margin-bottom:32px}
+.lead pre{background:color-mix(in srgb,var(--deep) 32%,var(--ink));padding:40px 32px 0;color:color-mix(in srgb,var(--pale) 25%,#fff)}
+.lead code{display:block;max-height:400px;overflow:hidden;
+  /* Eased stops: a straight two-stop fade shows a visible band. */
+  mask-image:linear-gradient(#000 48%,rgb(0 0 0/.92) 58%,rgb(0 0 0/.72) 68%,rgb(0 0 0/.42) 80%,rgb(0 0 0/.14) 92%,transparent)}
+
+.filters{display:grid;gap:16px;margin:64px 0 0}
+.filters .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.filters .row .pick{margin-right:auto}
+.result{display:flex;align-items:center;gap:20px;min-height:44px;margin:40px 0 8px}
+.day{margin:0 0 32px}
+.day>h3{font-size:15px;font-weight:550;letter-spacing:0;color:var(--quiet);padding:12px 0}
+.day ul{list-style:none;padding:0}
+/* The hover fill reaches past the text on both sides, so the text never moves. */
+.item{position:relative;padding:24px 0;isolation:isolate;border-top:1px solid var(--line)}
+.item::before{content:"";position:absolute;z-index:-1;inset:-1px -20px;border-radius:var(--round);background:var(--surface);opacity:0;transition:opacity var(--quick)}
+.item:hover::before,.item:focus-within::before{opacity:1}
+.item a{color:inherit;text-decoration:none}
+.item a::after{content:"";position:absolute;inset:0 -20px;border-radius:var(--round)}
+.item a:focus-visible{outline:0}.item a:focus-visible::after{outline:3px solid var(--focus)}
+.item h4{font-size:21px;line-height:1.3;font-weight:650;letter-spacing:-.012em;margin:12px 0 4px;text-wrap:balance}
+.item p:not(.meta){color:var(--quiet);max-width:72ch}
+.none{padding:32px 0 64px;color:var(--quiet)}
+
+.how{margin-top:72px;background:var(--surface);padding:72px 0}
+.how .wrap{display:grid;grid-template-columns:1fr 2fr;gap:24px 48px}
+.how ol{list-style:none;padding:0;counter-reset:n;display:grid;gap:24px}
+.how li{counter-increment:n;display:grid;grid-template-columns:32px 1fr;font-size:17px;max-width:64ch}
+.how li::before{content:counter(n);font-weight:650;color:var(--accent)}
+.how li b{font-weight:650}
+.how .actions{grid-column:2;margin:8px 0 0 32px}
+
+.pack .intro{padding:40px 0 48px;border-bottom:1px solid var(--line)}
+.pack h1{font-size:clamp(32px,4.4vw,48px);max-width:24ch;margin-top:16px;view-transition-name:pack-title}
+.split{display:grid;grid-template-columns:184px minmax(0,1fr);gap:56px;padding-top:48px}
+.split article>:is(p,ul,ol){max-width:70ch}
+.split article>:is(p,ul,ol,.note){margin:0 0 16px}
+.split article>:is(ul,ol){padding-left:22px}
+.split article li{margin-bottom:8px}.split article li::marker{color:var(--quiet)}
+.split article h2{margin:64px 0 16px}.split article>h2:first-child{margin-top:0}
+.split article h3{margin:48px 0 12px}
+strong{font-weight:650}
+.toc-bar{display:none}
+@media(min-width:861px){
+  .toc{display:block;position:sticky;top:calc(var(--nav) + 24px);align-self:start;isolation:isolate;background:none;overflow:visible;padding:0;margin-left:-16px;min-width:0;max-width:none;opacity:1;scale:none;box-shadow:none}
+  .toc .glide{background:var(--fill);box-shadow:none}
+}
+.toc ul{list-style:none;padding:0}
+.toc a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--pill);color:var(--quiet);text-decoration:none;font-size:15px}
+.toc a:hover,.toc a[aria-current]{color:var(--text)}
+
+code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"zero"}
+code{font-size:.86em;overflow-wrap:anywhere}
+:is(p,li,td)>code{background:var(--surface);padding:2px 6px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+td>code{background:none;padding:0}
+pre{margin:0;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+pre code{font-size:inherit}
+/* A wrapped line hangs under its own start, so long queries stay readable without sideways scrolling. */
+pre span{display:block;padding-left:4ch;text-indent:-4ch}
+pre b{font-weight:650;color:var(--accent)}
+pre i{font-style:normal;color:var(--string)}
+pre s{text-decoration:none;color:var(--quiet)}
+.lead pre b{color:var(--pale)}.lead pre i{color:color-mix(in srgb,var(--mid) 45%,var(--pale))}
+.query{background:var(--surface);border-radius:var(--round);margin:20px 0}
+.query .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px}
+.query .panel{padding:8px 24px 24px}
+.query .note{font-size:15px;color:var(--quiet);margin-bottom:12px}
+.query .only{padding-left:12px;font-size:15px;font-weight:550}
+.js .query .panel:not(.on){display:none}
+.copy{min-height:36px;font-size:15px;padding:0 16px;min-width:104px}
+.copy svg{width:16px;height:16px}
+.copy .tick path{stroke-dasharray:24;stroke-dashoffset:24}
+.copy .tick,.copy.done .sheet{display:none}.copy.done .tick{display:block}
+.copy.done .tick path{animation:draw var(--steady) var(--move) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5;margin:20px 0}
+th,td{text-align:left;vertical-align:top;padding:12px 20px 12px 0;border-bottom:1px solid var(--line)}
+th{color:var(--quiet);font-weight:550}
+td:first-child{white-space:nowrap}
+.js .cut .extra{display:none}
+.iocs{table-layout:fixed}.iocs th:nth-child(1){width:100px}.iocs th:nth-child(2){width:42%}.iocs th:nth-child(4){width:120px}
+
+footer{padding:40px 0 48px;font-size:15px;color:var(--quiet)}
+.how+footer{border-top:0}
+.pack footer{margin-top:72px;border-top:1px solid var(--line)}
+footer p{margin-bottom:8px;max-width:70ch}
+footer nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-bottom:12px}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
+
+/* A pack opens from the title that was clicked, and the theme spreads from its switch. */
+@view-transition{navigation:auto}
+::view-transition-group(pack-title){animation-duration:.4s;animation-timing-function:var(--move)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+.spreading::view-transition-old(root),.spreading::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.spreading .pack h1,.spreading.js h1{view-transition-name:none}
+
+@media(max-width:860px){
+  .lead{grid-template-columns:1fr}
+  .lead>div{padding:28px 24px}.lead pre{padding:24px 24px 0}.lead code{max-height:196px}
+  .how .wrap{grid-template-columns:1fr}.how .actions{grid-column:1;margin-left:0}
+  .split{display:block;padding-top:0}
+  .toc-bar{display:block;position:sticky;top:var(--nav);z-index:4;padding:8px 0 12px;margin-bottom:24px;background:var(--bg)}
+  .js .toc-bar .menu-button{width:100%;justify-content:space-between}
+  html:not(.js) .toc-bar{display:none}
+  .pack{--extra:64px}
+  html:has(.pack){scroll-padding-top:calc(var(--nav) + 80px)}
+  .toc a{min-height:44px;padding:0 12px;border-radius:10px}.toc a:hover{background:var(--fill)}.toc .glide{display:none}
+}
+@media(max-width:600px){
+  .links{display:none}
+  .intro{padding:40px 0}
+  .filters{margin-top:48px}
+  .filters .pick{display:flex;width:100%}.filters .pick label{flex:1;padding:0 4px}
+  .filters .menus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+  .menus .menu-button{padding:0 8px;width:100%;font-size:15px}
+  .actions{width:100%}.actions .button{padding:0 8px}
+  .query{margin-inline:calc(-1*var(--gutter));border-radius:0}.query .panel{padding:8px 20px 24px}
+  .query .bar{padding:12px 20px}.pick button{padding:0 12px}
+  .copy{min-width:96px}
+  pre{font-size:13px}
+  /* Rows stack, so long hashes wrap and the page never scrolls sideways. */
+  table,tbody,tr,td{display:block}thead{display:none}
+  tr{padding:12px 0;border-bottom:1px solid var(--line)}td{padding:0 0 4px;border:0}td:first-child{color:var(--quiet)}
+}
+.menus{display:flex;gap:8px}
+@media(prefers-reduced-motion:reduce){
+  *,::before,::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scale:none!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+@media(forced-colors:active){.sev,.pick,.query,.lead,.switch{border:1px solid}.pick :is(label:has(:checked),[aria-selected=true]){outline:2px solid}.switch i{background:ButtonText}}
+@media print{.top,.toc,.toc-bar,.copy,.actions,footer nav,.pick{display:none!important}.split{display:block}.js .query .panel:not(.on),.js .cut .extra{display:revert}}

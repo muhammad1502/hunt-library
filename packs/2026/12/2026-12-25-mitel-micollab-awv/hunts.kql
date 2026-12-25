@@ -1,0 +1,11 @@
+// H1: AWV upload followed by a script request in the slides folder
+url.path : */awc/slides/*.php* or url.path : */awc/slides/*.phtml or url.path : */awc/slides/*.sh
+
+// H2: Attack tooling started on the MiCollab server
+host.os.type : "linux" and process.command_line : (*PWD\:0\:1* or *setsid*nohup*/tmp/*.sh* or *chisel*client* or *GetNPUsers* or *zerologon*)
+
+// H3: AS-REP roasting of a user list from one address
+event.code : "4768" and winlog.event_data.PreAuthType : "0" and winlog.event_data.Status : "0x0"
+
+// H5: MiCollab server reaching Windows services
+source.ip : "192.0.2.10" and destination.port : (88 or 135 or 139 or 445 or 3389 or 5985)

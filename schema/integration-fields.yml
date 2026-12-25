@@ -1,0 +1,33 @@
+# Fields that Elastic integrations add on top of ECS, by dataset prefix.
+# Copy names and types from github.com/elastic/integrations (packages/<name>/data_stream/<stream>/fields).
+# A query that uses a field missing here and in schema/ecs.json fails the check.
+logs-system.security: &winlog
+  winlog.channel: keyword
+  winlog.event_id: keyword
+  winlog.provider_name: keyword
+  winlog.computer_name: keyword
+  winlog.logon.type: keyword
+  winlog.event_data.AuthenticationPackageName: keyword
+  winlog.event_data.IpAddress: keyword
+  winlog.event_data.LogonType: keyword
+  winlog.event_data.PreAuthType: keyword
+  winlog.event_data.ServiceName: keyword
+  winlog.event_data.Status: keyword
+  winlog.event_data.SubStatus: keyword
+  winlog.event_data.TargetUserName: keyword
+  winlog.event_data.TicketEncryptionType: keyword
+logs-windows.: *winlog
+logs-o365.audit:
+  o365.audit.ItemType: keyword
+  o365.audit.ObjectId: keyword
+  o365.audit.Operation: keyword
+  o365.audit.SiteUrl: keyword
+  o365.audit.UserId: keyword
+logs-azure.signinlogs:
+  azure.signinlogs.properties.user_principal_name: keyword
+  azure.signinlogs.properties.app_display_name: keyword
+logs-azure.auditlogs:
+  azure.auditlogs.operation_name: keyword
+  azure.auditlogs.properties.result_reason: keyword
+  azure.auditlogs.properties.initiated_by.user.userPrincipalName: keyword
+  azure.auditlogs.properties.initiated_by.user.ipAddress: keyword

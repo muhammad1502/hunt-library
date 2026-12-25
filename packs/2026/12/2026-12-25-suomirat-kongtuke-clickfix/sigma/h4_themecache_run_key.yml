@@ -1,0 +1,21 @@
+title: ThemeCache Run Key Persistence
+id: c8b1f6e3-5a27-4d39-9e42-7f0a6b2d4c14
+status: experimental
+description: Detects a Run value named ThemeCache, the fallback persistence of SUOMIRAT.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|endswith: '\CurrentVersion\Run\ThemeCache'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

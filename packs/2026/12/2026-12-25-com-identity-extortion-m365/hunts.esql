@@ -1,0 +1,100 @@
+// H1: MFA method added within an hour of the first sign-in from an address
+FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*
+| WHERE @timestamp > NOW() - 30 days AND source.ip IS NOT NULL
+| EVAL account = TO_LOWER(COALESCE(azure.signinlogs.properties.user_principal_name, azure.auditlogs.properties.initiated_by.user.userPrincipalName)),
+       signin_time = CASE(azure.signinlogs.properties.user_principal_name IS NOT NULL AND TO_LOWER(event.outcome) == "success", @timestamp, null),
+       added_time = CASE(azure.auditlogs.operation_name == "User registered security info" AND TO_LOWER(event.outcome) == "success", @timestamp, null)
+| WHERE account IS NOT NULL
+| STATS first_signin = MIN(signin_time), method_added = MIN(added_time),
+        countries = VALUES(source.geo.country_name), networks = VALUES(source.as.organization.name),
+        agents = VALUES(user_agent.original) BY account, source.ip
+| EVAL minutes = DATE_DIFF("minutes", first_signin, method_added)
+| WHERE minutes >= 0 AND minutes <= 60
+| SORT method_added DESC
+
+// H2: One address adds MFA methods for several accounts
+FROM logs-azure.auditlogs-*
+| WHERE @timestamp > NOW() - 30 days
+  AND azure.auditlogs.operation_name == "User registered security info"
+| EVAL account = TO_LOWER(azure.auditlogs.properties.initiated_by.user.userPrincipalName),
+       address = COALESCE(TO_STRING(source.ip), azure.auditlogs.properties.initiated_by.user.ipAddress)
+| STATS accounts = COUNT_DISTINCT(account), names = VALUES(account),
+        methods = VALUES(azure.auditlogs.properties.result_reason),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY address
+| WHERE accounts >= 2
+| SORT accounts DESC
+
+// H3: Script reads many SharePoint or OneDrive files
+FROM logs-o365.audit-*
+| WHERE @timestamp > NOW() - 30 days
+  AND event.provider IN ("SharePoint", "OneDrive")
+  AND event.action IN ("FileAccessed", "FileDownloaded")
+| EVAL agent = TO_LOWER(user_agent.original)
+| WHERE agent RLIKE """.*(python-requests|python/|aiohttp|go-http-client|windowspowershell|curl/).*"""
+| STATS files = COUNT_DISTINCT(o365.audit.ObjectId), events = COUNT(*), sites = COUNT_DISTINCT(o365.audit.SiteUrl),
+        agents = VALUES(user_agent.original), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    BY user.id, source.ip, hour = BUCKET(@timestamp, 1 hour)
+| WHERE files >= 50
+| SORT files DESC
+
+// H4: Site admin rights or content search from an address new to the user
+FROM logs-o365.audit-*
+| WHERE @timestamp > NOW() - 30 days AND source.ip IS NOT NULL
+| EVAL sensitive = CASE(event.action IN ("SiteCollectionAdminAdded", "SearchCreated", "SearchStarted", "SearchExported", "SearchExportDownloaded"), 1, 0)
+| STATS first_seen = MIN(@timestamp), sensitive_events = SUM(sensitive),
+        first_sensitive = MIN(CASE(sensitive == 1, @timestamp, null)),
+        actions = VALUES(CASE(sensitive == 1, event.action, null)),
+        targets = VALUES(CASE(sensitive == 1, o365.audit.ObjectId, null)),
+        agents = VALUES(user_agent.original) BY user.id, source.ip
+| WHERE sensitive_events > 0
+| EVAL hours_since_first_use = DATE_DIFF("hours", first_seen, first_sensitive)
+| WHERE hours_since_first_use <= 24
+| SORT first_sensitive DESC
+
+// H5: RC4 ticket requests that suggest a stolen NTLM hash
+FROM logs-system.security-*, logs-windows.forwarded-*
+| WHERE @timestamp > NOW() - 30 days AND event.code == "4768"
+  AND winlog.event_data.Status == "0x0"
+  AND NOT winlog.event_data.TargetUserName LIKE "*$"
+| EVAL rc4 = CASE(winlog.event_data.TicketEncryptionType == "0x17", 1, 0)
+| STATS rc4_requests = SUM(rc4), all_requests = COUNT(*),
+        rc4_sources = VALUES(CASE(rc4 == 1, TO_STRING(source.ip), null)),
+        first_rc4 = MIN(CASE(rc4 == 1, @timestamp, null)) BY winlog.event_data.TargetUserName
+| WHERE rc4_requests > 0 AND rc4_requests < all_requests
+| SORT first_rc4 DESC
+
+// H6: Browser extension unpacked by hand after a ZIP download
+FROM logs-endpoint.events.file-*
+| WHERE @timestamp > NOW() - 30 days AND host.os.type == "windows"
+| EVAL path = TO_LOWER(file.path), writer = TO_LOWER(process.name)
+| EVAL zip_time = CASE(writer IN ("msedge.exe", "chrome.exe", "brave.exe") AND path RLIKE """.*\\downloads\\.*\.zip""", @timestamp, null),
+       manifest_time = CASE(writer IN ("explorer.exe", "7zg.exe", "winrar.exe") AND path RLIKE """.*\\users\\.*\\manifest\.json""", @timestamp, null)
+| WHERE zip_time IS NOT NULL OR manifest_time IS NOT NULL
+| STATS zip_saved = MIN(zip_time), manifest_written = MAX(manifest_time), paths = VALUES(file.path) BY host.name, user.name
+| EVAL minutes = DATE_DIFF("minutes", zip_saved, manifest_written)
+| WHERE minutes >= 0 AND minutes <= 60
+| SORT manifest_written DESC
+
+// H7: Lookups of passkey or SSO themed subdomains
+FROM logs-endpoint.events.network-*, logs-network_traffic.dns-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL query = TO_LOWER(dns.question.name)
+| WHERE query RLIKE """[a-z0-9-]+\.([a-z0-9-]*passkeys?[a-z0-9-]*|(setup|add|enroll|create|register)-?(sso|mfa|2fa)[a-z0-9-]*)\.com"""
+| STATS lookups = COUNT(*), hosts = COUNT_DISTINCT(host.name), host_names = VALUES(host.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY query
+| WHERE hosts <= 5
+| SORT first_seen DESC
+
+// H8: Published indicators
+FROM logs-o365.audit-*, logs-azure.signinlogs-*, logs-azure.auditlogs-*, logs-endpoint.events.network-*, logs-network_traffic.dns-*
+| WHERE @timestamp > NOW() - 180 days
+| EVAL address = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       domain = REPLACE(TO_LOWER(dns.question.name), """^(.*\.)?([a-z0-9-]+)\.([a-z]+)$""", "$2[.]$3")
+| WHERE address IN ("179.43.185[.]226", "72.128.36[.]36", "213.210.58[.]97")
+  OR domain IN (
+    "itkeyhelp[.]com", "passkeyhelpdesk[.]com", "addssopasskey[.]com", "createssopasskey[.]com", "portalpasskey[.]com",
+    "passkeyms[.]com", "mysecurepasskey[.]com", "passkeydeploy[.]com", "oskeysync[.]com", "keysyncos[.]com",
+    "setupsso[.]com", "idokta[.]com", "passkeyuser[.]com", "passkeyportal[.]com", "passkeyconnect[.]com")
+| STATS events = COUNT(*), users = VALUES(user.id), hosts = VALUES(host.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY address, domain
+| SORT first_seen

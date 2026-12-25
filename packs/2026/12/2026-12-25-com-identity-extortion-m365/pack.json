@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-25-com-identity-extortion-m365",
+  "title": "Extortion crews tied to The Com move from one stolen identity into Microsoft 365",
+  "date": "2026-12-25",
+  "severity": "high",
+  "severity_reason": "Active multi-brand extortion that needs one stolen session, not malware, to reach a whole tenant's files.",
+  "summary": "Crews behind the BlackFile and Helix extortion brands steal a session, add their own MFA device and copy SharePoint and OneDrive files. Hunts cover Entra ID, Microsoft 365, Kerberos and browsers.",
+  "cves": [],
+  "malware": [],
+  "actors": ["The Com", "CL-CRI-1116", "CL-CRI-1192", "UNC6671", "BlackFile", "Helix"],
+  "attack": ["T1566.004", "T1557", "T1539", "T1078.004", "T1550.001", "T1550.004", "T1556.006", "T1098.003", "T1558.002", "T1550.002", "T1534", "T1176.001", "T1213.002", "T1070.008", "T1657"],
+  "sources": [
+    {"title": "The Com's Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement", "publisher": "Unit 42", "url": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/", "published": "2026-12-18", "tier": "primary"},
+    {"title": "UNC6671 Rebrands: Multi-Brand Vishing Extortion Targets Financial Services and Enterprise Cloud Environments", "publisher": "Google Threat Intelligence Group", "url": "https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments", "published": "2026-08-06", "tier": "primary"},
+    {"title": "New Passkey-Themed Subdomains Target Numerous Industries", "publisher": "Unit 42", "url": "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-08-27-New-Passkey-Themed-Subdomains-Target-Numerous-Industries.txt", "published": "2026-08-27", "tier": "primary"},
+    {"title": "Audit log activities", "publisher": "Microsoft", "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities", "published": "undated", "tier": "documentation"},
+    {"title": "Search for eDiscovery activities in the audit log", "publisher": "Microsoft", "url": "https://learn.microsoft.com/en-us/purview/ediscovery-search-for-activities-in-the-audit-log", "published": "undated", "tier": "documentation"},
+    {"title": "4768(S, F): A Kerberos authentication ticket (TGT) was requested", "publisher": "Microsoft", "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768", "published": "undated", "tier": "documentation"}
+  ],
+  "platforms": ["Microsoft 365", "Entra ID", "Windows"],
+  "tags": ["identity", "extortion", "vishing", "session-theft", "saas", "data-theft"]
+}

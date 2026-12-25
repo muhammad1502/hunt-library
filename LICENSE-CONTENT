@@ -1,0 +1,11 @@
+The written content of the packs (README.md, iocs.csv and pack.json files under packs/)
+is licensed under the Creative Commons Attribution 4.0 International License.
+
+Copyright (c) 2026 Muhammad Abdullah
+
+You may share and adapt it, also commercially, if you give credit, link to the license
+and say what you changed.
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Queries (hunts.*) and Sigma rules (sigma/*.yml) are under the MIT license in LICENSE.

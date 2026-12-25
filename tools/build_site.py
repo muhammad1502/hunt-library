@@ -1,0 +1,257 @@
+"""Build the static site into _site/ from packs/, site.yml and status.json."""
+import datetime as dt
+import html
+import json
+import re
+import shutil
+from email.utils import format_datetime
+from itertools import count, groupby
+from urllib.parse import urlparse
+
+import markdown
+import yaml
+
+from common import LANGS, ROOT, load, pack_dirs, parse_hunts, read_iocs
+
+OUT = ROOT / "_site"
+SITE = yaml.safe_load((ROOT / "site.yml").read_text())
+STATUS = json.loads((ROOT / "status.json").read_text())
+ATTACK = json.loads((ROOT / "schema/attack.json").read_text())["techniques"]
+LANG_NAMES = {"esql": "ES|QL", "kql": "KQL", "cql": "CrowdStrike CQL", "s1ql": "SentinelOne", "spl": "Splunk SPL",
+              "kusto": "Microsoft KQL", "yaml": "Sigma"}
+SEVERITIES = ["critical", "high", "medium", "low"]
+RECENT = 30
+esc = html.escape
+BASE = urlparse(SITE["url"]).path
+
+
+def human(date):
+    d = dt.date.fromisoformat(date[:10])
+    return f"{d.day} {d:%B %Y}"
+
+
+ICONS = {
+    "search": '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    "down": '<path d="M6 9l6 6 6-6"/>',
+    "arrow": '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    "right": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "save": '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+    "feed": '<path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14M6 18.5v.01"/>',
+    "sheet": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+    "tick": '<path d="M5 12.5l5 5L19 7"/>',
+    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
+    "moon": '<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
+}
+
+
+def icon(name):
+    return f'<svg class="{name}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
+
+
+def page(title, body, root, description, cls, path=""):
+    updated = STATUS.get("last_success") or STATUS["last_run"]
+    find = "" if cls == "home" else f"""<form class="find" action="{root}index.html" role="search"><input type="search" name="q" aria-label="Search packs" placeholder="Search packs" autocomplete="off">{icon('search')}</form>"""
+    credit = f"<p>{esc(SITE['credit'])}</p>" if SITE["credit"] else ""
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<meta property="og:type" content="{'website' if cls == 'home' else 'article'}">
+<meta property="og:site_name" content="{esc(SITE['name'])}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{SITE['url']}{path}">
+<meta property="og:image" content="{SITE['url']}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(SITE['name'])}: {esc(SITE['headline'])}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b262c" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="{SITE['url']}{path}">
+<link rel="preload" href="{root}fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{root}style.css">
+<link rel="icon" href="{root}icon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="{esc(SITE['name'])}" href="{root}feed.xml">
+<script src="{root}theme.js"></script>
+<script src="{root}app.js" defer></script>
+</head>
+<body class="{cls}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav class="wrap" aria-label="Main">
+<a class="brand" href="{root}index.html">{esc(SITE['name'])}</a>
+<span class="links"><a href="{root}index.html#how">Using a pack</a><a href="{root}feed.xml">RSS</a></span>
+{find}<button class="switch" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><i>{icon('sun')}{icon('moon')}</i></button>
+</nav></header>
+{body}
+<footer><div class="wrap"><nav aria-label="Footer"><a href="{root}index.html">All packs</a><a href="{root}feed.xml">RSS feed</a><a href="{root}packs.json">Packs as JSON</a></nav>
+<p>Indicators are defanged. Check every hunt in your own environment before you act on a result.</p>
+<p>Last updated <time datetime="{updated}">{human(updated)}, {updated[11:16]} UTC</time></p>{credit}</div></footer>
+</body>
+</html>
+"""
+
+
+def severity(m):
+    return f'<span class="sev {m["severity"]}">{m["severity"].title()}</span>'
+
+
+# app.js draws the same markup when a filter is on.
+def item(m):
+    return (f'<li class="item"><p class="meta">{severity(m)}{esc(", ".join(m["platforms"]))}</p>'
+            f'<h4><a href="packs/{m["id"]}/">{esc(m["title"])}</a></h4><p>{esc(m["summary"])}</p></li>')
+
+
+def days(packs):
+    return "".join(f'<section class="day"><h3>{human(date)}</h3><ul>{"".join(map(item, group))}</ul></section>'
+                   for date, group in groupby(packs, key=lambda p: p["date"]))
+
+
+def choices(key, values, everything, label=esc):
+    rows = [("", everything)] + [(v, label(v)) for v in values]
+    return "".join(f'<label><input type="radio" name="{key}" value="{esc(v)}"{"" if v else " checked"}>{text}</label>' for v, text in rows)
+
+
+def menu(key, name, values, label=esc):
+    return (f'<button class="menu-button" type="button" popovertarget="menu-{key}" data-name="{name}"><span>{name}</span>{icon("down")}</button>'
+            f'<div class="menu" id="menu-{key}" popover role="radiogroup" aria-label="{name}">{choices(key, values, "Any", label)}</div>')
+
+
+def home(packs, first_query):
+    used = lambda key: sorted({v for p in packs for v in p[key]})
+    lead = packs[0]
+    body = f"""<main id="main"><div class="wrap">
+<div class="intro"><h1>{esc(SITE['headline'])}</h1><p class="lede">{esc(SITE['tagline'])}</p>
+<p class="facts">{len(packs)} packs, {sum(p['hunts'] for p in packs)} hunts and {sum(p['iocs'] for p in packs)} indicators, each indicator with its source</p></div>
+<section class="lead" aria-label="Newest pack"><div><p class="meta">{severity(lead)}<time datetime="{lead['date']}">{human(lead['date'])}</time></p>
+<h2>{esc(lead['title'])}</h2><p>{esc(lead['severity_reason'])}</p>
+<a class="button main" href="packs/{lead['id']}/">Open this pack{icon('right')}</a></div>
+<pre aria-label="First query in this pack"><code>{first_query}</code></pre></section>
+<div class="filters" role="search"><input id="q" type="search" aria-label="Search packs" placeholder="Malware, actor, CVE or product" autocomplete="off">
+<div class="row"><div class="pick" role="radiogroup" aria-label="Severity">{choices('severity', [s for s in SEVERITIES if any(p['severity'] == s for p in packs)], 'All', str.title)}</div>
+<div class="menus">{menu('platforms', 'Platform', used('platforms'))}
+{menu('attack', 'ATT&amp;CK', used('attack'), lambda t: f'<b>{t}</b> {esc(ATTACK[t])}')}
+{menu('cves', 'CVE', used('cves'))}</div></div></div>
+<div class="result"><h2 id="heading">All packs</h2><p id="count" class="sr" role="status"></p><button class="button" id="clear" type="button" hidden>Clear filters</button></div>
+<div id="list">{days(packs[:RECENT])}</div>
+<button class="button" id="more" type="button" hidden>Show 30 more packs</button></div>
+<section class="how" id="how"><div class="wrap"><h2>Using a pack</h2><ol>
+<li><span><b>Check that you are exposed.</b> Every pack names the products, versions and logs it needs.</span></li>
+<li><span><b>Copy a query.</b> Paste ES|QL into Discover, or KQL into the search bar. Sigma rules convert to other tools.</span></li>
+<li><span><b>Set the time range.</b> ES|QL queries carry their own. For KQL, use the date picker.</span></li>
+<li><span><b>Work through the triage steps</b> when a query returns rows, then apply the hardening list.</span></li></ol>
+<div class="actions"><a class="button main" href="feed.xml">{icon('feed')}Follow by RSS</a></div></div></section></main>"""
+    return page(f"{SITE['name']}: {SITE['headline']}", body, "", SITE["tagline"], "home")
+
+
+def paint(code, lang):
+    """One <span> per line, with commands and field names in <b>, strings in <i> and comments in <s>. Copying gives the plain text."""
+    token = {
+        "esql": r'(?P<s>//.*)|(?P<i>"""(?:.*?""")|"(?:\\.|[^"\\])*")|(?P<b>^\s*\|\s*[A-Z]+\b|^[A-Z]+\b)',
+        "kql": r'(?P<s>//.*)|(?P<i>"(?:\\.|[^"\\])*")|(?P<b>\b(?:and|or|not)\b)',
+        "yaml": r"(?P<s>^\s*#.*)|(?P<b>^[ -]*[\w.|@-]+:(?=\s|$))|(?P<i>'[^']*'|\"[^\"]*\")",
+    }.get(lang, "(?!)")
+
+    def line(text):
+        out, at = "", 0
+        for m in re.finditer(token, text):
+            out += f"{esc(text[at:m.start()])}<{m.lastgroup}>{esc(m[0])}</{m.lastgroup}>"
+            at = m.end()
+        return f"<span>{out}{esc(text[at:])}\n</span>"
+
+    return "".join(map(line, code.split("\n")))
+
+
+def query_box(number, panels):
+    """One box per hunt: a tab for each language, then the code."""
+    tabs = "".join(f'<button type="button" role="tab" id="t{number}{lang}" aria-controls="p{number}{lang}" data-lang="{lang}">{esc(LANG_NAMES[lang])}</button>' for lang, *_ in panels)
+    left = f'<div class="pick" role="tablist" aria-label="Query language">{tabs}</div>' if len(panels) > 1 else f'<span class="only">{esc(LANG_NAMES[panels[0][0]])}</span>'
+    body = "".join(
+        f'<div class="panel{"" if i else " on"}" id="p{number}{lang}"' + (f' role="tabpanel" aria-labelledby="t{number}{lang}"' if len(panels) > 1 else "") +
+        f'>{note}<pre><code>{paint(code, lang)}</code></pre></div>' for i, (lang, note, code) in enumerate(panels))
+    return (f'<div class="query"><div class="bar">{left}<button class="copy" type="button">{icon("sheet")}{icon("tick")}<span aria-live="polite">Copy</span></button></div>{body}</div>')
+
+
+def render_readme(pack, m):
+    md = (pack / "README.md").read_text()
+    md = md.split("\n", 1)[1].split("\n## ", 1)[1]
+    engine = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"], extension_configs={"toc": {"toc_depth": "2-2"}})
+    out = engine.convert("## " + md)
+    block = r'(?:<p>[^<]*:</p>\s*)?<pre><code class="language-\w+">.*?</code></pre>'
+    numbers = count(1)
+
+    def box(match):
+        panels = [(lang, f'<p class="note">{note}</p>' if note else "", html.unescape(code).strip("\n"))
+                  for note, lang, code in re.findall(r'(?:<p>([^<]*:)</p>\s*)?<pre><code class="language-(\w+)">(.*?)</code></pre>', match[1], re.S)]
+        if match["rule"]:
+            rule = match["rule"]
+            panels.append(("yaml", f'<p class="note">Rule file: <a href="sigma/{rule}">{rule}</a></p>', (pack / "sigma" / rule).read_text().strip()))
+        return query_box(next(numbers), panels)
+
+    out = re.sub(rf'((?:{block}\s*)+)(?:<p>Sigma: <a href="sigma/(?P<rule>[\w.-]+)">[^<]*</a></p>)?', box, out, flags=re.S)
+    out = re.sub(r"<td>(T\d{4}(?:\.\d{3})?)</td>", lambda t: f'<td><a href="https://attack.mitre.org/techniques/{t[1].replace(".", "/")}/">{t[1]}</a></td>', out)
+    first = 8
+    rows = "".join(f'<tr{" class=extra" if i >= first else ""}><td>{esc(r["type"])}</td><td><code>{esc(r["value"])}</code></td><td>{esc(r["context"])}</td><td>{esc(r["first_seen"])}</td></tr>'
+                   for i, r in enumerate(read_iocs(pack)[1]))
+    table = f'<table class="iocs cut"><thead><tr><th>Type</th><th>Value</th><th>Context</th><th>First seen</th></tr></thead><tbody>{rows}</tbody></table>'
+    if m["iocs"] > first:
+        table += f'<button class="button showall" type="button">Show all {m["iocs"]} indicators</button>'
+    out = out.replace('<h2 id="hunts">', table + '\n<h2 id="hunts">', 1)
+    toc = "".join(f'<li><a href="#{t["id"]}">{esc(html.unescape(t["name"]))}</a></li>' for t in engine.toc_tokens)
+    return out, toc
+
+
+def pack_page(pack, m):
+    out, toc = render_readme(pack, m)
+    langs = [LANG_NAMES[lang] for lang in LANGS if (pack / f"hunts.{lang}").exists()] + ["Sigma"]
+    body = f"""<main id="main"><div class="wrap intro"><p class="meta">{severity(m)}<time datetime="{m['date']}">{human(m['date'])}</time></p>
+<h1>{esc(m['title'])}</h1><p class="lede">{esc(m['severity_reason'])}</p>
+<p class="facts">{m['hunts']} hunts in {esc(', '.join(langs[:-1]))} and {langs[-1]}. {esc(', '.join(m['platforms']))}.</p>
+<div class="actions"><a class="button main" href="#hunts">{icon('arrow')}Go to the hunts</a><a class="button" href="iocs.csv" download="{m['id']}-iocs.csv">{icon('save')}IOCs as CSV</a></div></div>
+<div class="wrap split"><div class="toc-bar"><button class="menu-button" type="button" popovertarget="toc" aria-label="On this page"><span>On this page</span>{icon('down')}</button></div>
+<nav class="toc menu" id="toc" popover aria-label="On this page"><ul>{toc}</ul></nav>
+<article>{out}</article></div></main>"""
+    return page(f"{m['title']} | {SITE['name']}", body, "../../", m["summary"], "pack", f"packs/{m['id']}/")
+
+
+def feed(packs):
+    stamp = lambda d: format_datetime(dt.datetime.fromisoformat(d).replace(hour=12, tzinfo=dt.timezone.utc))
+    items = "".join(f"<item><title>{esc(p['title'])}</title><link>{SITE['url']}packs/{p['id']}/</link><guid>{SITE['url']}packs/{p['id']}/</guid>"
+                    f"<pubDate>{stamp(p['date'])}</pubDate><category>{p['severity']}</category><description>{esc(p['summary'])}</description></item>" for p in packs[:50])
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>{esc(SITE["name"])}</title><link>{SITE["url"]}</link>'
+            f'<atom:link href="{SITE["url"]}feed.xml" rel="self" type="application/rss+xml"/><description>{esc(SITE["tagline"])}</description><language>en</language>{items}</channel></rss>\n')
+
+
+def main():
+    shutil.rmtree(OUT, ignore_errors=True)
+    shutil.copytree(ROOT / "site", OUT)
+    found = []
+    for pack in pack_dirs():
+        m = load(pack)
+        m["hunts"] = len(re.findall(r"(?m)^// H\d+: ", (pack / "hunts.esql").read_text()))
+        m["iocs"] = len(read_iocs(pack)[1])
+        found.append((pack, m))
+    found.sort(key=lambda pm: (pm[1]["date"], -SEVERITIES.index(pm[1]["severity"]), pm[1]["id"]), reverse=True)
+    for pack, m in found:
+        dest = OUT / "packs" / m["id"]
+        shutil.copytree(pack, dest, ignore=shutil.ignore_patterns("README.md", "tests.json"))
+        (dest / "index.html").write_text(pack_page(pack, m))
+    packs = [m for _, m in found]
+    lead_dir = found[0][0]
+    (OUT / "index.html").write_text(home(packs, paint(next(iter(parse_hunts(lead_dir / "hunts.esql").values()))[1], "esql")))
+    missing = '<main id="main" class="wrap intro"><h1>This page does not exist</h1><p class="lede">The pack may have moved.</p><div class="actions"><a class="button main" href="index.html">See all packs</a></div></main>'
+    (OUT / "404.html").write_text(page(f"Page not found | {SITE['name']}", missing.replace('href="', f'href="{BASE}'), BASE, SITE["tagline"], "missing"))
+    (OUT / "packs.json").write_text(json.dumps({"updated": STATUS.get("last_success"), "packs": packs}, separators=(",", ":")))
+    (OUT / "feed.xml").write_text(feed(packs))
+    shutil.copy(ROOT / "status.json", OUT)
+    (OUT / ".nojekyll").touch()
+    print(f"built {len(packs)} packs into {OUT}")
+
+
+if __name__ == "__main__":
+    main()
