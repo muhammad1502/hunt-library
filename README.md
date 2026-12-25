@@ -49,3 +49,5 @@ python -m http.server -d _site
 Pack content is under [CC BY 4.0](LICENSE-CONTENT). Code in `tools/`, `site/` and `.github/`, and all queries and Sigma rules, are under the [MIT license](LICENSE). See [NOTICE](NOTICE) for third-party data and fonts.
 
 Found a mistake? Open an issue with the pack name and a source.
+
+Made by Muhammad Abdullah from Ninpo.
