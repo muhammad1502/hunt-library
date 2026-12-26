@@ -17,6 +17,37 @@ sources:
   - {name: SentinelLabs, type: rss, tier: primary, url: "https://www.sentinelone.com/labs/feed/"}
   - {name: ESET, type: rss, tier: primary, url: "https://www.welivesecurity.com/en/rss/feed/"}
   - {name: Check Point Research, type: rss, tier: primary, url: "https://research.checkpoint.com/feed/"}
+  - {name: Kaspersky Securelist, type: rss, tier: primary, url: "https://securelist.com/feed/"}
+  - {name: Symantec Threat Intelligence, type: rss, tier: primary, url: "https://www.security.com/rss/v1/blogs/rss.xml/221"}
+  - {name: Rapid7, type: rss, tier: primary, url: "https://www.rapid7.com/blog/rss/"}
+  - {name: Zscaler ThreatLabz, type: rss, tier: primary, url: "https://www.zscaler.com/blogs/feeds/security-research"}
+  - {name: Bitdefender Labs, type: rss, tier: primary, url: "https://www.bitdefender.com/blog/api/rss/labs/"}
+  - {name: CrowdStrike, type: rss, tier: primary, url: "https://www.crowdstrike.com/en-us/blog/feed"}
+  - {name: Proofpoint, type: rss, tier: primary, url: "https://www.proofpoint.com/us/rss.xml"}
+  - {name: Recorded Future, type: rss, tier: primary, url: "https://www.recordedfuture.com/feed"}
+  - {name: Fortinet FortiGuard Labs, type: rss, tier: primary, url: "https://feeds.fortinet.com/fortinet/blog/threat-research"}
+  - {name: Malwarebytes, type: rss, tier: primary, url: "https://www.malwarebytes.com/blog/feed/index.xml"}
+  - {name: Group-IB, type: rss, tier: primary, url: "https://www.group-ib.com/feed/blogfeed/"}
+  - {name: Sekoia, type: rss, tier: primary, url: "https://blog.sekoia.io/feed/"}
+  - {name: AhnLab ASEC, type: rss, tier: primary, url: "https://asec.ahnlab.com/en/feed/"}
+  - {name: Qianxin XLab, type: rss, tier: primary, url: "https://blog.xlab.qianxin.com/rss/"}
+  - {name: Arctic Wolf, type: rss, tier: primary, url: "https://arcticwolf.com/feed/"}
+  - {name: Expel, type: rss, tier: primary, url: "https://expel.com/blog/rss.xml"}
+  - {name: Darktrace, type: rss, tier: primary, url: "https://www.darktrace.com/blog/rss.xml"}
+  - {name: Tenable, type: rss, tier: primary, url: "https://www.tenable.com/blog/feed"}
+  - {name: watchTowr Labs, type: rss, tier: primary, url: "https://labs.watchtowr.com/rss/"}
+  - {name: Bishop Fox, type: rss, tier: primary, url: "https://bishopfox.com/feeds/blog.rss"}
+  - {name: Wiz, type: rss, tier: primary, url: "https://www.wiz.io/feed/rss.xml"}
+  - {name: Datadog Security Labs, type: rss, tier: primary, url: "https://securitylabs.datadoghq.com/rss/feed.xml"}
+  - {name: Socket, type: rss, tier: primary, url: "https://socket.dev/api/blog/feed.atom"}
+  - {name: Aikido, type: rss, tier: primary, url: "https://www.aikido.dev/blog/rss.xml"}
+  - {name: StepSecurity, type: rss, tier: primary, url: "https://www.stepsecurity.io/blog/rss.xml"}
+  - {name: ReversingLabs, type: rss, tier: primary, url: "https://www.reversinglabs.com/blog/rss.xml"}
+  - {name: Sansec, type: rss, tier: primary, url: "https://sansec.io/atom.xml"}
+  - {name: Patchstack, type: rss, tier: primary, url: "https://patchstack.com/feed/"}
+  - {name: SANS ISC, type: rss, tier: primary, url: "https://isc.sans.edu/rssfeed_full.xml"}
+  - {name: FBI IC3, type: rss, tier: primary, url: "https://www.ic3.gov/PSA/RSS"}
+  - {name: Cisco PSIRT, type: rss, tier: primary, url: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"}
   - {name: BleepingComputer, type: rss, tier: news, url: "https://www.bleepingcomputer.com/feed/"}
   - {name: The Record, type: rss, tier: news, url: "https://therecord.media/feed"}
   - {name: SecurityWeek, type: rss, tier: news, url: "https://www.securityweek.com/feed/"}
