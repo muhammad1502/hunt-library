@@ -1,0 +1,71 @@
+// H1: Outlook_Installer.exe started from a Desktop folder
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL exe = TO_LOWER(process.executable)
+| WHERE exe RLIKE """.*\\users\\[^\\]+\\desktop\\outlook_installer\.exe"""
+| STATS starts = COUNT(*), hosts = COUNT_DISTINCT(host.name), host_list = VALUES(host.name), users = VALUES(user.name),
+        parents = VALUES(process.parent.name), hashes = VALUES(process.hash.sha1),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY exe
+| SORT first_seen
+
+// H2: Same program started from Desktop folders on several hosts in one day
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL exe = TO_LOWER(process.executable), name = TO_LOWER(process.name)
+| WHERE exe RLIKE """.*\\users\\[^\\]+\\desktop\\[^\\]+\.exe"""
+| STATS starts = COUNT(*), hosts = COUNT_DISTINCT(host.name), host_list = VALUES(host.name), users = VALUES(user.name),
+        parents = VALUES(process.parent.name), hashes = VALUES(process.hash.sha256),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY name, day = BUCKET(@timestamp, 1 day)
+| WHERE hosts >= 3
+| SORT hosts DESC
+
+// H3: UEFI application written outside the Windows and EFI folders
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path)
+| WHERE path LIKE "*.efi"
+  AND NOT path RLIKE """[a-z]:\\windows\\.*"""
+  AND NOT path RLIKE """.*\\efi\\.*"""
+| EVAL known_name = CASE(path RLIKE """.*\\uefi_eraser\.efi""", 1, 0)
+| STATS files = COUNT_DISTINCT(path), paths = VALUES(file.path), writers = VALUES(process.name),
+        known_name = MAX(known_name), first_seen = MIN(@timestamp) BY host.name
+| SORT known_name DESC, first_seen
+
+// H4: Windows boot manager or fallback loader replaced by an unexpected process
+FROM logs-endpoint.events.file-*, logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path), cmd = TO_LOWER(process.command_line), proc = COALESCE(TO_LOWER(process.name), "")
+| EVAL signal = CASE(
+    path RLIKE """.*\\efi\\(boot\\bootx64|microsoft\\boot\\bootmgfw)\.efi"""
+      AND NOT proc IN ("trustedinstaller.exe", "tiworker.exe", "bcdboot.exe", "system"), "boot file written",
+    cmd RLIKE """.*(copy|xcopy|robocopy|move|copy-item|move-item) .*(bootx64|bootmgfw|uefi_eraser)\.efi.*""", "command copies a boot file",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(file.path), commands = VALUES(process.command_line),
+        processes = VALUES(process.name), users = VALUES(user.name), first_seen = MIN(@timestamp) BY host.name
+| SORT first_seen
+
+// H5: Desktop wallpaper set to an image in the Temp folder
+FROM logs-endpoint.events.registry-*, logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL key = TO_LOWER(registry.path), data = TO_LOWER(MV_CONCAT(registry.data.strings, " ")), path = TO_LOWER(file.path)
+| EVAL signal = CASE(
+    key RLIKE """.*\\control panel\\desktop\\wallpaper""" AND data RLIKE """.*\\appdata\\local\\temp\\[^\\]+""", "wallpaper from Temp",
+    path RLIKE """.*\\appdata\\local\\temp\\received_file\.png""", "received_file.png in Temp",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), images = VALUES(registry.data.strings), files = VALUES(file.path),
+        processes = VALUES(process.name), first_seen = MIN(@timestamp) BY host.name
+| SORT first_seen
+
+// H6: Published indicators
+FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL sha1 = TO_LOWER(COALESCE(process.hash.sha1, file.hash.sha1)),
+       name = TO_LOWER(COALESCE(file.name, process.name)),
+       location = COALESCE(file.path, process.executable)
+| WHERE sha1 IN ("eed5dd20ba44c51d284a76604c30a731b0907b01", "f0900a55abbc0ceaca9954127bc3ba60309ad3c6")
+  OR name IN ("uefi_eraser.efi", "outlook_installer.exe")
+| STATS events = COUNT(*), paths = VALUES(location),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, sha1, name
+| SORT first_seen

@@ -1,0 +1,30 @@
+type,value,context,source,first_seen
+sha256,45c2031993c80d83727c8f9f2b4387e354adda84b94ae3c4d80e3ddc1b1065ac,QuickBooks Support Manager.exe: fake billing app,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+sha256,82defebabd7f3d2fd18c6c90cbd7141302abc0118d1ca844f7d95729e958cf4d,Main assembly extracted from QuickBooks Support Manager.exe,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+sha256,fab4797ffcc5d7a06bec29298ebe41d2f0605375b0312d6a703e3f15a3b822af,IntuitFileScanUtil.exe: scareware scanner,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+sha256,b6388c1bf3a98aff4c58d1a9dff4030c49ba82be61d64b5113c075eebf3632a8,Main assembly extracted from IntuitFileScanUtil.exe,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+sha256,319b59afc903ab547516a6cd1e3ee65b258e1053d98395a82b19d3ef65c4edd4,QB Premium Help content.js: hides the user row and loads remote code,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+sha256,bb0fe17bd6987ec56309479cc1acd550ac5f83159f6a0596e35793ece4b18c4a,QB Premium Help background.js: screenshots of the QBO tab,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+sha256,d6ee32f302513eec72c656bd82dec65fd5beeff373cef3f827fc72c2dca8a596,QB Premium Help popup.js: sign-in to the backend,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+sha256,f862c8a65a5927e7e1f2b5886958d7f37e8e086c605013ad07dbdfb1b9d0d718,QB Premium Help popup.html,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+sha256,0bf642bd6feb5f4945760f91b6728f4f4435c0ad235d16b71ad5a08710dfe861,QB Premium Help manifest.json,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+sha1,c8f9fd413909ff7c3760d57deb20465eed8819e8,Thumbprint of the signing certificate issued to Pavinayan Sharma. Short-lived by design,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+domain,supportmanager[.]vercel[.]app,Billing app backend (/api/app/),https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+domain,qbhelp[.]gmceltd[.]com,Extension backend and remote script host,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+domain,hqmjhwongtcvlojarsbm[.]supabase[.]co,Extension sign-in backend,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+domain,owqzankmhocqvadnenyk[.]supabase[.]co,Older backend named in a forum post,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+domain,gmeltd[.]com,Operator site,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+domain,gmeltdus[.]com,Operator site,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+domain,qbpremiumsupports[.]com,Operator domain,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+email,nikhil@qbpremiumsupports[.]com,Attacker user in QuickBooks Online hidden by the extension,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+email,test@gmeltd[.]com,Shared backend login used by every extension install,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+email,tech@qbpremiumsupports[.]com,Chrome Web Store publisher contact,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+file-path,C:\QuickBooks Support Manager.exe,Fake billing app,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+file-path,C:\IntuitFileScanUtil.exe,Scareware scanner,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+file-path,C:\qb-help-chrome-ext (1)\,Unpacked QB Premium Help extension,https://www.huntress.com/blog/quickbooks-tech-support-scam,2026-11-17
+file-path,C:\QuickBooks Support Manager.exe.WebView2\,WebView2 profile of the billing app,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+file-path,%APPDATA%\QuickBooksSupport\session.dat,Billing app session state,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+file-path,%LOCALAPPDATA%\QuickQBHelp\Cache\,Billing app cache,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+file-path,%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\QuickBooks Support Manager Agent.lnk,Startup shortcut that runs the app with --agent,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+registry,HKCU\Software\Microsoft\Windows\CurrentVersion\Run\QuickBooksSupportAgent,Run value that runs the app with --agent,https://www.huntress.com/blog/quickbooks-tech-support-scam,
+mutex,Local\QuickQBHelpAgentMutex,Tray agent mutex,https://www.huntress.com/blog/quickbooks-tech-support-scam,

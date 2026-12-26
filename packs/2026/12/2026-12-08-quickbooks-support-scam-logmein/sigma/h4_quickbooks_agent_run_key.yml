@@ -1,0 +1,21 @@
+title: QuickBooksSupportAgent Run Key Persistence
+id: 59da056d-b7f2-415a-a926-fccb827e50f3
+status: experimental
+description: Detects the Run value that a fake QuickBooks billing app adds to start itself in agent mode at logon.
+references:
+  - https://www.huntress.com/blog/quickbooks-tech-support-scam
+author: Muhammad Abdullah
+date: 2026-12-08
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|endswith: '\CurrentVersion\Run\QuickBooksSupportAgent'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

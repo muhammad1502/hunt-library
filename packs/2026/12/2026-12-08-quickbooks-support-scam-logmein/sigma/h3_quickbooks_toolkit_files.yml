@@ -1,0 +1,31 @@
+title: Fake QuickBooks Support Toolkit Files
+id: 51887251-74a5-48e3-b340-d72dd16c9a09
+status: experimental
+description: Detects files from a fake QuickBooks support toolkit, a billing app, a scareware scanner and an unpacked Chrome extension, written during a remote support scam.
+references:
+  - https://www.huntress.com/blog/quickbooks-tech-support-scam
+author: Muhammad Abdullah
+date: 2026-12-08
+tags:
+  - attack.command-and-control
+  - attack.t1105
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection_name:
+    TargetFilename|endswith:
+      - '\QuickBooks Support Manager.exe'
+      - '\IntuitFileScanUtil.exe'
+      - '\QuickBooks Support Manager Agent.lnk'
+  selection_folder:
+    TargetFilename|contains:
+      - '\qb-help-chrome-ext'
+      - '\QuickQBHelp\'
+      - '\QuickBooksSupport\app_token.dat'
+  condition: 1 of selection_*
+falsepositives:
+  - Unlikely
+level: high

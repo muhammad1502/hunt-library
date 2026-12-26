@@ -1,0 +1,17 @@
+// H1: LogMeIn Rescue applet started from a browser download and elevated to a service
+process.parent.name : ("chrome.exe" or "msedge.exe" or "firefox.exe" or "brave.exe" or "opera.exe") and process.executable : *Downloads*LogMeInRescue*.exe
+
+// H2: LogMeIn Rescue PIN page opened from a web browser
+url.domain : *logmeinrescue* and url.path : *Customer/Code.aspx*
+
+// H3: QuickBooks branded toolkit written to disk
+file.name : ("QuickBooks Support Manager.exe" or "IntuitFileScanUtil.exe" or "QuickBooks Support Manager Agent.lnk") or file.path : (*qb-help-chrome-ext* or *QuickQBHelp* or *QuickBooksSupport*app_token.dat)
+
+// H4: Run value that starts the billing app in agent mode
+registry.path : *CurrentVersion*Run*QuickBooksSupportAgent
+
+// H5: Fake QuickBooks programs started
+process.name : ("QuickBooks Support Manager.exe" or "IntuitFileScanUtil.exe") or process.code_signature.subject_name : *Pavinayan*
+
+// H6: Backend requests from the billing app and the extension
+url.path : ("/api/remote-scripts" or "/api/app/esign-link") or (url.path : "/api/app/config" and url.query : *support_phone*)

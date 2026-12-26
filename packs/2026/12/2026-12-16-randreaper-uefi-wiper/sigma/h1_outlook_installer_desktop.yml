@@ -1,0 +1,21 @@
+title: RandReaper Installer Started From A Desktop Folder
+id: 6e2b9c41-3f7a-4d15-a8c2-91d04e7b5a21
+status: experimental
+description: Detects Outlook_Installer.exe started from a user Desktop folder, the name and location ESET saw for every copy of the RandReaper wiper installer.
+references:
+  - https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/
+author: Muhammad Abdullah
+date: 2026-12-16
+tags:
+  - attack.impact
+  - attack.t1561.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\Desktop\Outlook_Installer.exe'
+  condition: selection
+falsepositives:
+  - A user who saved a real Outlook installer under this exact name on the Desktop
+level: high

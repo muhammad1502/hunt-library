@@ -14,6 +14,7 @@ One line per published pack, newest first. Built by tools/release.py.
 
 ## 2026-12-16
 
+- [RandReaper: a UEFI wiper used against an Israeli manufacturer](packs/2026/12/2026-12-16-randreaper-uefi-wiper/README.md) (high)
 - [Lorem Ipsum loader: a signed program, a patched DLL and commands hidden in bitmaps](packs/2026/12/2026-12-16-lorem-ipsum-loader/README.md) (high)
 
 ## 2026-12-15
@@ -38,6 +39,10 @@ One line per published pack, newest first. Built by tools/release.py.
 - [NemesIIS mass exploitation: one web request to code execution on IIS servers running ASP.NET](packs/2026/12/2026-12-09-nemesiis-iis-aspnet/README.md) (critical)
 - [Drupal module web shell that turns a victim's own site into a Microsoft 365 phishing relay](packs/2026/12/2026-12-09-drupal-module-webshell-m365-aitm/README.md) (high)
 - [Caspian Raven: Word template macros, SSH tunnels and Exchange mailbox theft](packs/2026/12/2026-12-09-caspian-raven-exchange-espionage/README.md) (high)
+
+## 2026-12-08
+
+- [QuickBooks tech support scam hides an attacker account in QuickBooks Online](packs/2026/12/2026-12-08-quickbooks-support-scam-logmein/README.md) (high)
 
 ## 2026-12-03
 

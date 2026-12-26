@@ -1,0 +1,324 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "applet from Downloads, then SYSTEM service",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "@timestamp": -40,
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "Support-LogMeInRescue (1).exe",
+      "process.executable": "C:\\Users\\ana\\Downloads\\Support-LogMeInRescue (1).exe",
+      "process.parent.name": "chrome.exe",
+      "process.parent.executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "process.command_line": "\"C:\\Users\\ana\\Downloads\\Support-LogMeInRescue (1).exe\""
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "@timestamp": -31,
+      "host.name": "ws1",
+      "user.name": "SYSTEM",
+      "process.name": "LMI_Rescue_srv.exe",
+      "process.executable": "C:\\Program Files (x86)\\LogMeIn Rescue Applet\\LMI_Rescue_srv.exe",
+      "process.parent.name": "services.exe",
+      "process.parent.executable": "C:\\Windows\\System32\\services.exe",
+      "process.command_line": "LMI_Rescue_srv.exe -service -sid 00000000-0000-0000-0000-000000000001 -suser \"CORP\\ana\""
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "applet started but never elevated",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "@timestamp": -40,
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "Support-LogMeInRescue (1).exe",
+      "process.executable": "C:\\Users\\ana\\Downloads\\Support-LogMeInRescue (1).exe",
+      "process.parent.name": "chrome.exe",
+      "process.parent.executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "process.command_line": "\"C:\\Users\\ana\\Downloads\\Support-LogMeInRescue (1).exe\""
+     }
+    ]
+   },
+   {
+    "name": "technician console started from the Start menu",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "it1",
+      "user.name": "helpdesk",
+      "process.name": "LogMeInRescueTechnicianConsole.exe",
+      "process.executable": "C:\\Program Files (x86)\\LogMeIn Rescue Technician Console\\LogMeInRescueTechnicianConsole.exe",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe",
+      "process.command_line": "LogMeInRescueTechnicianConsole.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "user types the short link and enters a PIN",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.5",
+      "url.domain": "@refang:support[.]me",
+      "url.path": "/"
+     },
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.5",
+      "url.domain": "@refang:secure.logmeinrescue[.]com",
+      "url.path": "/Customer/Code.aspx"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "technician signs in to the Rescue console",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.9",
+      "url.domain": "@refang:secure.logmeinrescue[.]com",
+      "url.path": "/Technician/Login.aspx"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "billing app in the root of C:",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\QuickBooks Support Manager.exe",
+      "file.name": "QuickBooks Support Manager.exe",
+      "process.name": "LMI_Rescue.exe"
+     }
+    ]
+   },
+   {
+    "name": "unpacked extension",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\qb-help-chrome-ext (1)\\content.js",
+      "file.name": "content.js",
+      "process.name": "LMI_Rescue.exe"
+     }
+    ]
+   },
+   {
+    "name": "Startup shortcut",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\Users\\ana\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\QuickBooks Support Manager Agent.lnk",
+      "file.name": "QuickBooks Support Manager Agent.lnk",
+      "process.name": "QuickBooks Support Manager.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "real QuickBooks Desktop install",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\Program Files\\Intuit\\QuickBooks 2024\\QBW.EXE",
+      "file.name": "QBW.EXE",
+      "process.name": "msiexec.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\Intuit\\QuickBooks\\log\\qbwin.log",
+      "file.name": "qbwin.log",
+      "process.name": "QBW.EXE"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "QuickBooksSupportAgent Run value",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "QuickBooks Support Manager.exe",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\QuickBooksSupportAgent",
+      "registry.data.strings": [
+       "\"C:\\QuickBooks Support Manager.exe\" --agent"
+      ]
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal Run value",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "OneDrive.exe",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDrive",
+      "registry.data.strings": [
+       "\"C:\\Users\\ana\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "billing app in agent mode",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "QuickBooks Support Manager.exe",
+      "process.executable": "C:\\QuickBooks Support Manager.exe",
+      "process.parent.name": "QuickBooks Support Manager.exe",
+      "process.command_line": "\"C:\\QuickBooks Support Manager.exe\" --agent",
+      "process.code_signature.subject_name": "Pavinayan Sharma"
+     }
+    ]
+   },
+   {
+    "name": "scareware scanner",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "IntuitFileScanUtil.exe",
+      "process.executable": "C:\\IntuitFileScanUtil.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\IntuitFileScanUtil.exe\""
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "real QuickBooks Desktop",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "QBW.EXE",
+      "process.executable": "C:\\Program Files\\Intuit\\QuickBooks 2024\\QBW.EXE",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Program Files\\Intuit\\QuickBooks 2024\\QBW.EXE\"",
+      "process.code_signature.subject_name": "Intuit Inc."
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "extension pulls the remote script",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.5",
+      "url.domain": "qbhelp.example.test",
+      "url.path": "/api/remote-scripts"
+     }
+    ]
+   },
+   {
+    "name": "billing app sends the e-signature link",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.5",
+      "url.domain": "app.example.test",
+      "url.path": "/api/app/esign-link",
+      "url.query": "gateway=clover&price=499&term=1"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "one login to an unrelated API",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.6",
+      "url.domain": "api.example.test",
+      "url.path": "/api/app/login"
+     }
+    ]
+   }
+  ]
+ },
+ "H7": {
+  "hit": [
+   {
+    "name": "billing app by hash",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.*",
+      "host.name": "ws1",
+      "process.hash.sha256": "45c2031993c80d83727c8f9f2b4387e354adda84b94ae3c4d80e3ddc1b1065ac"
+     }
+    ]
+   },
+   {
+    "name": "extension backend lookup",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "dns.question.name": "@refang:qbhelp[.]gmceltd[.]com"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "Intuit lookup",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "dns.question.name": "@refang:qbo.intuit[.]com"
+     }
+    ]
+   }
+  ]
+ }
+}

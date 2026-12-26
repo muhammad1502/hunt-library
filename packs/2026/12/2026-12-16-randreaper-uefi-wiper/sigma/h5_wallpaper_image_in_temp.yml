@@ -1,0 +1,21 @@
+title: RandReaper Wallpaper Image Dropped In Temp
+id: 4d8e2b63-1a9c-4f07-8e5b-c26f9d0a7b84
+status: experimental
+description: Detects received_file.png written to the user Temp folder. The RandReaper installer drops this image and sets it as the desktop wallpaper.
+references:
+  - https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/
+author: Muhammad Abdullah
+date: 2026-12-16
+tags:
+  - attack.impact
+  - attack.t1491.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith: '\AppData\Local\Temp\received_file.png'
+  condition: selection
+falsepositives:
+  - Programs that save downloads under this generic name
+level: medium

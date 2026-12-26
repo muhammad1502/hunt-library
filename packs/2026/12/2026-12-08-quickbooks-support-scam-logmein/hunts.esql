@@ -1,0 +1,108 @@
+// H1: LogMeIn Rescue applet started from a browser download and elevated to a service
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), parent = TO_LOWER(process.parent.name),
+       exe = TO_LOWER(process.executable), cmd = TO_LOWER(process.command_line)
+| EVAL browser_applet = CASE(parent IN ("chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe")
+         AND exe RLIKE """.*\\downloads\\[^\\]*logmeinrescue[^\\]*\.exe""", 1, 0),
+       system_service = CASE(name == "lmi_rescue_srv.exe" AND parent == "services.exe" AND cmd LIKE "*-service*", 1, 0)
+| WHERE browser_applet + system_service > 0
+| STATS applets = SUM(browser_applet), services = SUM(system_service), commands = VALUES(process.command_line),
+        users = VALUES(user.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| WHERE applets > 0 AND services > 0
+| SORT first_seen
+
+// H2: LogMeIn Rescue PIN page opened from a web browser
+FROM logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL domain = TO_LOWER(url.domain), path = TO_LOWER(url.path)
+| EVAL pin_page = CASE(domain LIKE "*logmeinrescue*" AND path LIKE "/customer/code.aspx*", 1, 0),
+       short_link = CASE(domain RLIKE """(www\.)?support\.me""", 1, 0)
+| WHERE pin_page + short_link > 0
+| STATS pin_pages = SUM(pin_page), short_links = SUM(short_link), sites = VALUES(domain),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| WHERE pin_pages > 0
+| SORT first_seen
+
+// H3: QuickBooks branded toolkit written to disk
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path)
+| EVAL signal = CASE(
+    path RLIKE """c:\\(quickbooks support manager|intuitfilescanutil)\.exe""", "fake QuickBooks tool in the root of C:",
+    path RLIKE """c:\\qb-help-chrome-ext[^\\]*\\.*""", "unpacked QB Premium Help extension",
+    path RLIKE """.*\\start menu\\programs\\startup\\quickbooks support manager agent\.lnk""", "Startup shortcut for the agent",
+    path RLIKE """.*\\appdata\\roaming\\quickbookssupport\\(session|app_token)\.dat""", "billing app session files",
+    path RLIKE """.*\\appdata\\local\\quickqbhelp\\.*""", "billing app cache",
+    path RLIKE """c:\\[^\\]+\.exe""", "other program written to the root of C:",
+    null)
+| WHERE signal IS NOT NULL
+| STATS files = COUNT_DISTINCT(path), signals = VALUES(signal), paths = VALUES(file.path),
+        writers = VALUES(process.name), first_seen = MIN(@timestamp) BY host.name
+| SORT first_seen
+
+// H4: Run value that starts the billing app in agent mode
+FROM logs-endpoint.events.registry-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL reg = TO_LOWER(registry.path), data = TO_LOWER(MV_CONCAT(registry.data.strings, " "))
+| EVAL signal = CASE(
+    reg RLIKE """.*\\currentversion\\run\\quickbookssupportagent""", "QuickBooksSupportAgent Run value",
+    reg RLIKE """.*\\currentversion\\run\\[^\\]+""" AND data RLIKE """.*c:\\[^\\]+\.exe\"? +--agent.*""", "Run value starts a program in the root of C: with --agent",
+    null)
+| WHERE signal IS NOT NULL
+| KEEP @timestamp, host.name, user.name, process.name, registry.path, registry.data.strings, signal
+| SORT @timestamp
+
+// H5: Fake QuickBooks programs started
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL exe = TO_LOWER(process.executable), cmd = TO_LOWER(process.command_line),
+       signer = TO_LOWER(process.code_signature.subject_name)
+| EVAL signal = CASE(
+    exe RLIKE """c:\\(quickbooks support manager|intuitfilescanutil)\.exe""", "fake QuickBooks tool",
+    signer LIKE "*pavinayan sharma*", "signed with the certificate on the billing app",
+    exe RLIKE """c:\\[^\\]+\.exe""" AND cmd LIKE "*--agent*", "agent mode from the root of C:",
+    null)
+| WHERE signal IS NOT NULL
+| STATS starts = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.name), hashes = VALUES(process.hash.sha256),
+        first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H6: Backend requests from the billing app and the extension
+FROM logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path), query = TO_LOWER(url.query)
+| EVAL marker = CASE(
+    path == "/api/remote-scripts", "extension remote script",
+    path == "/api/app/esign-link", "billing app e-signature link",
+    path == "/api/app/config" AND query LIKE "*key=support_phone*", "billing app phone number",
+    path IN ("/api/help-config", "/api/library", "/api/misses", "/api/steps"), "extension help content",
+    path IN ("/api/app/login", "/api/chat"), "login or chat",
+    null)
+| WHERE marker IS NOT NULL
+| EVAL strong = CASE(marker IN ("extension remote script", "billing app e-signature link", "billing app phone number"), 1, 0)
+| STATS requests = COUNT(*), markers = VALUES(marker), kinds = COUNT_DISTINCT(marker), strong = MAX(strong),
+        sites = VALUES(url.domain), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| WHERE strong == 1 OR kinds >= 2
+| SORT first_seen
+
+// H7: Published indicators
+FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, url.domain)), """\.""", "[.]"),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256)
+| WHERE domain IN ("supportmanager[.]vercel[.]app", "qbhelp[.]gmceltd[.]com", "hqmjhwongtcvlojarsbm[.]supabase[.]co",
+                   "owqzankmhocqvadnenyk[.]supabase[.]co", "gmeltd[.]com", "gmeltdus[.]com", "qbpremiumsupports[.]com")
+  OR sha256 IN (
+    "45c2031993c80d83727c8f9f2b4387e354adda84b94ae3c4d80e3ddc1b1065ac",
+    "82defebabd7f3d2fd18c6c90cbd7141302abc0118d1ca844f7d95729e958cf4d",
+    "fab4797ffcc5d7a06bec29298ebe41d2f0605375b0312d6a703e3f15a3b822af",
+    "b6388c1bf3a98aff4c58d1a9dff4030c49ba82be61d64b5113c075eebf3632a8",
+    "319b59afc903ab547516a6cd1e3ee65b258e1053d98395a82b19d3ef65c4edd4",
+    "bb0fe17bd6987ec56309479cc1acd550ac5f83159f6a0596e35793ece4b18c4a",
+    "d6ee32f302513eec72c656bd82dec65fd5beeff373cef3f827fc72c2dca8a596",
+    "f862c8a65a5927e7e1f2b5886958d7f37e8e086c605013ad07dbdfb1b9d0d718",
+    "0bf642bd6feb5f4945760f91b6728f4f4435c0ad235d16b71ad5a08710dfe861")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, domain, sha256
+| SORT first_seen

@@ -1,0 +1,28 @@
+title: Windows Boot Manager Or Fallback Loader Written By Unexpected Process
+id: 9a4f1e27-5c3b-4e80-b6d2-7f18a0c3e963
+status: experimental
+description: Detects a write to bootmgfw.efi or bootx64.efi on the EFI System Partition by a process other than Windows servicing. The RandReaper installer targets both files to run its UEFI wiper at boot.
+references:
+  - https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/
+author: Muhammad Abdullah
+date: 2026-12-16
+tags:
+  - attack.persistence
+  - attack.t1542.003
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith:
+      - '\EFI\Boot\bootx64.efi'
+      - '\EFI\Microsoft\Boot\bootmgfw.efi'
+  filter_servicing:
+    Image|endswith:
+      - '\TrustedInstaller.exe'
+      - '\TiWorker.exe'
+      - '\bcdboot.exe'
+  condition: selection and not filter_servicing
+falsepositives:
+  - Disk imaging, backup restore and dual boot tools that rewrite boot files
+level: high

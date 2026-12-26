@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-08-quickbooks-support-scam-logmein",
+  "title": "QuickBooks tech support scam hides an attacker account in QuickBooks Online",
+  "date": "2026-12-08",
+  "severity": "high",
+  "severity_reason": "A phone scam ends in a SYSTEM remote session and a hidden QuickBooks Online user that outlives a rebuild of the computer.",
+  "summary": "A caller posing as QuickBooks support gets a LogMeIn Rescue session, drops a fake billing app and a Chrome extension that hides the attacker's QuickBooks Online user. Hunts cover the remote session, the toolkit and its backend.",
+  "cves": [],
+  "malware": ["QuickBooks Support Manager", "IntuitFileScanUtil", "QB Premium Help"],
+  "actors": [],
+  "attack": ["T1566.004", "T1204.002", "T1219.002", "T1543.003", "T1548.002", "T1105", "T1036.005", "T1553.002", "T1547.001", "T1176.001", "T1059.007", "T1564", "T1098.003", "T1113", "T1071.001"],
+  "sources": [
+    {"title": "QuickBooks Tech Support Scam Hides an Account in QBO", "publisher": "Huntress", "url": "https://www.huntress.com/blog/quickbooks-tech-support-scam", "published": "2026-12-08", "tier": "primary"}
+  ],
+  "platforms": ["Windows", "Network"],
+  "tags": ["tech-support-scam", "remote-access-tool", "browser-extension", "financial-fraud", "saas"]
+}

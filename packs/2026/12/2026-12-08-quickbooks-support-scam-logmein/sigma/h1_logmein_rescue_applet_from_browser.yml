@@ -1,0 +1,31 @@
+title: LogMeIn Rescue Applet Started From A Browser Download
+id: 11bc833f-7c93-4c86-8b58-f3bc92292294
+status: experimental
+description: Detects a LogMeIn Rescue customer applet started by a web browser from the Downloads folder. In a QuickBooks support scam the caller read a short link over the phone, the user entered a PIN and ran the applet, and the session was then elevated to a SYSTEM service.
+references:
+  - https://www.huntress.com/blog/quickbooks-tech-support-scam
+author: Muhammad Abdullah
+date: 2026-12-08
+tags:
+  - attack.command-and-control
+  - attack.t1219.002
+  - attack.execution
+  - attack.t1204.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    ParentImage|endswith:
+      - '\chrome.exe'
+      - '\msedge.exe'
+      - '\firefox.exe'
+      - '\brave.exe'
+      - '\opera.exe'
+    Image|contains|all:
+      - '\Downloads\'
+      - 'LogMeInRescue'
+  condition: selection
+falsepositives:
+  - Your own help desk using LogMeIn Rescue with PIN codes
+level: medium

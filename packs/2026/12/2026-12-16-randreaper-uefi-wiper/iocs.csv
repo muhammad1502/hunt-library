@@ -1,0 +1,13 @@
+type,value,context,source,first_seen
+sha1,eed5dd20ba44c51d284a76604c30a731b0907b01,"uefi_eraser.efi, RandReaper UEFI wiper (EFI/Diskcoder.RandReaper.A)",https://github.com/eset/malware-ioc/blob/master/randreaper/README.adoc,
+sha1,f0900a55abbc0ceaca9954127bc3ba60309ad3c6,"Outlook_Installer.exe, installer that deploys the UEFI wiper (Win64/Diskcoder.RandReaper.A)",https://github.com/eset/malware-ioc/blob/master/randreaper/README.adoc,
+file-name,uefi_eraser.efi,UEFI wiper file name seen on victim devices,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,
+file-name,Outlook_Installer.exe,Installer file name,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,
+file-path,%userprofile%\Desktop\Outlook_Installer.exe,Location of every installer copy ESET saw,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,
+file-path,C:\test\uefi_eraser.efi,Wiper copy seen on a victim device,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,
+file-path,%userprofile%\Desktop\uefi_eraser.efi,Wiper copy seen on a victim device,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,
+file-path,C:\uefi_eraser.efi,Wiper copy seen on a victim device,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,
+file-path,%userprofile%\Documents\___\uefi_eraser.efi,Wiper copy seen on a victim device,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,
+file-path,%TEMP%\received_file.png,Image the installer drops and sets as wallpaper,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,
+file-path,/EFI/Boot/bootx64.efi,Fallback boot loader the installer tries to replace. Legitimate file name,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,
+file-path,/EFI/Microsoft/Boot/bootmgfw.efi,Windows Boot Manager the installer tries to replace. Legitimate file name,https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/,

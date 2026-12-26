@@ -1,0 +1,26 @@
+title: UEFI Application Written Outside Windows And EFI Folders
+id: 2c7d5a90-8b1e-4f63-9d47-0a3e6c1b8f52
+status: experimental
+description: Detects an .efi file written to a place such as the drive root, a test folder or a user profile. RandReaper operators copied the UEFI wiper to such paths before moving it to the EFI System Partition.
+references:
+  - https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/
+author: Muhammad Abdullah
+date: 2026-12-16
+tags:
+  - attack.persistence
+  - attack.t1542.003
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith: '.efi'
+  filter_windows:
+    TargetFilename|contains: '\Windows\'
+  filter_esp:
+    TargetFilename|contains: '\EFI\'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Firmware update tools from the hardware vendor
+  - Boot media builders and imaging tools
+level: medium

@@ -1,0 +1,414 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "installer run from a user Desktop",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "dana",
+      "process.executable": "C:\\Users\\dana\\Desktop\\Outlook_Installer.exe",
+      "process.name": "Outlook_Installer.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Users\\dana\\Desktop\\Outlook_Installer.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "real Outlook setup from Downloads",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "dana",
+      "process.executable": "C:\\Users\\dana\\Downloads\\OutlookSetup.exe",
+      "process.name": "OutlookSetup.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Users\\dana\\Downloads\\OutlookSetup.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "dana",
+      "process.executable": "C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE",
+      "process.name": "OUTLOOK.EXE",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "one program started from Desktops on four hosts",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws0",
+      "user.name": "user0",
+      "process.executable": "C:\\Users\\user0\\Desktop\\Outlook_Installer.exe",
+      "process.name": "Outlook_Installer.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Users\\user0\\Desktop\\Outlook_Installer.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "user1",
+      "process.executable": "C:\\Users\\user1\\Desktop\\Outlook_Installer.exe",
+      "process.name": "Outlook_Installer.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Users\\user1\\Desktop\\Outlook_Installer.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws2",
+      "user.name": "user2",
+      "process.executable": "C:\\Users\\user2\\Desktop\\Outlook_Installer.exe",
+      "process.name": "Outlook_Installer.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Users\\user2\\Desktop\\Outlook_Installer.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws3",
+      "user.name": "user3",
+      "process.executable": "C:\\Users\\user3\\Desktop\\Outlook_Installer.exe",
+      "process.name": "Outlook_Installer.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Users\\user3\\Desktop\\Outlook_Installer.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "one user runs a tool from the Desktop on two hosts",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "dana",
+      "process.executable": "C:\\Users\\dana\\Desktop\\putty.exe",
+      "process.name": "putty.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Users\\dana\\Desktop\\putty.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws2",
+      "user.name": "dana",
+      "process.executable": "C:\\Users\\dana\\Desktop\\putty.exe",
+      "process.name": "putty.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "\"C:\\Users\\dana\\Desktop\\putty.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   },
+   {
+    "name": "software deployed to many hosts from Program Files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws0",
+      "user.name": "dana",
+      "process.executable": "C:\\Program Files\\Agent\\agent.exe",
+      "process.name": "agent.exe",
+      "process.parent.name": "services.exe",
+      "process.command_line": "\"C:\\Program Files\\Agent\\agent.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "dana",
+      "process.executable": "C:\\Program Files\\Agent\\agent.exe",
+      "process.name": "agent.exe",
+      "process.parent.name": "services.exe",
+      "process.command_line": "\"C:\\Program Files\\Agent\\agent.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws2",
+      "user.name": "dana",
+      "process.executable": "C:\\Program Files\\Agent\\agent.exe",
+      "process.name": "agent.exe",
+      "process.parent.name": "services.exe",
+      "process.command_line": "\"C:\\Program Files\\Agent\\agent.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws3",
+      "user.name": "dana",
+      "process.executable": "C:\\Program Files\\Agent\\agent.exe",
+      "process.name": "agent.exe",
+      "process.parent.name": "services.exe",
+      "process.command_line": "\"C:\\Program Files\\Agent\\agent.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws4",
+      "user.name": "dana",
+      "process.executable": "C:\\Program Files\\Agent\\agent.exe",
+      "process.name": "agent.exe",
+      "process.parent.name": "services.exe",
+      "process.command_line": "\"C:\\Program Files\\Agent\\agent.exe\"",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "wiper copied to the drive root",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\uefi_eraser.efi",
+      "file.name": "uefi_eraser.efi",
+      "process.name": "explorer.exe",
+      "process.executable": "C:\\Windows\\explorer.exe"
+     }
+    ]
+   },
+   {
+    "name": "wiper copied to a test folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws2",
+      "file.path": "C:\\test\\uefi_eraser.efi",
+      "file.name": "uefi_eraser.efi",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "Windows servicing updates its boot files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\Windows\\Boot\\EFI\\bootmgfw.efi",
+      "file.name": "bootmgfw.efi",
+      "process.name": "TiWorker.exe",
+      "process.executable": "C:\\Windows\\WinSxS\\amd64_tiworker\\TiWorker.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "\\Device\\HarddiskVolume1\\EFI\\Microsoft\\Boot\\bootmgfw.efi",
+      "file.name": "bootmgfw.efi",
+      "process.name": "TiWorker.exe",
+      "process.executable": "C:\\Windows\\WinSxS\\amd64_tiworker\\TiWorker.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "boot manager overwritten by a shell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "\\Device\\HarddiskVolume1\\EFI\\Microsoft\\Boot\\bootmgfw.efi",
+      "file.name": "bootmgfw.efi",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe"
+     }
+    ]
+   },
+   {
+    "name": "fallback loader overwritten through a mounted letter",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws2",
+      "file.path": "S:\\EFI\\Boot\\bootx64.efi",
+      "file.name": "bootx64.efi",
+      "process.name": "explorer.exe",
+      "process.executable": "C:\\Windows\\explorer.exe"
+     }
+    ]
+   },
+   {
+    "name": "wiper copied over the fallback loader from a shell",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws3",
+      "user.name": "dana",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "cmd /c copy C:\\test\\uefi_eraser.efi S:\\EFI\\Boot\\bootx64.efi"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "Windows servicing and bcdboot write the boot files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "\\Device\\HarddiskVolume1\\EFI\\Microsoft\\Boot\\bootmgfw.efi",
+      "file.name": "bootmgfw.efi",
+      "process.name": "TiWorker.exe",
+      "process.executable": "C:\\Windows\\WinSxS\\amd64_tiworker\\TiWorker.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "S:\\EFI\\Boot\\bootx64.efi",
+      "file.name": "bootx64.efi",
+      "process.name": "bcdboot.exe",
+      "process.executable": "C:\\Windows\\System32\\bcdboot.exe"
+     }
+    ]
+   },
+   {
+    "name": "admin lists the boot folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "dana",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.name": "cmd.exe",
+      "process.parent.name": "explorer.exe",
+      "process.command_line": "cmd /c dir S:\\EFI\\Microsoft\\Boot",
+      "process.hash.sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "wallpaper image dropped in Temp and set",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\Users\\dana\\AppData\\Local\\Temp\\received_file.png",
+      "file.name": "received_file.png",
+      "process.name": "Outlook_Installer.exe",
+      "process.executable": "C:\\Users\\dana\\Desktop\\Outlook_Installer.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ws1",
+      "process.name": "Outlook_Installer.exe",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Control Panel\\Desktop\\Wallpaper",
+      "registry.value": "Wallpaper",
+      "registry.data.strings": "C:\\Users\\dana\\AppData\\Local\\Temp\\received_file.png"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "user picks a wallpaper from Pictures",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ws1",
+      "process.name": "explorer.exe",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Control Panel\\Desktop\\Wallpaper",
+      "registry.value": "Wallpaper",
+      "registry.data.strings": "C:\\Users\\dana\\Pictures\\beach.jpg"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\Users\\dana\\AppData\\Local\\Temp\\chart.png",
+      "file.name": "chart.png",
+      "process.name": "excel.exe",
+      "process.executable": "C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE"
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "installer by SHA-1",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "process.name": "setup.exe",
+      "process.executable": "C:\\Users\\dana\\Desktop\\setup.exe",
+      "process.hash.sha1": "f0900a55abbc0ceaca9954127bc3ba60309ad3c6"
+     }
+    ]
+   },
+   {
+    "name": "wiper by file name",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\Users\\dana\\Documents\\x\\uefi_eraser.efi",
+      "file.name": "uefi_eraser.efi",
+      "process.name": "explorer.exe",
+      "process.executable": "C:\\Windows\\explorer.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "other files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "process.name": "setup.exe",
+      "process.executable": "C:\\Users\\dana\\Desktop\\setup.exe",
+      "process.hash.sha1": "0000000000000000000000000000000000000000"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "file.path": "C:\\Windows\\Boot\\EFI\\bootmgfw.efi",
+      "file.name": "bootmgfw.efi",
+      "process.name": "TiWorker.exe",
+      "process.executable": "C:\\Windows\\WinSxS\\amd64_tiworker\\TiWorker.exe"
+     }
+    ]
+   }
+  ]
+ }
+}

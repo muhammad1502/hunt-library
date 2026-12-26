@@ -1,0 +1,14 @@
+// H1: Outlook_Installer.exe started from a Desktop folder
+process.executable : *Desktop*Outlook_Installer.exe
+
+// H3: UEFI application written outside the Windows and EFI folders
+file.name : (*.efi or *.EFI) and not file.path : (*Windows* or *EFI*)
+
+// H4: Windows boot manager or fallback loader replaced by an unexpected process
+file.path : (*EFI*Boot*bootx64.efi or *EFI*Microsoft*Boot*bootmgfw.efi) and not process.name : ("TrustedInstaller.exe" or "TiWorker.exe" or "bcdboot.exe" or "System")
+
+// H5: Desktop wallpaper set to an image in the Temp folder
+file.path : *AppData*Local*Temp*received_file.png or (registry.path : *Control*Panel*Desktop*Wallpaper and registry.data.strings : *AppData*Local*Temp*)
+
+// H6: Published indicators
+process.hash.sha1 : ("eed5dd20ba44c51d284a76604c30a731b0907b01" or "f0900a55abbc0ceaca9954127bc3ba60309ad3c6") or file.hash.sha1 : ("eed5dd20ba44c51d284a76604c30a731b0907b01" or "f0900a55abbc0ceaca9954127bc3ba60309ad3c6") or file.name : ("uefi_eraser.efi" or "Outlook_Installer.exe")
