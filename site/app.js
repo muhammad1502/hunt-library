@@ -45,11 +45,15 @@ for (const menu of $$('.menu')) {
     if (e.newState !== 'open') return;
     const r = button.getBoundingClientRect(), below = innerHeight - r.bottom - 24, above = r.top - 24, up = below < 260 && above > below;
     const right = r.left > innerWidth / 2, phone = innerWidth <= 600, middle = r.left + r.width / 2;
+    menu.style.minWidth = Math.max(200, r.width) + 'px';
+    // On phones the menu is centred under its button, then kept inside the page margins. It has no width until it is displayed.
+    menu.style.display = 'block'; const width = menu.offsetWidth; menu.style.display = '';
+    const x = Math.max(20, Math.min(middle - width / 2, root.clientWidth - 20 - width));
     Object.assign(menu.style, {
       top: up ? 'auto' : r.bottom + 8 + 'px', bottom: up ? innerHeight - r.top + 8 + 'px' : 'auto',
-      left: phone ? '20px' : right ? 'auto' : r.left + 'px', right: phone ? '20px' : right ? root.clientWidth - r.right + 'px' : 'auto',
-      maxHeight: Math.min(440, up ? above : below) + 'px', minWidth: Math.max(200, r.width) + 'px',
-      transformOrigin: `${phone ? middle - 20 + 'px' : right ? `calc(100% - ${r.width / 2}px)` : r.width / 2 + 'px'} ${up ? 'bottom' : 'top'}`,
+      left: phone ? x + 'px' : right ? 'auto' : r.left + 'px', right: phone ? 'auto' : right ? root.clientWidth - r.right + 'px' : 'auto',
+      maxHeight: Math.min(440, up ? above : below) + 'px',
+      transformOrigin: `${phone ? middle - x + 'px' : right ? `calc(100% - ${r.width / 2}px)` : r.width / 2 + 'px'} ${up ? 'bottom' : 'top'}`,
     });
     openedAt = scrollY;
   });
