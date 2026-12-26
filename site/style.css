@@ -31,7 +31,7 @@
 @media(prefers-contrast:more){:root{--quiet:var(--text);--line:var(--edge)}}
 
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:calc(var(--nav) + 24px);-webkit-text-size-adjust:100%}
+html{-webkit-tap-highlight-color:transparent;scroll-padding-top:calc(var(--nav) + 24px);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.55 Inter,"Inter Fallback",sans-serif;font-optical-sizing:auto;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol{margin:0}
 h1,h2,h3{font-weight:650;text-wrap:balance;letter-spacing:-.02em}
@@ -40,7 +40,7 @@ h2{font-size:clamp(26px,3vw,32px);line-height:1.15}
 h3{font-size:21px;line-height:1.3;letter-spacing:-.012em}
 p{text-wrap:pretty}
 a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);transition:text-decoration-color var(--quick)}
-a:hover{text-decoration-color:currentColor}
+@media(hover:hover){a:hover{text-decoration-color:currentColor}}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 [hidden]{display:none!important}
 .wrap{width:min(1080px,100% - 2*var(--gutter));margin-inline:auto}
@@ -50,12 +50,13 @@ a:hover{text-decoration-color:currentColor}
 .skip:focus{left:12px;top:8px;z-index:9;padding:8px 16px;border-radius:var(--pill);background:var(--accent);color:var(--on-accent)}
 svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+/* Hover styles are limited to devices that hover: on touch screens they would stick after a tap. */
 /* The blur sits on ::before: on the header it would trap the fixed menus inside it. */
 .top{position:sticky;top:0;z-index:5;height:var(--nav)}
 .top::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px)}
 .top nav{position:relative;height:100%;display:flex;align-items:center;gap:8px}
 .top a{color:var(--text);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;font-size:15px}
-.top a:hover{color:var(--accent)}
+@media(hover:hover){.top a:hover{color:var(--accent)}}
 .brand{font-weight:650;letter-spacing:-.01em;margin-right:auto}
 .links{display:flex;gap:24px;margin-right:12px;transition:opacity var(--quick)}
 
@@ -63,7 +64,7 @@ svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .find{position:relative;width:44px;height:44px}
 .find input[type=search]{position:absolute;right:0;top:2px;width:44px;min-height:40px;padding-right:44px;clip-path:inset(0 0 0 max(0px,100% - 44px) round var(--pill));border-color:transparent;background:transparent;cursor:pointer;transition:clip-path var(--steady) var(--arrive),width 0s var(--steady),background var(--quick)}
 .find input::placeholder{opacity:0;transition:opacity var(--quick)}
-.find:hover input[type=search]{background:var(--fill)}
+@media(hover:hover){.find:hover input[type=search]{background:var(--fill)}}
 .find:focus-within input[type=search]{width:264px;transition:clip-path var(--steady) var(--arrive),background var(--quick);clip-path:inset(0 round var(--pill));background:var(--raised);border-color:var(--edge);cursor:text}
 .find:focus-within input::placeholder{opacity:1}
 .find svg{position:absolute;right:13px;top:13px;pointer-events:none}
@@ -83,10 +84,10 @@ html:not(.js) :is(.switch,.filters,.copy,.showall){display:none}
 
 .button,.menu-button,.copy,input[type=search]{font:inherit;font-size:16px;min-height:44px;border-radius:var(--pill);border:1px solid var(--edge);background:var(--raised);color:var(--text)}
 .button,.menu-button,.copy{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;font-weight:550;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background var(--quick),scale var(--quick)}
-:is(.button,.menu-button,.copy):hover{background:var(--fill)}
+@media(hover:hover){:is(.button,.menu-button,.copy):hover{background:var(--fill)}}
 :is(.button,.menu-button,.copy):active{scale:.97}
 .button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+@media(hover:hover){.button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}}
 .actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;width:max-content;max-width:100%;margin-top:28px}
 input[type=search]{width:100%;padding:0 20px;appearance:none}
 input::placeholder{color:var(--quiet);opacity:1}
@@ -95,7 +96,7 @@ input::placeholder{color:var(--quiet);opacity:1}
 .pick{position:relative;isolation:isolate;display:inline-flex;padding:4px;border-radius:var(--pill);background:var(--fill)}
 .pick :is(label,button){font:inherit;font-size:15px;font-weight:550;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;border:0;border-radius:var(--pill);background:none;color:var(--quiet);cursor:pointer;white-space:nowrap;transition:color var(--quick)}
 .pick :is(label:has(:checked),[aria-selected=true]){color:var(--text)}
-.pick :is(label,button):hover{color:var(--text)}
+@media(hover:hover){.pick :is(label,button):hover{color:var(--text)}}
 .pick input{position:absolute;opacity:0;pointer-events:none}
 .pick label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:1px}
 .glide{position:absolute;z-index:-1;left:0;top:0;border-radius:var(--pill);background:var(--thumb);box-shadow:0 1px 4px color-mix(in srgb,var(--deep) 24%,transparent)}
@@ -107,7 +108,7 @@ input::placeholder{color:var(--quiet);opacity:1}
 .menu:popover-open{opacity:1;scale:1;transition-duration:var(--quick),var(--steady),var(--steady),var(--steady);transition-timing-function:linear,var(--arrive)}
 @starting-style{.menu:popover-open{opacity:0;scale:.9}}
 .menu label{text-wrap:pretty;display:flex;align-items:baseline;gap:12px;min-height:44px;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.5;cursor:pointer}
-.menu label:hover{background:var(--fill)}
+@media(hover:hover){.menu label:hover{background:var(--fill)}}
 .menu label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:-3px}
 .menu input{position:absolute;opacity:0}
 .menu label:has(:checked){background:var(--accent);color:var(--on-accent)}
@@ -148,7 +149,8 @@ input::placeholder{color:var(--quiet);opacity:1}
 /* The hover fill reaches past the text on both sides, so the text never moves. */
 .item{position:relative;padding:24px 0;isolation:isolate;border-top:1px solid var(--line)}
 .item::before{content:"";position:absolute;z-index:-1;inset:-1px -20px;border-radius:var(--round);background:var(--surface);opacity:0;transition:opacity var(--quick)}
-.item:hover::before,.item:focus-within::before{opacity:1}
+@media(hover:hover){.item:hover::before{opacity:1}}
+.item:has(:focus-visible)::before{opacity:1}
 .item a{color:inherit;text-decoration:none}
 .item a::after{content:"";position:absolute;inset:0 -20px;border-radius:var(--round)}
 .item a:focus-visible{outline:0}.item a:focus-visible::after{outline:3px solid var(--focus)}
@@ -181,7 +183,8 @@ strong{font-weight:650}
 }
 .toc ul{list-style:none;padding:0}
 .toc a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--pill);color:var(--quiet);text-decoration:none;font-size:15px}
-.toc a:hover,.toc a[aria-current]{color:var(--text)}
+@media(hover:hover){.toc a:hover{color:var(--text)}}
+.toc a[aria-current]{color:var(--text)}
 
 code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"zero"}
 code{font-size:.86em;overflow-wrap:anywhere}
@@ -239,7 +242,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   html:not(.js) .toc-bar{display:none}
   .pack{--extra:64px}
   html:has(.pack){scroll-padding-top:calc(var(--nav) + 80px)}
-  .toc a{min-height:44px;padding:0 12px;border-radius:10px}.toc a:hover{background:var(--fill)}.toc .glide{display:none}
+  .toc a{min-height:44px;padding:0 12px;border-radius:10px}@media(hover:hover){.toc a:hover{background:var(--fill)}}.toc .glide{display:none}
 }
 @media(max-width:600px){
   .links{display:none}
