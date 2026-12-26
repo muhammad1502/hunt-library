@@ -167,6 +167,19 @@ def paint(code, lang):
     return "".join(map(line, code.split("\n")))
 
 
+def copy_button(label, what, cls):
+    """Every copy button has the same icons and the same feedback. app.js reads data-copy to know what to copy."""
+    return f'<button class="{cls}" type="button" data-copy="{what}">{icon("sheet")}{icon("tick")}<span aria-live="polite">{label}</span></button>'
+
+
+def label_cells(out):
+    """Name each cell after its column. Phones stack the cells, where a bare value such as "H1" says nothing."""
+    def table(t):
+        names = [html.escape(re.sub("<[^>]+>", "", n), quote=True).replace("&amp;amp;", "&amp;") for n in re.findall(r"<th>(.*?)</th>", t[0])]
+        return re.sub(r"<tr[^>]*>\s*<td>.*?</tr>", lambda r: re.sub("<td>", lambda _, n=iter(names): f'<td data-label="{next(n)}">', r[0]), t[0], flags=re.S)
+    return re.sub(r"<table.*?</table>", table, out, flags=re.S)
+
+
 def query_box(number, panels):
     """One box per hunt: a tab for each language, then the code."""
     tabs = "".join(f'<button type="button" role="tab" id="t{number}{lang}" aria-controls="p{number}{lang}" data-lang="{lang}">{esc(LANG_NAMES[lang])}</button>' for lang, *_ in panels)
@@ -174,8 +187,8 @@ def query_box(number, panels):
     body = "".join(
         f'<div class="panel{"" if i else " on"}" id="p{number}{lang}"' + (f' role="tabpanel" aria-labelledby="t{number}{lang}"' if len(panels) > 1 else "") +
         f'>{note}<pre><code>{paint(code, lang)}</code></pre></div>' for i, (lang, note, code) in enumerate(panels))
-    kibana = f'<button class="copy kibana" type="button">{icon("right")}<span>Open in Kibana</span></button>' if any(lang == "esql" for lang, *_ in panels) else ""
-    return (f'<div class="query"><div class="bar">{left}<span class="tools">{kibana}<button class="copy" type="button">{icon("sheet")}{icon("tick")}<span aria-live="polite">Copy</span></button></span></div>{body}</div>')
+    kibana = f'<button class="small kibana" type="button">{icon("right")}Open in Kibana</button>' if any(lang == "esql" for lang, *_ in panels) else ""
+    return (f'<div class="query"><div class="bar">{left}<span class="tools">{kibana}{copy_button("Copy", "query", "small")}</span></div>{body}</div>')
 
 
 def render_readme(pack, m):
@@ -202,9 +215,8 @@ def render_readme(pack, m):
     rows = "".join(f'<tr{" class=extra" if i >= first else ""}><td>{esc(r["type"])}</td><td><code>{esc(r["value"])}</code></td><td>{esc(r["context"])}</td><td>{esc(r["first_seen"])}</td></tr>'
                    for i, r in enumerate(read_iocs(pack)[1]))
     table = f'<table class="iocs cut"><thead><tr><th>Type</th><th>Value</th><th>Context</th><th>First seen</th></tr></thead><tbody>{rows}</tbody></table>'
-    if m["iocs"] > first:
-        table += f'<button class="button showall" type="button">Show all {m["iocs"]} indicators</button>'
-    table += '<button class="button copyvalues" type="button">Copy all values</button>'
+    show = f'<button class="button showall" type="button">{icon("down")}Show all {m["iocs"]}</button>' if m["iocs"] > first else ""
+    table += f'<div class="actions">{show}{copy_button("Copy values", "iocs", "button")}</div>'
     out = out.replace('<h2 id="hunts">', table + '\n<h2 id="hunts">', 1)
     ids = dict((i.split("-")[0].upper(), i) for i in re.findall(r'<h3 id="(h\d+-[^"]*)"', out))
     out = re.sub(r'(<h2 id="hunts">[^<]*</h2>)', lambda h: h[1] + coverage(pack, ids), out, count=1)
@@ -216,7 +228,7 @@ def render_readme(pack, m):
     for s in m["sources"]:
         if s["tier"] != "primary":
             refs = refs.replace(f'<a href="{esc(s["url"])}">', f'<span class="level">{s["tier"].title()}</span> <a href="{esc(s["url"])}">', 1)
-    out = body + '<h2 id="references">' + refs
+    out = label_cells(body) + '<h2 id="references">' + refs
     toc = "".join(f'<li><a href="#{t["id"]}">{esc(html.unescape(t["name"]))}</a></li>' for t in engine.toc_tokens)
     if m.get("changes"):
         out += '<h2 id="changes">Changes</h2><ul>' + "".join(f'<li><time datetime="{c["date"]}">{human(c["date"])}</time>: {esc(c["note"])}</li>' for c in reversed(m["changes"])) + "</ul>"
@@ -254,9 +266,8 @@ def coverage(pack, ids):
         t = tests.get(hunt, {})
         rows += (f'<tr><td><a href="#{ids.get(hunt, '')}">{hunt}</a></td><td>{esc(title)}</td><td>{esc(source[1]) if source else ""}</td>'
                  f'<td>{", ".join(sorted(set(techniques.get(hunt, [])))) or "Not tagged"}</td><td>{len(t.get("hit", []))} found, {len(t.get("miss", []))} ignored</td></tr>')
-    return ('<p>What each hunt needs and covers. Every hunt is tested: the last column counts the sample events it must find and the normal events it must ignore. '
-            'ATT&amp;CK comes from the tags on each Sigma rule. Open in Kibana asks for your Kibana address once and keeps it in this browser. '
-            '<button class="kibana-set" type="button">Change Kibana address</button></p>'
+    return ('<p>Tests count the sample events a hunt must find and the normal events it must ignore. ATT&amp;CK comes from the tags on its Sigma rule.</p>'
+            '<p>Open in Kibana keeps your Kibana address in this browser only. <button class="kibana-set" type="button">Change the address</button></p>'
             f'<table class="coverage"><thead><tr><th>Hunt</th><th>Looks for</th><th>Data needed</th><th>ATT&amp;CK</th><th>Tests</th></tr></thead><tbody>{rows}</tbody></table>')
 
 
@@ -275,14 +286,18 @@ def ticket(pack, m):
 def pack_page(pack, m):
     out, toc = render_readme(pack, m)
     langs = [LANG_NAMES[lang] for lang in LANGS if (pack / f"hunts.{lang}").exists()] + ["Sigma"]
-    body = f"""<main id="main"><div class="wrap intro"><p class="meta">{severity(m)}<time datetime="{m['date']}">{human(m['date'])}</time></p>
+    updated = f'<span>Updated <time datetime="{m["changes"][-1]["date"]}">{human(m["changes"][-1]["date"])}</time></span>' if m.get("changes") else ""
+    body = f"""<main id="main"><div class="wrap intro"><p class="meta">{severity(m)}<time datetime="{m['date']}">{human(m['date'])}</time>{updated}</p>
 <h1>{esc(m['title'])}</h1><p class="lede">{esc(m['severity_reason'])}</p>
-{f'<p class="facts">Updated <time datetime="{m["changes"][-1]["date"]}">{human(m["changes"][-1]["date"])}</time></p>' if m.get("changes") else ""}<p class="facts">{m['hunts']} hunts in {esc(', '.join(langs[:-1]))} and {langs[-1]}. {esc(', '.join(m['platforms']))}.</p>
-<div class="actions"><a class="button main" href="#hunts">{icon('arrow')}Go to the hunts</a><a class="button" href="iocs.csv" download="{m['id']}-iocs.csv">{icon('save')}IOCs as CSV</a><button class="button ticket" type="button">{icon('sheet')}<span aria-live="polite">Copy ticket</span></button></div>
+<p class="facts">{m['hunts']} hunts in {esc(', '.join(langs[:-1]))} and {langs[-1]}. {esc(', '.join(m['platforms']))}.</p>
+<div class="actions"><a class="button main" href="#hunts">{icon('arrow')}Go to the hunts</a><a class="button" href="iocs.csv" download="{m['id']}-iocs.csv">{icon('save')}IOCs as CSV</a>{copy_button("Copy ticket", "ticket", "button")}</div>
 <pre id="ticket" hidden>{esc(ticket(pack, m))}</pre></div>
 <div class="wrap split"><div class="toc-bar"><button class="menu-button" type="button" popovertarget="toc" aria-label="On this page"><span>On this page</span>{icon('down')}</button></div>
 <nav class="toc menu" id="toc" popover aria-label="On this page"><ul>{toc}</ul></nav>
-<article>{out}</article></div></main>"""
+<article>{out}</article></div>
+<form class="menu ask" id="kibana" popover aria-label="Kibana address"><p id="kibana-hint">Your Kibana address. Add <code>/s/space-name</code> for a space.</p>
+<input type="url" name="address" required pattern="https?://.+" placeholder="https://kibana.example.com" aria-label="Kibana address" aria-describedby="kibana-hint" autocomplete="url">
+<button class="button main" type="submit">Save</button></form></main>"""
     return page(f"{m['title']} | {SITE['name']}", body, "../../", m["summary"], "pack", f"packs/{m['id']}/")
 
 
@@ -292,6 +307,18 @@ def feed(packs):
                     f"<pubDate>{stamp(p['date'])}</pubDate><category>{p['severity']}</category><description>{esc(p['summary'])}</description></item>" for p in packs[:50])
     return (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>{esc(SITE["name"])}</title><link>{SITE["url"]}</link>'
             f'<atom:link href="{SITE["url"]}feed.xml" rel="self" type="application/rss+xml"/><description>{esc(SITE["tagline"])}</description><language>en</language>{items}</channel></rss>\n')
+
+
+def check_buttons(name, text):
+    """Stop the build when a page has a button outside the shared design, or two buttons with no group to space them."""
+    main_part = text.split("<main", 1)[1].split("</main>")[0]
+    for tag in re.findall(r"<button[^>]*>", main_part):
+        cls = set((re.search(r'class="([^"]*)"', tag) or ["", ""])[1].split())
+        if not cls & {"button", "small", "menu-button", "kibana-set"} and 'role="tab"' not in tag and "data-severity" not in tag:
+            raise SystemExit(f"{name}: button without a shared style: {tag}")
+    rest = re.sub(r'<(div|span) class="(?:actions|tools|menus)">.*?</\1>(?!</button>)', "", main_part, flags=re.S)
+    if re.search(r'</(?:button|a)>\s*<(?:button|a) class="(?:button|small)', rest):
+        raise SystemExit(f"{name}: buttons side by side outside .actions or .tools")
 
 
 def main():
@@ -313,6 +340,8 @@ def main():
     (OUT / "index.html").write_text(home(packs, paint(next(iter(parse_hunts(lead_dir / "hunts.esql").values()))[1], "esql")))
     missing = '<main id="main" class="wrap intro"><h1>This page does not exist</h1><p class="lede">The pack may have moved.</p><div class="actions"><a class="button main" href="index.html">See all packs</a></div></main>'
     (OUT / "404.html").write_text(page(f"Page not found | {SITE['name']}", missing.replace('href="', f'href="{BASE}'), BASE, SITE["tagline"], "missing"))
+    for f in [OUT / "index.html", OUT / "404.html", *OUT.glob("packs/*/index.html")]:
+        check_buttons(f.relative_to(OUT), f.read_text())
     (OUT / "packs.json").write_text(json.dumps({"updated": STATUS.get("last_success"), "packs": packs}, separators=(",", ":")))
     (OUT / "feed.xml").write_text(feed(packs))
     last = lambda p: p["changes"][-1]["date"] if p.get("changes") else p["date"]

@@ -80,16 +80,16 @@ svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .switch[aria-checked=true] i{translate:20px}
 .switch[aria-checked=true]:active i{translate:14px}
 .switch[aria-checked=true] .moon{opacity:1}.switch[aria-checked=true] .sun{opacity:0}
-html:not(.js) :is(.switch,.filters,.copy,.showall){display:none}
+html:not(.js) :is(.switch,.filters,.small,.showall,[data-copy],.kibana-set){display:none}
 
-.button,.menu-button,.copy,input[type=search]{font:inherit;font-size:16px;min-height:44px;border-radius:var(--pill);border:1px solid var(--edge);background:var(--raised);color:var(--text)}
-.button,.menu-button,.copy{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;font-weight:550;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background var(--quick),scale var(--quick)}
-@media(hover:hover){:is(.button,.menu-button,.copy):hover{background:var(--fill)}}
-:is(.button,.menu-button,.copy):active{scale:.97}
+.button,.menu-button,.small,input:is([type=search],[type=url]){font:inherit;font-size:16px;min-height:44px;border-radius:var(--pill);border:1px solid var(--edge);background:var(--raised);color:var(--text)}
+.button,.menu-button,.small{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;font-weight:550;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background var(--quick),scale var(--quick)}
+@media(hover:hover){:is(.button,.menu-button,.small):hover{background:var(--fill)}}
+:is(.button,.menu-button,.small):active{scale:.97}
 .button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 @media(hover:hover){.button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}}
 .actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;width:max-content;max-width:100%;margin-top:28px}
-input[type=search]{width:100%;padding:0 20px;appearance:none}
+input:is([type=search],[type=url]){width:100%;padding:0 20px;appearance:none}
 input::placeholder{color:var(--quiet);opacity:1}
 
 /* One sliding pill for every "pick one of these": severity, query language, page contents. */
@@ -110,16 +110,19 @@ input::placeholder{color:var(--quiet);opacity:1}
 .menu label{text-wrap:pretty;display:flex;align-items:baseline;gap:12px;min-height:44px;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.5;cursor:pointer}
 @media(hover:hover){.menu label:hover{background:var(--fill)}}
 .menu label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:-3px}
-.menu input{position:absolute;opacity:0}
+.menu input[type=radio]{position:absolute;opacity:0}
 .menu label:has(:checked){background:var(--accent);color:var(--on-accent)}
+.ask{width:360px;font-size:15px}
+.ask:popover-open{display:grid;gap:12px;padding:16px}
 .menu b{flex:none;font-weight:600;white-space:nowrap}
 .menu-button svg{width:16px;height:16px;transition:rotate var(--steady) var(--move)}
 .menu-button:has(+.menu:popover-open) svg{rotate:180deg}
 .menu-button.set{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
-.sev{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:var(--pill);font-size:14px;font-weight:600;border:1px solid var(--edge)}
+.sev,.level{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 10px;border-radius:var(--pill);font-size:14px;font-weight:600;border:1px solid var(--edge)}
 .sev.critical{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.sev.high{background:var(--fill);border-color:var(--fill);color:var(--text)}
+.level{font-weight:400;color:var(--text)}.level b{font-weight:600}
+:is(.sev,.level).high{background:var(--fill);border-color:var(--fill);color:var(--text)}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:15px;color:var(--quiet)}
 
 .intro{padding:72px 0 56px}
@@ -174,6 +177,8 @@ input::placeholder{color:var(--quiet);opacity:1}
 .split article>:is(ul,ol){padding-left:22px}
 .split article li{margin-bottom:8px}.split article li::marker{color:var(--quiet)}
 .split article h2{margin:64px 0 16px}.split article>h2:first-child{margin-top:0}
+.split article>h2+table{margin-top:16px}
+@media(min-width:861px){.coverage td:last-child{white-space:nowrap}}
 .split article h3{margin:48px 0 12px}
 strong{font-weight:650}
 .toc-bar{display:none}
@@ -202,18 +207,18 @@ pre s{text-decoration:none;color:var(--quiet)}
 .query .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px}
 .query .panel{padding:8px 24px 24px}
 .query .tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
-.rating{display:flex;flex-wrap:wrap;gap:8px}.level{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--edge);font-size:15px}
-.level.high{background:var(--fill);border-color:var(--fill)}
-.kibana-set{font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.copyvalues{margin-top:12px}
+.rating{display:flex;flex-wrap:wrap;gap:8px}
+.kibana-set{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline 1px color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:.18em}
+@media(hover:hover){.kibana-set:hover{text-decoration-color:currentColor}}
 .query .note{font-size:15px;color:var(--quiet);margin-bottom:12px}
 .query .only{padding-left:12px;font-size:15px;font-weight:550}
 .js .query .panel:not(.on){display:none}
-.copy{min-height:36px;font-size:15px;padding:0 16px;min-width:104px}
-.copy svg{width:16px;height:16px}
-.copy .tick path{stroke-dasharray:24;stroke-dashoffset:24}
-.copy .tick,.copy.done .sheet{display:none}.copy.done .tick{display:block}
-.copy.done .tick path{animation:draw var(--steady) var(--move) forwards}
+.small{min-height:36px;font-size:15px;padding:0 16px}
+.small svg{width:16px;height:16px}
+.small[data-copy]{min-width:112px}
+.tick path{stroke-dasharray:24;stroke-dashoffset:24}
+.tick,.done .sheet{display:none}.done .tick{display:block}
+.done .tick path{animation:draw var(--steady) var(--move) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 
 table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5;margin:20px 0}
@@ -242,6 +247,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   .lead>div{padding:28px 24px}.lead pre{padding:24px 24px 0}.lead code{max-height:196px}
   .how .wrap{grid-template-columns:1fr}.how .actions{grid-column:1;margin-left:0}
   .split{display:block;padding-top:0}
+  .pack .intro{border:0;padding-bottom:24px}
   .toc-bar{display:block;position:sticky;top:var(--nav);z-index:4;padding:8px 0 12px;margin-bottom:24px;background:var(--bg)}
   .js .toc-bar .menu-button{width:100%;justify-content:space-between}
   html:not(.js) .toc-bar{display:none}
@@ -258,14 +264,13 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   .menus .menu-button{padding:0 8px;width:100%;font-size:15px}
   .actions{width:100%}.actions .button{padding:0 8px}
   .pack .intro .actions{grid-auto-flow:row;grid-template-columns:1fr 1fr}.pack .intro .actions .main{grid-column:1/-1}
-  .query .bar{flex-wrap:wrap}.query .tools{width:100%;justify-content:stretch}.query .tools .copy{flex:1;padding:0 10px;min-width:0}.query .kibana svg{display:none}
+  .query .bar{flex-wrap:wrap}.query .tools{width:100%;justify-content:stretch}.query .tools .small{flex:1;padding:0 8px;min-width:0}
   .query{margin-inline:calc(-1*var(--gutter));border-radius:0}.query .panel{padding:8px 20px 24px}
   .query .bar{padding:12px 20px}.pick button{padding:0 12px}
-  .copy{min-width:96px}
   pre{font-size:13px}
   /* Rows stack, so long hashes wrap and the page never scrolls sideways. */
   table,tbody,tr,td{display:block}thead{display:none}
-  tr{padding:12px 0;border-bottom:1px solid var(--line)}td{padding:0 0 4px;border:0}td:first-child{color:var(--quiet)}
+  tr{padding:12px 0;border-bottom:1px solid var(--line)}td{padding:0 0 4px;border:0}td:nth-child(n+3)::before{content:attr(data-label)": ";color:var(--quiet)}td:first-child{color:var(--quiet)}
 }
 .menus{display:flex;gap:8px}
 @media(prefers-reduced-motion:reduce){
@@ -273,4 +278,4 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
 @media(forced-colors:active){.sev,.pick,.query,.lead,.switch{border:1px solid}.pick :is(label:has(:checked),[aria-selected=true]){outline:2px solid}.switch i{background:ButtonText}}
-@media print{.top,.toc,.toc-bar,.copy,.actions,footer nav,.pick{display:none!important}.split{display:block}.js .query .panel:not(.on),.js .cut .extra{display:revert}}
+@media print{.top,.toc,.toc-bar,.small,.actions,footer nav,.pick{display:none!important}.split{display:block}.js .query .panel:not(.on),.js .cut .extra{display:revert}}

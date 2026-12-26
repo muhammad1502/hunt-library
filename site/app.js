@@ -39,11 +39,11 @@ toggle.onclick = () => {
 
 // Menus open from their button: below it, or above when there is no room.
 for (const menu of $$('.menu')) {
-  const button = $(`[popovertarget="${menu.id}"]`);
+  const opener = () => menu.opener || $(`[popovertarget="${menu.id}"]`);
   let openedAt = 0;
   menu.addEventListener('beforetoggle', e => {
     if (e.newState !== 'open') return;
-    const r = button.getBoundingClientRect(), below = innerHeight - r.bottom - 24, above = r.top - 24, up = below < 260 && above > below;
+    const r = opener().getBoundingClientRect(), below = innerHeight - r.bottom - 24, above = r.top - 24, up = below < 260 && above > below;
     const right = r.left > innerWidth / 2, phone = innerWidth <= 600, middle = r.left + r.width / 2;
     menu.style.minWidth = Math.max(200, r.width) + 'px';
     // On phones the menu is centred under its button, then kept inside the page margins. It has no width until it is displayed.
@@ -57,10 +57,11 @@ for (const menu of $$('.menu')) {
     });
     openedAt = scrollY;
   });
-  addEventListener('scroll', () => { if (menu.matches(':popover-open') && Math.abs(scrollY - openedAt) > 24) menu.hidePopover(); }, { passive: true });
+  // A phone keyboard scrolls the page, which must not close a menu that is being typed in.
+  if (!menu.matches('form')) addEventListener('scroll', () => { if (menu.matches(':popover-open') && Math.abs(scrollY - openedAt) > 24) menu.hidePopover(); }, { passive: true });
   // Arrow keys move through the options with the menu open. A click or Enter picks one and closes it.
   menu.addEventListener('click', e => { if (e.target.closest('a') || (e.target.closest('label') && !e.target.matches('input'))) menu.hidePopover(); });
-  menu.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); menu.hidePopover(); } });
+  menu.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[type=radio]')) { e.preventDefault(); menu.hidePopover(); } });
   menu.addEventListener('toggle', e => { if (e.newState === 'open') $('input:checked', menu)?.focus({ preventScroll: true }); });
 }
 
@@ -96,50 +97,46 @@ for (const list of $$('.query .pick')) {
 }
 if ($('.query')) setLanguage(saved('language') || 'esql');
 
-for (const button of $$('.copy')) button.onclick = async () => {
-  const code = $('.panel.on pre', button.closest('.query')), label = $('span', button);
-  try { await navigator.clipboard.writeText(code.textContent); label.textContent = 'Copied'; button.classList.add('done'); }
-  catch { getSelection().selectAllChildren(code); label.textContent = 'Press Ctrl+C'; }
-  clearTimeout(button.timer);
-  button.timer = setTimeout(() => { label.textContent = 'Copy'; button.classList.remove('done'); }, 2000);
+// Every copy button works the same way: the icon becomes a tick, the label says so, and the button keeps its width.
+const COPY = {
+  query: b => $('.panel.on pre', b.closest('.query')).textContent,
+  ticket: () => $('#ticket').textContent,
+  iocs: () => $$('.iocs td:nth-child(2) code').map(c => c.textContent).join('\n'),
 };
-
-// Copy text from the page, with the same feedback as the query copy button.
-async function copyText(button, text, label = $('span', button) || button) {
-  const before = label.textContent;
-  try { await navigator.clipboard.writeText(text); label.textContent = 'Copied'; }
-  catch { label.textContent = 'Copy failed'; }
-  clearTimeout(button.timer);
-  button.timer = setTimeout(() => { label.textContent = before; }, 2000);
+for (const button of $$('[data-copy]')) {
+  const label = $('span', button), name = label.textContent;
+  button.onclick = async () => {
+    button.style.minWidth = button.offsetWidth + 'px';
+    try { await navigator.clipboard.writeText(COPY[button.dataset.copy](button)); label.textContent = 'Copied'; button.classList.add('done'); }
+    catch { label.textContent = 'Copy failed'; }
+    clearTimeout(button.timer);
+    button.timer = setTimeout(() => { label.textContent = name; button.classList.remove('done'); button.style.minWidth = ''; }, 2000);
+  };
 }
-const ticket = $('.ticket');
-if (ticket) ticket.onclick = () => copyText(ticket, $('#ticket').textContent);
-const values = $('.copyvalues');
-if (values) values.onclick = () => copyText(values, $$('.iocs td:nth-child(2) code').map(c => c.textContent).join('\n'));
 
 // Open an ES|QL query in Discover on the reader's own Kibana. The address stays in this browser.
-const rison = s => `'${s.replace(/!/g, '!!').replace(/'/g, "!'")}'`;
-function kibanaAddress(ask) {
-  let base = saved('kibana');
-  if (ask || !base) {
-    base = prompt('Your Kibana address, such as https://kibana.example.com:5601. Add /s/space-name for a space.', base || '');
-    if (base === null) return null;
-    base = base.trim().replace(/\/+$/, '');
-    if (!/^https?:\/\/\S+$/i.test(base)) { alert('The address must start with https:// or http://'); return null; }
-    save('kibana', base);
-  }
-  return base;
+const ask = $('#kibana');
+if (ask) {
+  const rison = s => `'${s.replace(/!/g, '!!').replace(/'/g, "!'")}'`;
+  const open = button => {
+    const query = $('.panel[id$=esql] pre', button.closest('.query')).textContent.trim();
+    // The query sets its own time filter, so the picker only needs to be wider than any pack uses.
+    window.open(`${saved('kibana')}/app/discover#/?_g=(time:(from:now-1y,to:now))&_a=(dataSource:(type:esql),query:(esql:${encodeURIComponent(rison(query))}))`, '_blank', 'noopener');
+  };
+  const show = button => {
+    ask.opener = button; ask.address.value = saved('kibana') || '';
+    $('.button', ask).textContent = button.matches('.kibana') ? 'Save and open' : 'Save';
+    ask.showPopover(); ask.address.focus({ preventScroll: true });
+  };
+  for (const button of $$('.kibana')) button.onclick = () => saved('kibana') ? open(button) : show(button);
+  $('.kibana-set').onclick = e => show(e.currentTarget);
+  ask.onsubmit = e => {
+    e.preventDefault();
+    save('kibana', ask.address.value.trim().replace(/\/+$/, ''));
+    ask.hidePopover(); ask.opener.focus({ preventScroll: true });
+    if (ask.opener.matches('.kibana')) open(ask.opener);
+  };
 }
-for (const button of $$('.kibana')) button.onclick = () => {
-  const base = kibanaAddress(false);
-  if (!base) return;
-  const query = $('.panel[id$=esql] pre', button.closest('.query')).textContent.trim();
-  // The query sets its own time filter, so the picker only needs to be wider than any pack uses.
-  const url = `${base}/app/discover#/?_g=(time:(from:now-1y,to:now))&_a=(dataSource:(type:esql),query:(esql:${encodeURIComponent(rison(query))}))`;
-  window.open(url, '_blank', 'noopener');
-};
-const kibanaSet = $('.kibana-set');
-if (kibanaSet) kibanaSet.onclick = () => kibanaAddress(true);
 
 const showAll = $('.showall');
 if (showAll) showAll.onclick = () => {

@@ -1,6 +1,7 @@
 """Self-checks for the parts where a silent mistake would publish something harmful or wrong."""
 import datetime as dt
 
+from build_site import check_buttons
 from collect import covered_by, score, when
 from common import live_indicators, refang, sections
 
@@ -25,4 +26,13 @@ assert covered_by(item("New fakerat campaign"), [pack]) == "p"
 assert covered_by(item("x", url="https://a.test/1"), [pack]) == "p"
 assert covered_by(item("CVE-2026-11112 and FakeRATs"), [pack]) is None
 assert score(item("Windows flaw actively exploited")) > score(item("Loader analysis")) > score(item("Company buys company"))
+
+# The build stops on buttons that touch or that skip the shared styles.
+check_buttons("ok", '<main><div class="actions"><a class="button">A</a><button class="button">B</button></div></main>')
+for bad in ['<main><button class="button">A</button><button class="button">B</button></main>', '<main><button class="odd">A</button></main>']:
+    try:
+        check_buttons("bad", bad)
+    except SystemExit:
+        continue
+    raise AssertionError(bad)
 print("ok")
