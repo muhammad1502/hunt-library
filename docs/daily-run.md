@@ -28,7 +28,7 @@ At most 3 to 5 threats, in this order:
 2. reports with concrete techniques, IOCs or commands
 3. threats to widely used enterprise software
 
-Skip a story when there is nothing to hunt for. If a story adds facts to an existing pack, update that pack instead. No good story means no pack: go to step 6.
+Skip a story when there is nothing to hunt for. If a story adds facts to an existing pack, update that pack instead. With fewer than 3 new stories, take the newest rows from [backlog.md](backlog.md) and delete each row once its pack is published. No good story and an empty backlog means no pack: go to step 6.
 
 ## 4. Write
 
