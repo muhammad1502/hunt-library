@@ -77,6 +77,8 @@ Sigma: [h1_drupal_module_webshell_request.yml](sigma/h1_drupal_module_webshell_r
 
 **False positives and tuning.** Any row with `shell_requests` above zero needs a look. A parameter named `c` that holds a word such as `ls` or `cat` can be normal on some sites, so check the full query. Rows without shell requests mean an address read Drupal version files and then used the installer. Compare that address with your administrators.
 
+**Rating.** Confidence high, noise low, cost high.
+
 ### H2: PHP or web server worker starts a shell
 
 **Hypothesis.** A web shell makes the PHP-FPM worker start `sh`, which then runs curl, python3 or sudo.
@@ -103,6 +105,8 @@ host.os.type : "linux" and process.parent.name : (php-fpm* or apache2 or httpd o
 Sigma: [h2_web_worker_spawns_shell.yml](sigma/h2_web_worker_spawns_shell.yml)
 
 **False positives and tuning.** PHP's `mail()` starts sendmail through a shell and is left out. Image tools and backup plugins can also start shells. Exclude them by command text after you review them. The web shell here appended ` 2>&1` to every command, so a high `stderr_folded` count is a strong sign.
+
+**Rating.** Confidence medium, noise medium, cost medium.
 
 ### H3: Secret hunting, cloud metadata, tunnel and scanner commands on a Linux host
 
@@ -139,6 +143,8 @@ Sigma: [h3_web_host_secret_tunnel_commands.yml](sigma/h3_web_host_secret_tunnel_
 
 **False positives and tuning.** Cloud agents read role credentials from the metadata service. Exclude them by parent process, not by command text. Database admins sometimes put passwords on the command line. Rows with three or more `kinds` on a web server are the ones to start with.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H4: Internal port sweep from a Linux server
 
 **Hypothesis.** A scanner on the web server connects to many internal hosts on Kerberos, LDAP, SMB, RDP, WinRM, SSH and database ports.
@@ -158,6 +164,8 @@ FROM logs-endpoint.events.network-*
 ```
 
 **False positives and tuning.** Monitoring and inventory servers do this every day. Exclude them by `host.name`. A web server or a `python3` process in the results is unusual. This hunt needs counting, so there is no KQL version.
+
+**Rating.** Confidence low, noise medium, cost high.
 
 ### H5: Phishing relay and module files written on the web server
 
@@ -190,6 +198,8 @@ KQL, for the `.htaccess` write and the names from this attack:
 
 **False positives and tuning.** Drupal writes its own `.htaccess` into the files folder through PHP, so PHP writers are left out of that signal. The module controller signal also fires on real module installs. Match it against your change records.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H6: Microsoft sign-in relay served from your own site
 
 **Hypothesis.** A relay on your site answers Microsoft sign-in paths, requests with the Office client ID, and the operator's capture log route.
@@ -217,6 +227,8 @@ url.path : (*/k/*/dump or */oauth2/*authorize*) or url.query : *client_id=d3590e
 ```
 
 **False positives and tuning.** A site that is itself an OAuth server can serve `oauth2/authorize`. Exclude that folder after you confirm it. Short links of the form `/x/s/abc123` are only shown as context and do not make a row on their own.
+
+**Rating.** Confidence high, noise low, cost high.
 
 ### H7: Published indicators
 
@@ -247,6 +259,8 @@ FROM logs-endpoint.events.*, logs-nginx.access-*, logs-apache.access-*, logs-pan
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. Addresses change hands, so check the date of a match against `first_seen` in `iocs.csv`. The 12 dump addresses were [likely a rotating pool][1] and are only matched as sources.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ## Triage
 

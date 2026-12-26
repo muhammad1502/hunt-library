@@ -66,6 +66,8 @@ message : "package_info.pl /var/tmp/license.tmp"
 
 **False positives and tuning.** None known. If the FMC does not forward logs, run Cisco's check from expert mode instead: `zgrep "package_info.*license" /var/log/messages*`. Contact Cisco TAC on any hit, because Cisco says the hot fixes may not address an existing compromise.
 
+**Rating.** Confidence high, noise low, cost low.
+
 ### H2: Account recon and a new local account on an appliance
 
 **Hypothesis.** After access, the attacker reads the account files, checks the host and adds a local account, as Sophos saw on [one FMC][1].
@@ -103,6 +105,8 @@ Sigma: [h2_fmc_account_recon.yml](sigma/h2_fmc_account_recon.yml)
 
 **False positives and tuning.** Admins read `/etc/passwd` and run `uname -a` often, so one or two of these signals mean little. The ES|QL version needs three different signals on one host in a day. On an appliance such as FMC, any new local account is worth a call to the owner. Attackers can pick another account name, so do not rely on `ciscoSupport` alone.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H3: Tunnels and reverse shells started on a Linux host
 
 **Hypothesis.** The attacker keeps access with chisel, a gsocket copy named `defunct`, a gost SOCKS5 proxy from `start-gost.sh` or a netcat named pipe shell, [often started from cron][1].
@@ -134,6 +138,8 @@ Sigma: [h3_fmc_tunnels.yml](sigma/h3_fmc_tunnels.yml)
 
 **False positives and tuning.** IT teams use chisel and netcat for support. Exclude known admin hosts by `host.name` and `user.name`, not by command text. The KQL pattern `*mkfifo*nc*` can match other words that contain "nc", so check each hit. On an FMC, any of these tools is a finding. Also read the crontab files: `crontab -l` for each user and `/etc/cron*`.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H4: Cyclops Blink files and firewall rules
 
 **Hypothesis.** The implant copies itself to `/lib/tz/timezone_check`, adds a SysV start script with `S89` links in runlevels 2 to 5, and opens the local firewall for its two C2 ports. All of this is in the [earlier Sophos analysis][2].
@@ -164,6 +170,8 @@ Sigma: [h4_cyclops_blink_timezone_check.yml](sigma/h4_cyclops_blink_timezone_che
 
 **False positives and tuning.** No Linux tool by this name is known. Sophos says the implant [first tries the iptables library][2] and only falls back to the `iptables` command, so the firewall signal can be missing. Without an agent, check the device by hand: `ls -l /lib/tz /etc/init.d/timezone_check /etc/rc?.d/S89timezone_check` and `iptables -S OUTPUT`.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H5: Hourly beacons on the two C2 ports
 
 **Hypothesis.** An infected host connects out once an hour on TCP 43856 or 49172, [as Sophos saw][1]. The implant can [swap its C2 addresses at run time][2], so the port and the rhythm matter more than the address.
@@ -188,6 +196,8 @@ destination.port : (43856 or 49172) and not destination.ip : ("10.0.0.0/8" or "1
 ```
 
 **False positives and tuning.** Both ports sit in the range that clients pick at random, so make sure the field is the destination port, not the source port. Peer-to-peer and game traffic can land on them by chance, but not in a steady hourly pattern from a server. Any row where `source.ip` is an FMC or another appliance is a strong lead. There is no Sigma rule because this hunt needs counting.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ### H6: FMC reached from the internet or reaching into the domain
 
@@ -217,6 +227,8 @@ source.ip : "192.0.2.20" and destination.port : (88 or 135 or 139 or 445 or 3389
 
 **False positives and tuning.** Replace `192.0.2.20` with your FMC address first, and add the address ranges of your VPN to the internal list. LDAP is left out because directory lookups from the FMC can be normal. Kerberos to domain controllers may be normal if you set up single sign-on; remove port 88 then. Any public address reaching the management interface means it is exposed and should be closed.
 
+**Rating.** Confidence medium, noise medium, cost high.
+
 ### H7: Published indicators
 
 **Hypothesis.** A host contacted the reported infrastructure or holds the gsocket binary.
@@ -242,6 +254,8 @@ FROM logs-endpoint.events.*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, l
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. Sophos warns that [addresses can be reallocated][1], so check the date of any match. gsocket is a public tool, so a hash match can also be an approved admin copy.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ## Triage
 

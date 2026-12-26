@@ -12,7 +12,8 @@ from common import (IOC_COLUMNS, LANGS, ROOT, URL_RE, live_indicators, load, pac
                     refang, sections, strip_code)
 
 SECTIONS = ["What happened", "Who is at risk", "MITRE ATT&CK", "IOCs", "Hunts", "Triage", "Containment", "Hardening", "References"]
-HUNT_LABELS = ["**Hypothesis.**", "**Data source.**", "**False positives and tuning.**"]
+HUNT_LABELS = ["**Hypothesis.**", "**Data source.**", "**False positives and tuning.**", "**Rating.**"]
+RATING = r"(?m)^\*\*Rating\.\*\* Confidence (high|medium|low), noise (high|medium|low), cost (high|medium|low)\.$"
 IOC_TYPES = {
     "ipv4": r"\d{1,3}\.\d{1,3}\.\d{1,3}\[\.\]\d{1,3}",
     "domain": r"(?:[a-z0-9_-]+(?:\.|\[\.\]))*[a-z0-9_-]+\[\.\][a-z]{2,}",
@@ -74,6 +75,8 @@ def check_pack(pack):
         for label in HUNT_LABELS:
             if label not in part:
                 err.append(f"{hid}: missing {label}")
+        if "**Rating.**" in part and not re.search(RATING, part):
+            err.append(f"{hid}: rating must read '**Rating.** Confidence x, noise x, cost x.' with high, medium or low")
         for lang, found in files.items():
             if hid in found:
                 if found[hid][0] != titles[hid]:

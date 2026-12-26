@@ -83,6 +83,8 @@ Sigma: [h1_sideload_host_staging_folder.yml](sigma/h1_sideload_host_staging_fold
 
 **False positives and tuning.** `bin.exe` is a common file name, so check the signer and product name of any match outside Program Files. The KQL version skips any path that contains `Windows` and only covers four hosts. A real backup product in one of these folders is installed by its own setup program and has a service, not a hidden folder.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H2: Signed host loading a trojanised DLL from its own folder
 
 **Hypothesis.** A host from the kit loads its partner DLL from the folder it was unpacked to, or a DLL signed by Microsoft fails its signature check.
@@ -120,6 +122,8 @@ Sigma: [h2_trojanised_dll_load.yml](sigma/h2_trojanised_dll_load.yml)
 
 **False positives and tuning.** A portable copy of the anti-spyware product run from a download folder will match. Check the hash of `cpulib.dll` against the vendor's installer. Huntress notes that every trojanised DLL keeps the vendor's stored PE checksum while the computed one differs, so [a stale checksum][1] is a strong second check. The broken signature branch can also find damaged or partly updated files.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H3: Delivery and bitmap command requests in proxy logs
 
 **Hypothesis.** An infected host polls `/photo/<uuid>.bmp`, posts bitmaps to `/photo/upload/office/<uuid>`, or fetched the loader from `/get_verify` with the domain name in the query.
@@ -150,6 +154,8 @@ url.path : (/photo/*.bmp or /photo/upload/office/* or "/get_verify" or "/first_a
 Sigma: [h3_bitmap_c2_paths.yml](sigma/h3_bitmap_c2_paths.yml)
 
 **False positives and tuning.** Few sites serve bitmaps named after a UUID, and fewer accept bitmap uploads. The `/get_verify` branch needs the `a=` and `b=` parameters, while the KQL and Sigma versions match the path alone. Proxies that do not inspect TLS will not see paths. Then use the domains in H7.
+
+**Rating.** Confidence high, noise low, cost high.
 
 ### H4: Hidden staging folders, hourly tasks and Run values
 
@@ -182,6 +188,8 @@ Sigma: [h4_backup_folder_persistence.yml](sigma/h4_backup_folder_persistence.yml
 
 **False positives and tuning.** The Run value name and the three digit folder change for every victim, so the query keys on the folder shape and the host file names. Some installers hide folders in ProgramData. Check what is inside before you exclude one. The registry branch is in ES|QL only.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H5: Task scripts with eight digit names
 
 **Hypothesis.** The stage-3 module writes each task as eight digits plus `.txt`, renames it to `.txt.ps1`, runs it and deletes it.
@@ -210,6 +218,8 @@ file.name : *.txt.ps1 or process.command_line : *powershell*.txt.ps1*
 ```
 
 **False positives and tuning.** Eight digit text files alone are common, such as dates, so the ES|QL query needs a `.txt.ps1` file or a PowerShell run of one. The KQL version matches any `.txt.ps1` name. The files live for seconds, so file events are more reliable than a disk search.
+
+**Rating.** Confidence medium, noise low, cost medium.
 
 ### H6: Hands-on follow-up after the loader
 
@@ -246,6 +256,8 @@ Sigma: [h6_lorem_followup.yml](sigma/h6_lorem_followup.yml)
 
 **False positives and tuning.** `nltest` and `net group` are common admin commands, so rank by `signal_count` and look first at hosts with three or more signals. The tunnel ran from `C:\Users\Public\python\`, which has no normal use. Sophos saw a [different folder under Public][3], so the path branch matches any folder there.
 
+**Rating.** Confidence low, noise medium, cost medium.
+
 ### H7: Published indicators
 
 **Hypothesis.** A host contacted known delivery, C2 or dead drop infrastructure, or holds a file from the kit.
@@ -272,6 +284,8 @@ FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-zscaler_zia
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. The forum and the file sharing site have real users, so the forum only matches on the two profile paths, and a hit on the file sharing site needs context. The clean `bin.exe` hash is left out on purpose.
+
+**Rating.** Confidence medium, noise medium, cost high.
 
 ## Triage
 

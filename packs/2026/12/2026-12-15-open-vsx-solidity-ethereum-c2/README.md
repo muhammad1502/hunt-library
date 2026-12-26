@@ -72,6 +72,8 @@ process.parent.name : (Code.exe or Cursor.exe or VSCodium.exe or Windsurf.exe or
 
 **False positives and tuning.** Editors start shells all day, so the query only keeps commands that touch persistence or the folders in the report. Extension installers and dev container tools can run `launchctl` or `systemctl --user`. Exclude them by the full command, not by the editor name.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H2: Run key that starts a script host on a JScript file
 
 **Hypothesis.** A Run value starts `cscript.exe` or `wscript.exe` on a `.js` file. The extensions used one to start `C:\Users\Public\solidity\solidity-compiler.js` at every logon.
@@ -96,6 +98,8 @@ registry.path : *CurrentVersion*Run* and registry.data.strings : (*cscript* or *
 Sigma: [h2_run_key_jscript.yml](sigma/h2_run_key_jscript.yml)
 
 **False positives and tuning.** JScript in a Run key is rare on modern Windows. Rows with `from_public` set to 1 match the report most closely. The value name was not published, so the query does not filter on it.
+
+**Rating.** Confidence high, noise low, cost medium.
 
 ### H3: Loader files written to the folders named in the report
 
@@ -126,6 +130,8 @@ file.path : (*Users*Public*solidity* or */.solidity/*)
 
 **False positives and tuning.** Neither folder has a known normal use. The LaunchAgent and systemd parts only count writes by the editor itself. If the extension writes these files through a shell, H1 is the hunt that sees it.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H4: Script host runs JScript from the Public folder or starts PowerShell
 
 **Hypothesis.** At logon the Run key starts a script host on the loader. The next stage hides PowerShell, so a PowerShell child of the script host is likely the step that fetches the image. The report does not name the parent of PowerShell, so treat that part as an inference.
@@ -154,6 +160,8 @@ FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
 Sigma: [h4_script_host_public_js.yml](sigma/h4_script_host_public_js.yml)
 
 **False positives and tuning.** Some logon scripts start PowerShell from a script host. List those scripts by `process.parent.command_line` and exclude them. A JScript file run from `C:\Users\Public` has no normal use.
+
+**Rating.** Confidence medium, noise medium, cost medium.
 
 ### H5: Ethereum RPC lookups from script hosts, PowerShell or editors
 
@@ -185,6 +193,8 @@ Sigma: [h5_script_host_ethereum_rpc.yml](sigma/h5_script_host_ethereum_rpc.yml)
 
 **False positives and tuning.** The report does not name the RPC providers. The list holds common public Ethereum RPC and explorer services. Add the ones your developers use. Web3 developers reach these services from `node.exe`, browsers and editor extensions every day, so the query leaves browsers and `node.exe` out. Editor rows need a look at which extension made the call. The KQL and Sigma versions cover script hosts and PowerShell only.
 
+**Rating.** Confidence low, noise high, cost high.
+
 ### H6: Payload downloads in proxy logs
 
 **Hypothesis.** The decoded URL pointed at `app.js` on port 3000 of a bare address over plain HTTP. The image came from a `.su` domain under the name `MSI_121350.png`.
@@ -211,6 +221,8 @@ url.path : *MSI_*.png or (url.port : 3000 and url.path : *.js)
 ```
 
 **False positives and tuning.** Local dev servers often run on port 3000. The ES|QL version needs a bare address, which cuts most of them out. The KQL version does not, so expect more rows there. The image name pattern is narrow. Adjust it if new samples use other names.
+
+**Rating.** Confidence medium, noise medium, cost high.
 
 ### H7: Published indicators and extension folders
 
@@ -240,6 +252,8 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-panw.panos-*, logs
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so paste it as it is. `Fiber.Program.dll` is loaded in memory and never written, so its hash only shows up in memory scans. The real Solidity extension has a similar ID, so the folder match needs the exact ID and a version number. Addresses change hands, and the report gives no dates, so check any match against the time of install.
+
+**Rating.** Confidence high, noise low, cost high.
 
 ## Triage
 

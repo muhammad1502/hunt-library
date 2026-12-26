@@ -74,6 +74,8 @@ Sigma: [h1_logmein_rescue_applet_from_browser.yml](sigma/h1_logmein_rescue_apple
 
 **False positives and tuning.** If your own help desk uses Rescue with PIN codes, each of its sessions looks the same. Match the time and the `-sid` value against your technician session list and drop the ones you own. If you never use Rescue, every row needs a look. The KQL and Sigma versions also show applets that were never elevated.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H2: LogMeIn Rescue PIN page opened from a web browser
 
 **Hypothesis.** A user reached the Rescue PIN entry page, often right after typing a short link the caller read out. In the case, browser history showed that the user [typed the short link with no link click before it][1], and it led to the PIN page. The link was `support[.]me`.
@@ -98,6 +100,8 @@ url.domain : *logmeinrescue* and url.path : *Customer/Code.aspx*
 ```
 
 **False positives and tuning.** The PIN page and the short link belong to LogMeIn and are not malicious. If your help desk uses Rescue, its customer sessions show here too, so compare times with help desk tickets. The `short_links` column shows whether the user typed the link first.
+
+**Rating.** Confidence low, noise medium, cost high.
 
 ### H3: QuickBooks branded toolkit written to disk
 
@@ -131,6 +135,8 @@ Sigma: [h3_quickbooks_toolkit_files.yml](sigma/h3_quickbooks_toolkit_files.yml)
 
 **False positives and tuning.** The named files have no normal use. The last signal, any program written to the root of `C:\`, catches renamed builds but also some installers and admin tools. Review the `writers` column and exclude known installers by process, not by path.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H4: Run value that starts the billing app in agent mode
 
 **Hypothesis.** The billing app added a Run value that [starts it with `--agent`][1] at every logon.
@@ -157,6 +163,8 @@ registry.path : *CurrentVersion*Run*QuickBooksSupportAgent
 Sigma: [h4_quickbooks_agent_run_key.yml](sigma/h4_quickbooks_agent_run_key.yml)
 
 **False positives and tuning.** The `QuickBooksSupportAgent` value has no normal use. The second signal looks for any Run value that starts a program in the root of `C:\` with `--agent`, to catch a renamed value. Real QuickBooks Desktop installs under `Program Files`.
+
+**Rating.** Confidence high, noise low, cost medium.
 
 ### H5: Fake QuickBooks programs started
 
@@ -189,6 +197,8 @@ Sigma: [h5_fake_quickbooks_process.yml](sigma/h5_fake_quickbooks_process.yml)
 
 **False positives and tuning.** Microsoft Trusted Signing issues [certificates that last about three days][1], so the thumbprint in `iocs.csv` can change between builds. The subject name `Pavinayan Sharma` is the better match. Any row here needs a look.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H6: Backend requests from the billing app and the extension
 
 **Hypothesis.** The billing app and the extension call fixed API paths on their backends, such as [`/api/remote-scripts` and `/api/app/esign-link`][1]. A path match still works if the operator moves to a new domain.
@@ -220,6 +230,8 @@ url.path : ("/api/remote-scripts" or "/api/app/esign-link") or (url.path : "/api
 
 **False positives and tuning.** Paths such as `/api/chat` and `/api/library` are common, so the ES|QL version needs one of the three rare paths or two kinds of path from one address. Check `sites` against `iocs.csv` and look up any new domain in your proxy history.
 
+**Rating.** Confidence medium, noise medium, cost high.
+
 ### H7: Published indicators
 
 **Hypothesis.** A computer looked up a known backend or holds a file from the toolkit.
@@ -248,6 +260,8 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*,
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. The two Supabase names are projects on a shared platform, so match the full name only. The hashes of the extension files show up only if your endpoint tool hashes script files.
+
+**Rating.** Confidence high, noise low, cost high.
 
 ## Triage
 

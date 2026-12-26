@@ -78,6 +78,8 @@ Sigma: [h1_obsidian_shell.yml](sigma/h1_obsidian_shell.yml)
 
 **False positives and tuning.** Some people use the Shell Commands plugin on purpose. Ask the user, then exclude by `user.name` and the exact command, not by plugin. Rows with `download_or_encoded` set to 1 match the delivery pattern: the Windows command [decoded Base64, downloaded a script with iwr and ran it hidden][2]. The Sigma rule covers Windows only.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H2: Blockscout lookups from a process that is not a browser
 
 **Hypothesis.** The implant asks the Ethereum, Base and Optimism Blockscout explorers for its wallet's transactions. Both the [first build][2] and the [new build][1] use these three hosts, and the new one moves to the next host when a response fails its sender check.
@@ -103,6 +105,8 @@ dns.question.name : (eth.blockscout* or base.blockscout* or optimism.blockscout*
 Sigma: [h2_blockscout_dns_non_browser.yml](sigma/h2_blockscout_dns_non_browser.yml)
 
 **False positives and tuning.** Wallet apps, trading bots and developer tools also call Blockscout. They run from Program Files or a known install path, so list them by `process.executable`. A process in Temp, AppData or ProgramData, or one that looks up two or more chains, needs a look. Few companies need Blockscout at all, so blocking these hosts at the proxy is often possible.
+
+**Rating.** Confidence medium, noise medium, cost high.
 
 ### H3: One wallet looked up on several Blockscout chains
 
@@ -131,6 +135,8 @@ url.domain : *blockscout* and (url.path : */api/v2/addresses/*/transactions* or 
 ```
 
 **False positives and tuning.** A person who tracks one wallet across chains in a browser will match. Look at `agents` and at the timing: the implant repeats the lookup when its C2 fails, so the same wallet shows up again and again from one address. Without TLS inspection this hunt sees nothing; use H2 instead.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ### H4: PSBridge files or the PowerShell engine inside another process
 
@@ -166,6 +172,8 @@ Sigma: [h4_psbridge_files.yml](sigma/h4_psbridge_files.yml)
 
 **False positives and tuning.** The `psb_` files are short-lived because the implant deletes each output file after reading it, so file events matter more than a disk search. Many legitimate programs host PowerShell, such as management agents, installers and Visual Studio. Build a list of normal hosts by `process.executable` over a few weeks, exclude them, and look first at hosts in user-writable folders and at `psbridge` rows.
 
+**Rating.** Confidence low, noise high, cost medium.
+
 ### H5: Scheduled task persistence that runs a stub DLL through rundll32
 
 **Hypothesis.** The earlier build installed three tasks, `DotNetSvcUpdateTask`, `DotNetSvcCoreTask` and `DotNetSvcUserTask`, that run `rundll32.exe "<stub_dll>",DllRegisterServer`, with the stub at `%ProgramData%\AssetMon\svcagent.dll` and fallbacks in AppData and Temp. The boot task sits under [`\Microsoft\Windows\NetFramework\`][3]. The December report does not describe persistence for the new build, so the last branch looks for the same pattern under other names.
@@ -199,6 +207,8 @@ Sigma: [h5_rundll32_stub_dll.yml](sigma/h5_rundll32_stub_dll.yml)
 
 **False positives and tuning.** Real .NET tasks live under `\Microsoft\Windows\.NET Framework\` and are named after NGEN, so they do not match. The last branch can catch software that registers its own COM DLL from ProgramData on a schedule. Confirm the DLL's signer and exclude it by path. Remove all tasks and the stub in one go from an elevated session, because the implant [repairs missing tasks][3].
 
+**Rating.** Confidence medium, noise low, cost medium.
+
 ### H6: Published indicators
 
 **Hypothesis.** A host contacted known PHANTOMPULSE infrastructure, requested one of its C2 paths or holds one of its files.
@@ -228,6 +238,8 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*,
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. The C2 paths are likely build-specific and need TLS inspection to see. The 60-day window will miss the older domains; widen it to the start of 2026 for a full look back.
+
+**Rating.** Confidence high, noise low, cost high.
 
 ## Triage
 

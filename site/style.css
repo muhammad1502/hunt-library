@@ -202,6 +202,8 @@ pre s{text-decoration:none;color:var(--quiet)}
 .query .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px}
 .query .panel{padding:8px 24px 24px}
 .query .tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.rating{display:flex;flex-wrap:wrap;gap:8px}.level{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--edge);font-size:15px}
+.level.high{background:var(--fill);border-color:var(--fill)}
 .kibana-set{font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .copyvalues{margin-top:12px}
 .query .note{font-size:15px;color:var(--quiet);margin-bottom:12px}

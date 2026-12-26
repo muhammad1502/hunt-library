@@ -86,6 +86,8 @@ Sigma: [h1_nemesiis_exploit_request.yml](sigma/h1_nemesiis_exploit_request.yml)
 
 **False positives and tuning.** Do not filter on status. Code can run before IIS returns 404 or 500, and Huntress saw [a 404 and a 200 for the same payload][3] within one second. A score of 2 or more has no normal use. A scanner that only sends the user agent will show up too; check whether the same address sent full payloads. Once a server is patched, Sophos saw [every later attempt get HTTP 400][9]. A 404 on its own is not proof of a patch, because some attackers [lock the exploit path for rivals][6].
 
+**Rating.** Confidence high, noise low, cost high.
+
 ### H2: iis2bleed short-name 404 next to a partial response
 
 **Hypothesis.** A client asked for `web.config` by its 8.3 short name to load it into the cache, then sent a multi-range request that read past a public file.
@@ -113,6 +115,8 @@ http.response.status_code : 404 and url.path : (*WEB~1.CON* or *web~1.con* or *W
 ```
 
 **False positives and tuning.** Range requests for video and large downloads give 206 often, but a short-name 404 from the same address in the same five minutes does not. Elastic's rule also checks for Win32 status 998 on the 206, and its hunt looks for a Range header with two open-ended ranges. That header [is not logged unless you add it][1] with IIS Enhanced Logging. Add both checks if your pipeline keeps the Win32 status and the Range header. Rows show the attempt, not that secrets left the server.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ### H3: What the IIS worker started
 
@@ -150,6 +154,8 @@ Sigma: [h3_iis_worker_suspicious_child.yml](sigma/h3_iis_worker_suspicious_child
 
 **False positives and tuning.** `vbc.exe` and `csc.exe` are counted in `compiles` but never raise a row alone, because ASP.NET compiles normal pages with them. Elastic [treats vbc.exe as supporting evidence][2], and Sophos saw [a burst of vbc.exe compiles][9] as the first sign. Some line-of-business apps start `cmd.exe`; exclude them by host and command, not by parent name.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H4: Machine key, secret and cloud credential theft
 
 **Hypothesis.** The attacker read ASP.NET machine keys, searched for secrets or asked the cloud metadata service for credentials.
@@ -184,6 +190,8 @@ Sigma: [h4_aspnet_machine_key_theft.yml](sigma/h4_aspnet_machine_key_theft.yml)
 
 **False positives and tuning.** The query covers every process, because the search often runs from a `cmd.exe` grandchild of `w3wp.exe`. Planned key rotation and cloud agents that read instance metadata will match; exclude them by image path and account. Treat any key search from an IIS app pool account as key exposure and rotate the keys.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H5: Web shells and staging files on IIS servers
 
 **Hypothesis.** The attacker left a file that survives the patch: a web shell, a payload folder or a ransomware project file.
@@ -215,6 +223,8 @@ Sigma: [h5_iis_web_shell_write.yml](sigma/h5_iis_web_shell_write.yml)
 
 **False positives and tuning.** Deployment tools write pages too, so the generic page rule only fires when the writer is `w3wp.exe`, a shell or certutil. Apps that write pages at run time need an exclusion by path. This hunt cannot see in-memory shells. Unit 42 found one miner that persisted through a DLL in `preStartInitList.web` under [Temporary ASP.NET Files][6], so check that file by hand on suspect servers.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H6: Follow-on tooling and persistence
 
 **Hypothesis.** After the first check, an operator escalated to SYSTEM, created a task, added a Defender exclusion, made an account or started a miner.
@@ -245,6 +255,8 @@ process.command_line : (*GodPotato* or *SweetPotato* or *EfsPotato* or *PrintSpo
 ```
 
 **False positives and tuning.** Administrators add Defender exclusions and local accounts. Review those rows by user and change ticket. The Edge pattern needs four hex characters after `MicrosoftEdgeUpdateTask`, so the real `MicrosoftEdgeUpdateTaskMachineCore` and `MachineUA` tasks do not match.
+
+**Rating.** Confidence medium, noise medium, cost medium.
 
 ### H7: Published indicators
 
@@ -299,6 +311,8 @@ FROM logs-endpoint.events.*, logs-iis.access-*, logs-windows.sysmon_operational-
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. Elastic warns that [some infrastructure may be shared or legitimate][2]. Check the date of any match against the source in `iocs.csv`.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ## Triage
 

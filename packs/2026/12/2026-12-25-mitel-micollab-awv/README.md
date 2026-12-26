@@ -76,6 +76,8 @@ Sigma: [h1_awv_slides_script_request.yml](sigma/h1_awv_slides_script_request.yml
 
 **False positives and tuning.** A script under the slides folder has no normal use, so any row with `script_requests` above zero needs a look. Rows without one mean an outside address checked the version and uploaded a file. Remote staff on the MiCollab client may do both, so compare the address with your VPN and known users.
 
+**Rating.** Confidence high, noise low, cost high.
+
 ### H2: Attack tooling started on the MiCollab server
 
 **Hypothesis.** Code execution on the server led to scripts in `/tmp`, a tunnel or Active Directory tools.
@@ -108,6 +110,8 @@ Sigma: [h2_micollab_tooling.yml](sigma/h2_micollab_tooling.yml)
 
 **False positives and tuning.** The query covers all Linux hosts on purpose, because the same tools matter anywhere. Exclude administrators who run chisel or detached scripts by `user.name` and `host.name`, not by command text.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H3: AS-REP roasting of a user list from one address
 
 **Hypothesis.** The attacker requests Kerberos tickets for every MiCollab user name and keeps those that come back without pre-authentication.
@@ -138,6 +142,8 @@ Sigma: [h3_asrep_no_preauth.yml](sigma/h3_asrep_no_preauth.yml)
 
 **False positives and tuning.** One old service account that has pre-authentication turned off will not trigger the ES|QL version, because it needs five different accounts in an hour. The KQL and Sigma versions will show it. Fix the account instead of excluding it.
 
+**Rating.** Confidence medium, noise low, cost low.
+
 ### H4: One password try per user from one address
 
 **Hypothesis.** The attacker tests each MiCollab passcode once as that user's domain password.
@@ -155,6 +161,8 @@ FROM logs-system.security-*, logs-windows.forwarded-*
 ```
 
 **False positives and tuning.** Shared addresses such as VPN gateways, mail relays and load balancers can pass 15 users in an hour. Exclude them by address after you confirm their role. Raise the user limit in large sites. If the address is the MiCollab server, do not exclude it. This hunt needs counting, so there is no KQL version.
+
+**Rating.** Confidence medium, noise medium, cost low.
 
 ### H5: MiCollab server reaching Windows services
 
@@ -180,6 +188,8 @@ source.ip : "192.0.2.10" and destination.port : (88 or 135 or 139 or 445 or 3389
 ```
 
 **False positives and tuning.** Replace `192.0.2.10` with your server's address first. Directory sync over LDAP to a few domain controllers is normal and is left out unless it reaches five or more targets. If your server uses Kerberos sign-in, remove port 88.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ### H6: Published indicators
 
@@ -210,6 +220,8 @@ FROM logs-endpoint.events.*, logs-apache.access-*, logs-nginx.access-*, logs-pan
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. Addresses change hands: check the date of any match against `first_seen` in `iocs.csv`. PwnKit and chisel are public tools, so a hash match can also be an approved test.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ## Triage
 

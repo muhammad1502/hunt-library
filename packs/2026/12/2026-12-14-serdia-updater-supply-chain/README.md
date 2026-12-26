@@ -81,6 +81,8 @@ Sigma: [h1_serdia_updater_startup_write.yml](sigma/h1_serdia_updater_startup_wri
 
 **False positives and tuning.** The updater rows have no known clean cause. Rows for the machine startup scripts folder can come from local policy tools other than `mmc.exe`, so check the writer. Script hosts that add Startup items for logon scripts can show up too. Exclude them by full path after review.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H2: Startup payloads, hidden PowerShell and DLL helpers
 
 **Hypothesis.** At sign-in, Explorer started the Startup payloads. They ran hidden PowerShell with a policy bypass and rundll32 helpers. The first rule also covers the updater starting a script host itself. Microsoft did not report that, but an updater has little reason to do it.
@@ -111,6 +113,8 @@ process.parent.name : "DeutzUpdateTool.exe" or (process.name : "rundll32.exe" an
 Sigma: [h2_startup_payload_helpers.yml](sigma/h2_startup_payload_helpers.yml)
 
 **False positives and tuning.** Some logon scripts start hidden PowerShell with a bypass. Compare the script path with your Group Policy and Startup inventory. The KQL and Sigma versions do not need the `zz` pattern for PowerShell, so they are wider than the ES|QL version.
+
+**Rating.** Confidence medium, noise medium, cost medium.
 
 ### H3: Credential discovery commands from Windows Script Host
 
@@ -145,6 +149,8 @@ Sigma: [h3_wsh_credential_discovery.yml](sigma/h3_wsh_credential_discovery.yml)
 
 **False positives and tuning.** The ES|QL version ignores `whoami` and `ipconfig` alone, because logon scripts run them. It needs one credential command from the same host and user. Inventory scripts that collect PuTTY or WinSCP settings will match. Exclude them by script path in the parent command line.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H4: Credential files and markers staged under ProgramData
 
 **Hypothesis.** The collectors copied credential files and wrote reports into `C:\ProgramData\zz9911probe\` or into a folder literally named `zz_$COMPUTERNAME_$USERNAME`. The PowerShell and DLL helpers wrote recovered keys to `keys.txt` and `bk_<USERNAME>.txt`.
@@ -177,6 +183,8 @@ Sigma: [h4_programdata_staging.yml](sigma/h4_programdata_staging.yml)
 
 **False positives and tuning.** Microsoft notes that marker files such as `done10.txt` [do not prove that data left the device][1]. Use H5 for that. A script host that writes `sys.txt` or `keys.txt` to ProgramData for a real tool will match the last rule. Exclude it by folder.
 
+**Rating.** Confidence medium, noise low, cost medium.
+
 ### H5: Chunked uploads to a zz-numbered collector path
 
 **Hypothesis.** The collectors posted text and Base64 file parts to `/zz9911b/c.php` with query strings like `h=<host>_<tag>_p<part>&t=v10` and `t=f10`.
@@ -205,6 +213,8 @@ url.path : (/zz*b/c.php or /zz*b/b.php or /zz*b/g.php or /zz*b/p.ps1)
 
 **False positives and tuning.** The path and query pattern is narrow, so any row needs a look. Microsoft advises checking proxy logs for [POST requests to the collector path][1] and not relying on domain contacts alone. Endpoint network events rarely carry the URL path, so run this on proxy logs that inspect HTTPS. No Sigma rule, because the pattern needs a regular expression.
 
+**Rating.** Confidence high, noise low, cost high.
+
 ### H6: Script hosts and DLL helpers that reach the internet
 
 **Hypothesis.** wscript.exe or a rundll32 helper from ProgramData connected out to send data or fetch PowerShell.
@@ -228,6 +238,8 @@ process.name : ("wscript.exe" or "cscript.exe") and (dns.question.name : * or (d
 ```
 
 **False positives and tuning.** Some logon scripts call internal web services, which the private range filter drops. Add your public proxy or cloud ranges to the filter if scripts reach them by design. Microsoft notes that the collector domain [also serves the real updates][1], so script hosts and rundll32 are the processes to rank first.
+
+**Rating.** Confidence medium, noise medium, cost high.
 
 ### H7: Published indicators
 
@@ -270,6 +282,8 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*,
 ```
 
 **False positives and tuning.** The query defangs the domain before it compares, so you can paste it as it is. Every SerDia install contacts deutz-diagnose[.]de, so rows where `updater_events` equals `events` are normal update traffic. Rows from other processes and every hash match need a look. A hash match is a file event, not proof of execution.
+
+**Rating.** Confidence medium, noise medium, cost high.
 
 ## Triage
 

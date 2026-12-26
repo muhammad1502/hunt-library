@@ -58,6 +58,8 @@ Sigma: [h1_outlook_installer_desktop.yml](sigma/h1_outlook_installer_desktop.yml
 
 **False positives and tuning.** Real Outlook setup files carry other names and do not run from the Desktop under this one. Check the hash against H6 and against the files your software deployment pushes.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H2: Same program started from Desktop folders on several hosts in one day
 
 **Hypothesis.** An operator copied one program to the Desktop of many machines and ran it there, as with the RandReaper installer, which may carry a new name next time.
@@ -79,6 +81,8 @@ FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
 Sigma: none. This hunt counts hosts, so there is no KQL or Sigma version.
 
 **False positives and tuning.** Help desk tools and portable installers that staff run from the Desktop. Exclude them by hash, not by name. Lower the host limit in small sites. A program that also appears in H3 or H4 on the same day is a strong lead.
+
+**Rating.** Confidence low, noise medium, cost medium.
 
 ### H3: UEFI application written outside the Windows and EFI folders
 
@@ -106,6 +110,8 @@ file.name : (*.efi or *.EFI) and not file.path : (*Windows* or *EFI*)
 Sigma: [h3_efi_file_outside_boot_folders.yml](sigma/h3_efi_file_outside_boot_folders.yml)
 
 **False positives and tuning.** Firmware update tools, boot media builders and Linux installers write `.efi` files to their own folders. Exclude those folders by path after you confirm the vendor. A row with `known_name` set to 1 has the file name ESET saw.
+
+**Rating.** Confidence medium, noise medium, cost medium.
 
 ### H4: Windows boot manager or fallback loader replaced by an unexpected process
 
@@ -136,6 +142,8 @@ Sigma: [h4_boot_manager_overwrite.yml](sigma/h4_boot_manager_overwrite.yml)
 
 **False positives and tuning.** Windows updates the boot manager through TrustedInstaller, TiWorker and bcdboot. Disk imaging, backup restore and dual boot tools also rewrite these files. Add their process names after you confirm them. The KQL and Sigma versions cover the file write only.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H5: Desktop wallpaper set to an image in the Temp folder
 
 **Hypothesis.** The installer dropped `received_file.png` in Temp and set it as the wallpaper, which marks a machine where it ran even if the wipe failed.
@@ -164,6 +172,8 @@ Sigma: [h5_wallpaper_image_in_temp.yml](sigma/h5_wallpaper_image_in_temp.yml)
 
 **False positives and tuning.** Some apps set a wallpaper from a temporary copy. A Temp wallpaper on several hosts in a short time, or next to H1 or H2, is the pattern to look for.
 
+**Rating.** Confidence low, noise medium, cost medium.
+
 ### H6: Published indicators
 
 **Hypothesis.** A host holds or ran a RandReaper file.
@@ -188,6 +198,8 @@ process.hash.sha1 : ("eed5dd20ba44c51d284a76604c30a731b0907b01" or "f0900a55abbc
 ```
 
 **False positives and tuning.** Hash matches are exact. File name matches are weaker, since `Outlook_Installer.exe` is a plain name. Check the path and hash of any name match.
+
+**Rating.** Confidence high, noise low, cost medium.
 
 ## Triage
 

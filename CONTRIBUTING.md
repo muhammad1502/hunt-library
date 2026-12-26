@@ -37,6 +37,12 @@ python tools/build_site.py
 
 Every query needs a test in `tests.json` with events it must find and similar normal events it must ignore.
 
+Every hunt ends with `**Rating.** Confidence x, noise x, cost x.`, each high, medium or low:
+
+- Confidence: how likely a hit is this threat. High for an artifact only this threat leaves, medium for behaviour it shares with others, low for broad behaviour that needs triage.
+- Noise: how many harmless hits to expect in a normal network, judged from the false positives section.
+- Cost: what the query reads. High for DNS, proxy, web, firewall and network logs. Low for identity, audit and appliance logs and single Windows event logs. Medium for endpoint process, file and registry events.
+
 ## Site design
 
 - Four colours: `#1B262C`, `#0F4C75`, `#3282B8`, `#BBE1FA`. Everything else is a mix of these and white, set as a token in `site/style.css`.

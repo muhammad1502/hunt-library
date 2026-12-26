@@ -69,6 +69,8 @@ azure.signinlogs.properties.user_principal_name : * and event.outcome : "success
 
 **False positives and tuning.** The ES|QL version compares the first broker sign-in with the last scripted one in the window, so a user who also runs an approved script can show up. Check `script_ips` against your own networks. If your sign-in data has the authentication protocol, keep rows where the broker sign-in used the device code flow. Huntress saw the first broker sign-ins return the interrupt code [AADSTS50199][1], which is another useful filter.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H2: Device registered within an hour of a broker or scripted sign-in
 
 **Hypothesis.** The attacker used the stolen token to register a device for the same account within minutes.
@@ -104,6 +106,8 @@ Sigma: [h2_entra_device_registration.yml](sigma/h2_entra_device_registration.yml
 
 **False positives and tuning.** Phones and new laptops use the broker during enrollment, so a broker sign-in followed by a registration can be normal. A scripted user agent before the registration is not. Review rows where `agents` holds a script client first. The KQL and Sigma versions return every registration and suit a low-priority alert or a daily review.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H3: Device registration with an MH- name or a tool's default Windows build
 
 **Hypothesis.** A registered device carries the campaign's name pattern or a build that public tools hardcode.
@@ -130,6 +134,8 @@ FROM logs-azure.auditlogs-*
 ```
 
 **False positives and tuning.** Huntress lists builds [10.0.19041.928, 10.0.19045.2006, 10.0.19045.0 and 10.0.26100][1] without a revision number. A patched Windows device reports a full build such as 10.0.26100.2894, which the query skips. A Windows 10 version 2004 machine that was never patched can still report 10.0.19041.928, so confirm that the device has no hardware identifiers. `DESKTOP-` and `Device-` names are labels only: Windows itself names computers `DESKTOP-` plus seven characters. There is no KQL version, because `event.original` is usually not indexed.
+
+**Rating.** Confidence high, noise low, cost low.
 
 ### H4: User sign-ins from scripting clients and tool user agents
 
@@ -165,6 +171,8 @@ Sigma: [h4_entra_signin_tool_user_agent.yml](sigma/h4_entra_signin_tool_user_age
 
 **False positives and tuning.** Reporting, backup and migration jobs that run as a user will show up. Exclude them by account and address, not by user agent. Windows devices that register can also send a `Dsreg/` user agent, so look at the build in brackets: 10.0.19041.928 is the ROADtools default. Huntress found that most scripted attempts from the datacenter addresses [failed][1], so failed rows count too.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H5: Device registered from an address new to the account
 
 **Hypothesis.** The registration came from an address that the account had not used before that day, such as the datacenter or proxy address that redeemed the token.
@@ -190,6 +198,8 @@ FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*
 
 **False positives and tuning.** New staff, travel and a laptop set up in a new office all register from fresh addresses. Rows where `networks` is a hosting provider, or `countries` differs from where the user works, come first. Registrations without an address in the audit event are not covered. This hunt needs counting, so there is no KQL version.
 
+**Rating.** Confidence low, noise high, cost low.
+
 ### H6: Published indicators
 
 **Hypothesis.** The tenant saw sign-ins or changes from the datacenter addresses that ran the scripted sign-ins.
@@ -209,6 +219,8 @@ FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. Huntress says [no proxy address served more than two victims][1], so the residential proxy side cannot be blocked by list. A miss here means little; rely on H1 to H5.
+
+**Rating.** Confidence medium, noise low, cost low.
 
 ## Triage
 

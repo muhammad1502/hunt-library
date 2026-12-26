@@ -58,6 +58,8 @@ FROM logs-fortinet_fortigate.log-*, logs-panw.panos-*, logs-cisco_asa.log-*, log
 
 **False positives and tuning.** A shared address, such as a hotel or a mobile carrier, can carry failures from several real users. Check the account that got in and where it went next. Lower the limit to two accounts in small sites. This hunt needs counting, so there is no KQL version.
 
+**Rating.** Confidence medium, noise medium, cost high.
+
 ### H2: Tunnel implant and tools in the Public user folder
 
 **Hypothesis.** The actor started its tunnel and tools from `C:\Users\Public`, kept them running with a scheduled task, and connected out.
@@ -90,6 +92,8 @@ Sigma: [h2_public_folder_tunnel_tools.yml](sigma/h2_public_folder_tunnel_tools.y
 
 **False positives and tuning.** `WpnAgentManager.exe` is not a Windows file name, and `scvhost.exe` only looks like `svchost.exe`. Some old installers run from `C:\Users\Public`. Exclude them by path and hash after review, not by folder.
 
+**Rating.** Confidence high, noise low, cost high.
+
 ### H3: Commands run over WinRM
 
 **Hypothesis.** The actor ran commands on remote hosts over WinRM, so they started under `wsmprovhost.exe`.
@@ -113,6 +117,8 @@ process.parent.name : "wsmprovhost.exe" and not process.name : ("conhost.exe" or
 Sigma: [h3_winrm_child_process.yml](sigma/h3_winrm_child_process.yml)
 
 **False positives and tuning.** PowerShell remoting is normal for many admins and tools. Exclude known admin accounts and management servers by `user.name` and host. Look harder at accounts that also logged in over the VPN from a new address.
+
+**Rating.** Confidence low, noise high, cost medium.
 
 ### H4: Remote logons from a default Windows or VPS workstation name
 
@@ -140,6 +146,8 @@ event.code : ("4624" or "4625") and winlog.event_data.LogonType : ("3" or "10") 
 Sigma: [h4_default_workstation_name_logon.yml](sigma/h4_default_workstation_name_logon.yml)
 
 **False positives and tuning.** New servers keep a `WIN-` name until someone renames them. List your own hosts with such names and exclude them by name. Kerberos network logons often have no workstation name, so RDP logons are the stronger signal.
+
+**Rating.** Confidence medium, noise medium, cost low.
 
 ### H5: Ransom notes and renamed files written over SMB
 
@@ -169,6 +177,8 @@ file.name : "!!!README!!!DO_NOT_DELETE.txt" or file.extension : "aurora"
 Sigma: [h5_aurora_note_and_extension.yml](sigma/h5_aurora_note_and_extension.yml)
 
 **False positives and tuning.** The note name and the extension have no normal use. The `smb_renames` count catches remote encryption with another extension. Raise it on busy file servers or during migrations. To find the host that ran the encryptor, match the time window with Security event 5140 or 5145 on the file server and read the source address.
+
+**Rating.** Confidence high, noise low, cost medium.
 
 ### H6: Encryptor switches and a renamed s5cmd
 
@@ -200,6 +210,8 @@ Sigma: [h6_encryptor_switch.yml](sigma/h6_encryptor_switch.yml)
 
 **False positives and tuning.** Backup and sync jobs copy to S3 too. They usually run under their real names, so a copy to `s3://` by a program with a system-like name needs a look. Huntress did not see the encryptor run, so its real command line is not known. Treat a miss here as no proof.
 
+**Rating.** Confidence medium, noise low, cost medium.
+
 ### H7: Published indicators
 
 **Hypothesis.** A host or log contains an address, workstation name, file or folder from this intrusion.
@@ -225,6 +237,8 @@ FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-system.secu
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. Addresses change hands, so check the date of any match. `C:\Users\Public\Music` only counts when it holds programs or scripts.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ## Triage
 

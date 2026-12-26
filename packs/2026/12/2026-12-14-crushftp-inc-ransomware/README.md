@@ -74,6 +74,8 @@ Sigma: [h1_crushftp_scripted_webinterface_post.yml](sigma/h1_crushftp_scripted_w
 
 **False positives and tuning.** The web interface sends many POST requests to this path during normal use. A busy browser session can pass 30 in a minute, so compare the address with known partners. Internal addresses are dropped. Exclude approved API scripts by address, not by agent.
 
+**Rating.** Confidence low, noise medium, cost high.
+
 ### H2: Program started by the CrushFTP service
 
 **Hypothesis.** The attacker used a CrushFTP job to run an uploaded file, so a new program appears under the CrushFTP Java process.
@@ -98,6 +100,8 @@ FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
 Sigma: [h2_crushftp_child_process.yml](sigma/h2_crushftp_child_process.yml)
 
 **False positives and tuning.** CrushFTP can call ImageMagick for previews, which makes `magick.exe` a good disguise. Check the hash and signer of every match against the real ImageMagick release before you exclude it. If your install folder does not contain the word CrushFTP, replace it in the filter.
+
+**Rating.** Confidence high, noise low, cost medium.
 
 ### H3: Remote access and scanning tools from the intrusion
 
@@ -128,6 +132,8 @@ process.executable : *PerfLogs* or process.parent.name : "magick.exe" or process
 ```
 
 **False positives and tuning.** AnyDesk and NetScan have real users. Exclude approved hosts and users after you check them, and keep every other match. `C:\PerfLogs` holds logs, not programs, so any program there needs a look. There is no Sigma rule for this hunt, because public rules for AnyDesk, SimpleHelp and NetScan already exist.
+
+**Rating.** Confidence medium, noise medium, cost medium.
 
 ### H4: Credential theft and Pass-the-Hash command lines
 
@@ -161,6 +167,8 @@ Sigma: [h4_credential_theft_commands.yml](sigma/h4_credential_theft_commands.yml
 
 **False positives and tuning.** Some administrators use `mstsc.exe /restrictedadmin` on purpose. Keep those rows if the same host also shows a Mimikatz module. Domain controller backups can copy NTDS.dit, so compare those matches with your backup jobs.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H5: Registry changes that allow Pass-the-Hash over RDP or hide SimpleHelp
 
 **Hypothesis.** The actor set `DisableRestrictedAdmin` to 0 before each RDP session, and hid SimpleHelp from the list of installed programs.
@@ -189,6 +197,8 @@ FROM logs-endpoint.events.registry-*, logs-windows.sysmon_operational-*
 Sigma: [h5_restricted_admin_enabled.yml](sigma/h5_restricted_admin_enabled.yml)
 
 **False positives and tuning.** A hardening project can turn on Restricted Admin for many servers at once. That shows as one writer on many hosts in a short time, which you can confirm with the project owner. Deployment tools sometimes edit uninstall entries with PowerShell. Exclude them by script path.
+
+**Rating.** Confidence medium, noise low, cost medium.
 
 ### H6: Renamed Restic sending data to cloud storage
 
@@ -222,6 +232,8 @@ Sigma: [h6_renamed_restic_backup.yml](sigma/h6_renamed_restic_backup.yml)
 
 **False positives and tuning.** Some teams use Restic or Wasabi for real backups. Name the approved backup hosts and binaries, then exclude them by host and path. The query defangs the DNS name before it compares, so the domain is never written live. A Wasabi lookup alone is weak, but on a file server it is worth a look.
 
+**Rating.** Confidence medium, noise medium, cost high.
+
 ### H7: INC ransom notes and encrypted files
 
 **Hypothesis.** INC ransomware wrote `INC-README.txt` notes and renamed many files to `.INC` on a host.
@@ -248,6 +260,8 @@ Sigma: [h7_inc_ransom_note.yml](sigma/h7_inc_ransom_note.yml)
 
 **False positives and tuning.** A ransom note has no normal use. Build tools write `.inc` include files, so the ES|QL version needs 100 in ten minutes before a host without a note is shown. Raise that number if build servers still match.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H8: Published indicators
 
 **Hypothesis.** A host talked to the actor's servers or holds one of the renamed SimpleHelp installers.
@@ -272,6 +286,8 @@ FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-suricata.ev
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. Addresses change hands, and these are from an intrusion in 2025. Check who owns an address on the date of a match before you act.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ## Triage
 

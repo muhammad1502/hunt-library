@@ -70,6 +70,8 @@ Sigma: [h1_clickfix_run_dialog_download.yml](sigma/h1_clickfix_run_dialog_downlo
 
 **False positives and tuning.** Desktop shortcuts and in-house installers can start curl from Explorer. Exclude them by the full command line. The query also matches `c?rl`, a spelling the lure uses to avoid the word curl.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H2: Loader running from a user profile folder
 
 **Hypothesis.** The signed host program runs from a folder that should never hold programs.
@@ -98,6 +100,8 @@ process.executable : (*AppData*Roaming*Microsoft*Windows*Themes*.exe or *AppData
 Sigma: [h2_suomirat_loader_path.yml](sigma/h2_suomirat_loader_path.yml)
 
 **False positives and tuning.** The Themes folder holds wallpaper files, not programs, so expect close to none. The file is validly signed, so do not close a hit because the signature is good.
+
+**Rating.** Confidence high, noise low, cost medium.
 
 ### H3: SUOMIRAT files written to disk or to a remote profile
 
@@ -129,6 +133,8 @@ Sigma: [h3_suomirat_files.yml](sigma/h3_suomirat_files.yml)
 
 **False positives and tuning.** If the writer is `System`, the file arrived over the network: find the source computer first. Several hosts with the worm signal in a short time mean the module is in use.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H4: ThemeCache value in a Run key
 
 **Hypothesis.** The backdoor used its fallback persistence.
@@ -152,6 +158,8 @@ Sigma: [h4_themecache_run_key.yml](sigma/h4_themecache_run_key.yml)
 
 **False positives and tuning.** None known. The malware can also hijack an existing entry instead, so no result here does not clear a host.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H5: DNS lookups that match the domain generator
 
 **Hypothesis.** An infected host looks up generated domains: two words from fixed lists, four digits, then com, net or lol.
@@ -170,6 +178,8 @@ FROM logs-endpoint.events.network-*, logs-network_traffic.dns-*, logs-windows.sy
 ```
 
 **False positives and tuning.** We compared the pattern with text lists, without contacting any domain. It matched all 370 unique domains in [Elastic's list][4] and 18 of the 19 in [Unit 42's list][2]; the last one is not a generated name. It matched none of the names in the Tranco list of one million popular sites on 25 December 2026. One lookup is worth a check, and several different names from one host are a strong sign. KQL cannot run this pattern on a keyword field, so there is no KQL version.
+
+**Rating.** Confidence high, noise low, cost high.
 
 ### H6: Delivery and command paths in proxy logs
 
@@ -193,6 +203,8 @@ url.path : ("/agent/v2/handshake" or "/agent/v2/beacon" or "/agent/v2/task-ack" 
 
 **False positives and tuning.** Another product could use `/agent/v2/` paths. Check the domain against the H5 pattern before you escalate.
 
+**Rating.** Confidence medium, noise low, cost high.
+
 ### H7: Published indicators
 
 **Hypothesis.** A host contacted a known domain or loaded a known module.
@@ -215,6 +227,8 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*
 ```
 
 **False positives and tuning.** The domains rotate every two days, so H5 finds more than this list. The query defangs the log value before it compares, so you can paste it as it is.
+
+**Rating.** Confidence high, noise low, cost high.
 
 ## Triage
 

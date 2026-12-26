@@ -71,6 +71,8 @@ azure.auditlogs.operation_name : "User registered security info"
 
 **False positives and tuning.** New staff and people with a new phone at home look the same. Close the ones that match a joiner record or a helpdesk ticket. Look first at countries and networks the user has never used. "First" means first in the 30 days searched, so keep the window long.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H2: One address adds MFA methods for several accounts
 
 **Hypothesis.** One operator sets up MFA for unrelated employees. Unit 42 saw [exactly this pattern][1].
@@ -91,6 +93,8 @@ FROM logs-azure.auditlogs-*
 ```
 
 **False positives and tuning.** Office and VPN exit addresses will show up. Exclude your own with `CIDR_MATCH` on `source.ip`. This hunt needs counting, so there is no KQL version.
+
+**Rating.** Confidence medium, noise medium, cost low.
 
 ### H3: Script reads many SharePoint or OneDrive files
 
@@ -119,6 +123,8 @@ event.provider : ("SharePoint" or "OneDrive") and event.action : ("FileAccessed"
 Sigma: [h3_m365_script_file_access.yml](sigma/h3_m365_script_file_access.yml)
 
 **False positives and tuning.** Backup, migration and reporting tools can match. Exclude them by `user.id` together with `source.ip`, never by user agent alone. Lower the limit of 50 files for executives and legal staff. An attacker can fake a browser user agent, so also review the users with the most files without the agent filter.
+
+**Rating.** Confidence medium, noise medium, cost low.
 
 ### H4: Site admin rights or content search from an address new to the user
 
@@ -149,6 +155,8 @@ Sigma: [h4_m365_site_admin_added.yml](sigma/h4_m365_site_admin_added.yml)
 
 **False positives and tuning.** Admins who travel or change VPN exits will match. Confirm each hit against a ticket, since these actions are rare in most tenants. A right given over an executive's site is urgent.
 
+**Rating.** Confidence medium, noise low, cost low.
+
 ### H5: RC4 ticket requests that suggest a stolen NTLM hash
 
 **Hypothesis.** A user who normally gets AES tickets gets one with RC4, because the request was made with an NTLM hash.
@@ -176,6 +184,8 @@ Sigma: [h5_rc4_tgt_request.yml](sigma/h5_rc4_tgt_request.yml)
 
 **False positives and tuning.** The ES|QL version leaves out accounts that only ever use RC4. In domains with many old systems, start with admins and executives. An attacker who holds AES keys will not show up here. This hunt does not find Silver Tickets, because a forged service ticket never reaches the domain controller.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H6: Browser extension unpacked by hand after a ZIP download
 
 **Hypothesis.** The attacker saves a ZIP file with the browser, unpacks it in Explorer and loads it as an extension.
@@ -197,6 +207,8 @@ FROM logs-endpoint.events.file-*
 
 **False positives and tuning.** Web developers and unpacked installers also contain `manifest.json`. Exclude developer computers by `host.name`. Extensions from a store are written by the browser itself and do not match. This hunt needs two events in order, so there is no KQL version.
 
+**Rating.** Confidence low, noise medium, cost medium.
+
 ### H7: Lookups of passkey or SSO themed subdomains
 
 **Hypothesis.** An employee opened a phishing page on a domain that is not in any list yet. The crews put [the victim's name in front of a generic root][2].
@@ -215,6 +227,8 @@ FROM logs-endpoint.events.network-*, logs-network_traffic.dns-*
 ```
 
 **False positives and tuning.** Real identity vendors use similar names. Exclude the ones your company uses. Your company name in the subdomain is a strong sign. KQL cannot run this pattern on a keyword field, so there is no KQL version.
+
+**Rating.** Confidence medium, noise medium, cost high.
 
 ### H8: Published indicators
 
@@ -238,6 +252,8 @@ FROM logs-o365.audit-*, logs-azure.signinlogs-*, logs-azure.auditlogs-*, logs-en
 ```
 
 **False positives and tuning.** The addresses may now belong to someone else, so check the date and the account together. The query defangs the log value before it compares, so you can paste it as it is.
+
+**Rating.** Confidence low, noise medium, cost high.
 
 ## Triage
 

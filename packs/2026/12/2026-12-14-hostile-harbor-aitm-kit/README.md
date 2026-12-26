@@ -71,6 +71,8 @@ azure.signinlogs.properties.app_display_name : ("My Signins" or "Account Control
 
 **False positives and tuning.** A fast user on a new network can add a method within two minutes. Check the method name in the user's authentication methods. Huntress names [NO_DEVICE and, later, "iPhone" or "iPad"][1]. Look first at rows where `networks` is a hosting provider. "First" means first in the 60 days searched.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H2: One address opens My Sign-Ins or Account Controls V2 for several accounts
 
 **Hypothesis.** The kit host takes over many identities in a day. Huntress suggests [alerting on one datacenter address that reaches these apps for several identities][1].
@@ -91,6 +93,8 @@ FROM logs-azure.signinlogs-*
 ```
 
 **False positives and tuning.** Office and VPN exit addresses match during an MFA rollout. Exclude your own addresses with `CIDR_MATCH` on `source.ip`. A hosting network in `networks` is a strong sign. This hunt needs counting, so there is no KQL version.
+
+**Rating.** Confidence medium, noise medium, cost low.
 
 ### H3: Session handed to a hosting provider within minutes
 
@@ -114,6 +118,8 @@ FROM logs-azure.signinlogs-*
 ```
 
 **False positives and tuning.** Staff who use cloud desktops on these networks will match. Exclude them by account and address. Network names come from the ASN database and can differ from the names above, so add the hosting networks you see in H7 results. Huntress notes that [no single replay address follows every compromise][1], so do not tune by address alone.
+
+**Rating.** Confidence medium, noise medium, cost low.
 
 ### H4: Inbox rules named with dots only
 
@@ -140,6 +146,8 @@ event.action : ("New-InboxRule" or "Set-InboxRule" or "UpdateInboxRules") and o3
 
 **False positives and tuning.** People rarely name rules this way. If your tenant puts only the mailbox in `ObjectId`, search the rule name in the `Name` parameter instead. Check every match for a hidden outside domain or subject and remove the rule after you save it.
 
+**Rating.** Confidence high, noise low, cost low.
+
 ### H5: New app with only failed sign-ins for several users
 
 **Hypothesis.** A new lure app makes the sign-in fail for every user who clicks. Huntress saw [error AADSTS7000229 or AADSTS50058][1] and suggests alerting on one unfamiliar app that fails across many users in a day.
@@ -158,6 +166,8 @@ FROM logs-azure.signinlogs-*
 ```
 
 **False positives and tuning.** A broken new integration looks the same. Check the application ID against the prefixes in the IOCs section and look for a kit sign-in (H1) 1 to 7 minutes after each failure, the gap [Huntress observed][1]. If your logs carry the error code, filter on 7000229 and 50058. This hunt needs counting, so there is no KQL version.
+
+**Rating.** Confidence medium, noise medium, cost low.
 
 ### H6: Silent Microsoft sign-in links and kit page requests in proxy logs
 
@@ -191,6 +201,8 @@ Sigma: [h6_hostile_harbor_proxy_requests.yml](sigma/h6_hostile_harbor_proxy_requ
 
 **False positives and tuning.** Apps refresh tokens silently with `prompt=none` all day, which is why the query needs padded slashes or an address in `state`. Microsoft saw other campaigns [pass the email in `state` with other encodings][3], so also review hits without a decoded address. Match the parts separately: the padded slashes defeat a search for the full path.
 
+**Rating.** Confidence medium, noise medium, cost high.
+
 ### H7: Published indicators
 
 **Hypothesis.** An account signed in from a kit host or relay, or a host reached a known kit domain.
@@ -218,6 +230,8 @@ FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*, logs-o365.audit-*, logs-zs
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. Huntress calls marutizeolite[.]com a likely compromised site, so it may also serve real visitors. Landing hosts use random subdomains, so the query matches the parent domain, except on the shared pages[.]dev service. Huntress asks defenders to [sweep for every identity with a sign-in from a kit host or relay][1].
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ## Triage
 

@@ -195,6 +195,8 @@ def render_readme(pack, m):
         return query_box(next(numbers), panels)
 
     out = re.sub(rf'((?:{block}\s*)+)(?:<p>Sigma: <a href="sigma/(?P<rule>[\w.-]+)">[^<]*</a></p>)?', box, out, flags=re.S)
+    out = re.sub(r"<p><strong>Rating\.</strong> Confidence (\w+), noise (\w+), cost (\w+)\.</p>",
+                 lambda r: '<p class="rating">' + "".join(f'<span class="level {v}">{k} <b>{v}</b></span>' for k, v in zip(("Confidence", "Noise", "Cost"), r.groups())) + "</p>", out)
     out = re.sub(r"<td>(T\d{4}(?:\.\d{3})?)</td>", lambda t: f'<td><a href="https://attack.mitre.org/techniques/{t[1].replace(".", "/")}/">{t[1]}</a></td>', out)
     first = 8
     rows = "".join(f'<tr{" class=extra" if i >= first else ""}><td>{esc(r["type"])}</td><td><code>{esc(r["value"])}</code></td><td>{esc(r["context"])}</td><td>{esc(r["first_seen"])}</td></tr>'

@@ -71,6 +71,8 @@ azure.signinlogs.properties.app_display_name : *Ivanti* and service.name : * and
 
 **False positives and tuning.** Organizations named their apps freely, such as "Ivanti" or "Ivanti Entra ID Connector", so [add every app whose secret you stored in Ivanti ITSM][1] to the name filter. A new address can also be a vendor network change. Ask Ivanti for its egress ranges and compare. The broader wave came from [23 addresses in one network, all in Hong Kong][1], so look at `networks` and `countries` together.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H2: Failed app sign-ins to several applications from one address
 
 **Hypothesis.** The actor tries old secrets for many apps from one address. Microsoft saw [invalid and expired secret errors][1] and calls repeated failures across apps an early warning.
@@ -89,6 +91,8 @@ FROM logs-azure.signinlogs-*
 ```
 
 **False positives and tuning.** One misconfigured server that holds several old app secrets can do the same. Confirm the address belongs to you before you close it. This hunt needs counting, so there is no KQL version.
+
+**Rating.** Confidence medium, noise low, cost low.
 
 ### H3: One application maps the tenant through Microsoft Graph
 
@@ -120,6 +124,8 @@ FROM logs-azure.graphactivitylogs-*
 
 **False positives and tuning.** Directory sync and identity governance tools read users and groups all day, and some also read roles. Four or more areas in one hour from an email or sign-in app is not normal. Many failed requests mean the app tried more than its permissions allow. This hunt needs counting, so there is no KQL version.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H4: Mailbox searched for credentials, then messages fetched by ID
 
 **Hypothesis.** The app runs a `$search` for terms such as [password, secret, VPN, SQL, connection string and API key][1], then requests the chosen messages by ID.
@@ -149,6 +155,8 @@ http.request.method : "GET" and url.path : *messages* and url.query : *search* a
 
 **False positives and tuning.** Mail clients that use Graph also search, and a user may search their own mail for "VPN". Rows from a user's own app are less urgent than rows from a ticketing or sync app. `messages_fetched` shows how much was read. Treat every secret in those messages as exposed.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H5: Application adds a secret or certificate to an application
 
 **Hypothesis.** With an app-only token, the actor [adds client secrets and certificates to other apps and service principals][1] and later signs in with them.
@@ -175,6 +183,8 @@ Sigma: [h5_app_adds_app_credentials.yml](sigma/h5_app_adds_app_credentials.yml)
 
 **False positives and tuning.** Some automation renews its own certificates. Open each change in the portal to see which app made it and which app it changed. New secrets that [expire in December 2028][1] match what Microsoft saw. The Sigma rule cannot tell a person from an app, so it shows every credential change.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H6: Mail items read from an address that signs in as an application
 
 **Hypothesis.** The address that signed in with the app secret also shows up in Exchange `MailItemsAccessed` records. Microsoft advises reviewing [MailItemsAccessed for affected mailboxes][1].
@@ -195,6 +205,8 @@ FROM logs-azure.signinlogs-*, logs-o365.audit-*
 ```
 
 **False positives and tuning.** Your real ticketing integration reads its support mailbox from its own addresses and will match. Exclude those ranges only after the vendor confirms them. A match on an address outside them, or on many mailboxes, is urgent. This hunt joins two sources, so there is no KQL version.
+
+**Rating.** Confidence medium, noise medium, cost low.
 
 ### H7: Storage keys, AKS admin credentials or Key Vault listing from one address
 
@@ -227,6 +239,8 @@ event.action : (*LISTKEYS* or *listKeys* or *LISTCLUSTERADMINCREDENTIAL* or *lis
 
 **False positives and tuning.** The Azure portal and deployment pipelines call listKeys often, so the ES|QL version needs two different steps from one address in a day. Key Vault logs only exist if diagnostic settings send them. A service principal behind the call is more suspect than a named admin.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H8: Published indicators
 
 **Hypothesis.** A listed address signed in, called Graph or touched Azure or Exchange.
@@ -249,6 +263,8 @@ FROM logs-azure.signinlogs-*, logs-azure.graphactivitylogs-*, logs-azure.auditlo
 ```
 
 **False positives and tuning.** These are commercial cloud addresses and can serve other customers. Check the app, the result and what happened next before you call it a compromise. The query defangs the log value before it compares, so you can paste it as it is. Microsoft's review window [starts on 17 December 2026][1], so keep at least that far back.
+
+**Rating.** Confidence low, noise medium, cost low.
 
 ## Triage
 

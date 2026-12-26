@@ -71,6 +71,8 @@ Sigma: [h1_word_startup_template.yml](sigma/h1_word_startup_template.yml)
 
 **False positives and tuning.** Some add-ins, such as reference managers, install templates in this folder. Their installer writes them, not Word, so rows with `written_by_word` set to 1 come first. Check every new file in the folder against software you deploy.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H2: Word starts a shell, or a tunnel client is set up
 
 **Hypothesis.** The macro wrote Plink and started it through a hidden shell to open a reverse SSH tunnel, and the operator later installed cloudflared as a service.
@@ -102,6 +104,8 @@ Sigma: [h2_word_shell_and_tunnels.yml](sigma/h2_word_shell_and_tunnels.yml)
 
 **False positives and tuning.** Word rarely starts a shell. Check any such row with its command line. IT teams may run cloudflared as an approved connector, so exclude those hosts by `host.name`. Plink with `-R` or `-pw` on a workstation is unusual; the report saw remote ports 10000 and 10001 forwarded to `127.0.0.1:8080`.
 
+**Rating.** Confidence medium, noise medium, cost medium.
+
 ### H3: Word looks up many unknown hosts in a few minutes
 
 **Hypothesis.** The template macro tries a list of news-like hosts in turn for about a minute after Word starts, until one answers with the `@--@` marker.
@@ -121,6 +125,8 @@ FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
 
 **False positives and tuning.** Documents with many linked images or online templates can trigger lookups. Add the domains your templates use to the exclusion list. The marker and the headers are only visible with a TLS-inspecting proxy, so this hunt relies on volume. There is no KQL version because it needs counting.
 
+**Rating.** Confidence low, noise high, cost high.
+
 ### H4: Workstation probes SMB across its network
 
 **Hypothesis.** After the tunnel was up, the operator scanned the same network segment for SMB services.
@@ -138,6 +144,8 @@ FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
 ```
 
 **False positives and tuning.** Vulnerability scanners, inventory tools and backup servers reach many SMB hosts. Exclude them by `host.name`. A user workstation with 20 or more targets in 10 minutes needs a look. This hunt needs counting, so there is no KQL version.
+
+**Rating.** Confidence low, noise medium, cost high.
 
 ### H5: Scripted or bulk EWS access on Exchange
 
@@ -165,6 +173,8 @@ Sigma: [h5_scripted_ews_access.yml](sigma/h5_scripted_ews_access.yml)
 
 **False positives and tuning.** The library and Python clients send their own user agent unless the author changes it, so also watch the `accounts` count: one address that reads five or more mailboxes in an hour is rare outside migration and archive tools. Exclude those by `source.ip` after you confirm them. Mobile and Mac mail clients behind one NAT address can also pass five accounts.
 
+**Rating.** Confidence medium, noise medium, cost high.
+
 ### H6: One address uses NTLM for many accounts or sprays passwords
 
 **Hypothesis.** The mailbox downloader signs in with stolen NT hashes over NTLM for many users from one machine. The actor also sprays OWA logins with passwords.
@@ -186,6 +196,8 @@ FROM logs-system.security-*, logs-windows.forwarded-*
 ```
 
 **False positives and tuning.** Load balancers, reverse proxies and Exchange servers talking to each other sign in for many users. Exclude them by address after you confirm their role, and check whether your load balancer keeps the client address. Raise the limits in large sites. This hunt needs counting, so there is no KQL version.
+
+**Rating.** Confidence low, noise medium, cost low.
 
 ### H7: Published indicators
 
@@ -209,6 +221,8 @@ FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-iis.access-
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. VPS addresses change hands: check the date of any match. The report gives only one of the 96 macro hosts, so a miss here does not clear a host.
+
+**Rating.** Confidence medium, noise low, cost high.
 
 ## Triage
 

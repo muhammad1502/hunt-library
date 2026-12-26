@@ -72,6 +72,8 @@ message : "Sec-Fetch-VpnAuth" or message : "Sec-Fetch-Vpnmfa"
 
 **False positives and tuning.** Header-based routing has real uses, so the ES|QL version shows every new policy that reads a header. Rows with `known_header` set to 1 need action now. For the rest, ask who added the policy and why. Also search `/nsconfig/ns.conf` and its backups by hand, because a policy restored from a backup or copied by HA sync leaves no `add` command.
 
+**Rating.** Confidence medium, noise medium, cost low.
+
 ### H2: FLASHHILL, SMOKEHILL and WINDHILL files on a NetScaler
 
 **Hypothesis.** FLASHHILL left its files on the persistent `/flash` and `/var` partitions.
@@ -101,6 +103,8 @@ file.path : ("/flash/nsconfig/.sigchk.disabled" or "/var/python/bin/sh" or "/var
 ```
 
 **False positives and tuning.** A firmware upgrade changes `/flash/boot/loader`, so match that signal to your change records. Every other file in the list has no normal use. The newer FLASHHILL build sets file times to match nearby files, so do not trust the file date. Compare the hash of `/flash/boot/loader` with a clean appliance on the same build.
+
+**Rating.** Confidence high, noise low, cost medium.
 
 ### H3: Requests for the NetScaler web shell and WINDHILL pages
 
@@ -133,6 +137,8 @@ Sigma: [h3_netscaler_webshell_windhill_request.yml](sigma/h3_netscaler_webshell_
 
 **False positives and tuning.** Normal gateway pages in these folders use other names, such as `index.html`, so `Logon.htm` and `mtmedia.html` should not appear. A custom theme can use a `tmindex.html` name. Check the theme folder on the appliance before you exclude it.
 
+**Rating.** Confidence high, noise low, cost high.
+
 ### H4: POST to the SharePoint pages used for CVE-2026-56164
 
 **Hypothesis.** The attacker sent the CVE-2026-56164 exploit to `AddGallery.aspx`, together with `ToolPane.aspx` in edit mode, to load COLDSTART.
@@ -161,6 +167,8 @@ Sigma: [h4_sharepoint_addgallery_toolpane_post.yml](sigma/h4_sharepoint_addgalle
 
 **False positives and tuning.** Site owners post to these pages when they edit galleries and web parts. Start with rows where `anonymous` is 1. GTIG warns that the traffic comes through home routers, so [blocking by country does not help][1].
 
+**Rating.** Confidence low, noise medium, cost high.
+
 ### H5: ViewState verification failures on IIS and SharePoint
 
 **Hypothesis.** The attacker sent forged ViewState payloads with stolen machine keys, and some failed the check.
@@ -183,6 +191,8 @@ event.code : "1316" and message : "4009"
 Sigma: [h5_aspnet_viewstate_verification_failed.yml](sigma/h5_aspnet_viewstate_verification_failed.yml)
 
 **False positives and tuning.** Clustered servers with different machine keys and expired pages also fail the check. A sudden burst on one server, or failures after you rotate keys, needs a look. The Sigma rule matches every 1316 event, so filter it on event code 4009 in the message.
+
+**Rating.** Confidence low, noise medium, cost low.
 
 ### H6: Rogue ASP.NET assemblies, staged archives and edited IIS logs
 
@@ -217,6 +227,8 @@ Sigma: [h6_rogue_aspnet_assembly.yml](sigma/h6_rogue_aspnet_assembly.yml)
 
 **False positives and tuning.** GTIG lists a compiled `SignOut.aspx` assembly as a sign of PEATWIRE, so treat every one as suspect until you prove otherwise. Deployments change `Global.asax`, so check the time against your change window. Log shippers and archive jobs can touch IIS logs. Exclude them by process name after you confirm what they are.
 
+**Rating.** Confidence high, noise low, cost medium.
+
 ### H7: IIS or WinRM host process opening SMB, RPC or WinRM
 
 **Hypothesis.** COLDSTART inside `w3wp.exe` or `wsmprovhost.exe` is moving to other servers.
@@ -244,6 +256,8 @@ Sigma: [h7_iis_winrm_host_lateral_connection.yml](sigma/h7_iis_winrm_host_latera
 
 **False positives and tuning.** Some web apps read files from a share, which gives port 445 from `w3wp.exe`. List those servers and shares, then exclude them by `host.name` and destination. WinRM and RPC from either process have very few normal uses.
 
+**Rating.** Confidence medium, noise low, cost high.
+
 ### H8: Published indicators
 
 **Hypothesis.** A gateway, web server or firewall saw traffic from the obfuscation network.
@@ -266,6 +280,8 @@ FROM logs-endpoint.events.network-*, logs-iis.access-*, logs-apache.access-*, lo
 ```
 
 **False positives and tuning.** The query defangs the log value before it compares, so you can paste it as it is. These are likely home and small office devices that the group took over, so a match can also be an innocent user of the same address. GTIG gives no dates for them. Weigh a match by what the address did, not by the match alone.
+
+**Rating.** Confidence low, noise medium, cost high.
 
 ## Triage
 
