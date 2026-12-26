@@ -28,7 +28,17 @@ At most 3 to 5 threats, in this order:
 2. reports with concrete techniques, IOCs or commands
 3. threats to widely used enterprise software
 
-Skip a story when there is nothing to hunt for. If a story adds facts to an existing pack, update that pack instead, and add a line to `changes` in its `pack.json` saying what changed. With fewer than 3 new stories, take the newest rows from [backlog.md](backlog.md) and delete each row once its pack is published. No good story and an empty backlog means no pack: go to step 6.
+Skip a story when there is nothing to hunt for. If a story adds facts to an existing pack, update that pack instead, and add a line to `changes` in its `pack.json` saying what changed.
+
+When fewer than 3 news stories qualify, fill the day up to 3 packs from [backlog.md](backlog.md):
+
+- Take rows in table order: lowest priority number first, then newest. The priority follows the same order as the list above.
+- A backlog pack follows every rule in steps 4 and 5, like any other pack. Check the list of packs first, because the backlog matches by name only.
+- Date it by the publication date of its main primary source, and put it in the folder for that date.
+- In the same commit, delete its row from `backlog.md` and lower the count line by one.
+- If a row has nothing to hunt for once you read its sources, do not write a pack. Delete the row, lower the count and note the reason in the commit message.
+
+No qualifying story and an empty backlog means no pack: go to step 6.
 
 ## 4. Write
 
