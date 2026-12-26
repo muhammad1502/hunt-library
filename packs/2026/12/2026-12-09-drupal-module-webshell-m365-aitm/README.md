@@ -254,9 +254,14 @@ FROM logs-endpoint.events.*, logs-nginx.access-*, logs-apache.access-*, logs-pan
 2. Search the web logs for the module's routes and for `c=` parameters, and note every source address.
 3. Look for new folders in the web root, an `.htaccess` that rewrites to `index.php`, and a hidden `.d` folder with `ev.jsonl`. Copy them before you change anything.
 4. Check the home directory of the web user for `svc-relay-*`, `svc-diag-*.py` and `svc-out-*.log`, and look for a running tunnel client.
-5. Treat every secret the worker could read as stolen: database passwords, `hash_salt`, SMTP and OAuth secrets, and the cloud role.
-6. In Microsoft 365 and Entra ID, review sign-ins for the users who may have received the lure link.
-7. Review Drupal administrator logins and reset the account that installed the module.
+5. In Microsoft 365 and Entra ID, review sign-ins for the users who may have received the lure link.
+6. Review Drupal administrator logins and reset the account that installed the module.
+
+## Containment
+
+1. Treat every secret the worker could read as stolen: database passwords, `hash_salt`, SMTP and OAuth secrets, and the cloud role.
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+3. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

@@ -259,7 +259,11 @@ FROM logs-azure.signinlogs-*, logs-azure.graphactivitylogs-*, logs-azure.auditlo
 5. Review H3 and H4 to learn what the app read, then H6 for affected mailboxes. Check those mailboxes for new inbox rules, forwarding and delegates.
 6. Review H5 across the whole tenant, not only Ivanti apps. Remove every credential nobody can explain.
 7. If the app had Azure roles, review H7 and treat any storage key or kubeconfig it fetched as stolen.
-8. Disable sign-in for the affected service principal instead of deleting it. Microsoft notes that tokens already issued [keep working for 60 to 90 minutes][1] by default.
+
+## Containment
+
+1. Disable sign-in for the affected service principal instead of deleting it. Microsoft notes that tokens already issued [keep working for 60 to 90 minutes][1] by default.
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
 
 ## Hardening
 

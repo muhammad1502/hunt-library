@@ -282,7 +282,12 @@ FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-zscaler_zia
 5. Look for `C:\Users\Public\python\` and for `pythonw.exe` connections on port 443.
 6. On servers the workstation can reach, check NTLM network logons from its address with local accounts. The Windows PowerShell log, event 800, [recovered the WinRM session][2] even without script block logging.
 7. The mutex name is the campaign UUID and also the key for the bitmap traffic, so a memory capture helps you [decode the C2 replies][1].
-8. If the hives were taken, reset every local account, the service accounts and the machine account on that host, and the domain users who logged on to it, as [Huntress advises][2].
+
+## Containment
+
+1. If the hives were taken, reset every local account, the service accounts and the machine account on that host, and the domain users who logged on to it, as [Huntress advises][2].
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+3. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

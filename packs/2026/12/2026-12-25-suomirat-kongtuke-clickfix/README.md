@@ -221,10 +221,15 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*
 1. Ask the user whether a website told them to press Win+R and paste something. Record the site and the time.
 2. Get the full process tree from Explorer down, and look for `vclreg.exe` or `plugin-container.exe`.
 3. List the Themes folder in the user's profile. Collect `vclreg.exe`, `vclx370.*`, `vclimg370.*`, `v.txt` and the file named `t`, which holds the campaign token and the server.
-4. Isolate the host. The worm runs on an operator's order, so speed matters.
-5. Run H3 and H4 for every host the user can reach, then search shared scripts for the marker text `vclimg370`.
-6. Check for a follow-on payload. Elastic links one sample to [MINTSLOADER][1].
-7. Reset the user's passwords and end their sessions from a clean computer.
+4. Run H3 and H4 for every host the user can reach, then search shared scripts for the marker text `vclimg370`.
+5. Check for a follow-on payload. Elastic links one sample to [MINTSLOADER][1].
+
+## Containment
+
+1. Isolate the host. The worm runs on an operator's order, so speed matters.
+2. Reset the user's passwords and end their sessions from a clean computer.
+3. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+4. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

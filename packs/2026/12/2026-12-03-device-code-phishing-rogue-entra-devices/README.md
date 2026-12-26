@@ -216,8 +216,12 @@ FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*
 2. Follow the session: broker sign-ins, then non-interactive sign-ins from the new address, then the registration. Note every address and user agent.
 3. Check the sign-ins after the registration for Microsoft Office, OneDrive, SharePoint and Exchange, which is where Huntress saw the attacker [go next][1].
 4. Review the account's MFA methods and inbox rules. Remove anything the user does not recognize.
-5. Delete the rogue device, revoke the user's sessions and reset the credentials. Huntress stresses that a [password reset alone does not remove access][1].
-6. Search the other hunts for the same address over the same days. The datacenter addresses each [hit dozens of accounts][1] across organizations.
+5. Search the other hunts for the same address over the same days. The datacenter addresses each [hit dozens of accounts][1] across organizations.
+
+## Containment
+
+1. Delete the rogue device, revoke the user's sessions and reset the credentials. Huntress stresses that a [password reset alone does not remove access][1].
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
 
 ## Hardening
 

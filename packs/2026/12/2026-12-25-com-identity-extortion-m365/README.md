@@ -243,12 +243,16 @@ FROM logs-o365.audit-*, logs-azure.signinlogs-*, logs-azure.auditlogs-*, logs-en
 
 1. Call the user on a known number. Ask about recent helpdesk calls, passkey requests and new devices. Do not use email or chat, because the attacker may read them.
 2. List all sign-ins for the account in the last 30 days by address, country and client.
-3. Remove every authentication method added in that period, revoke all sessions and refresh tokens, then reset the password.
-4. Check what the same address did with other accounts (H2 and H8).
-5. Review site admin changes and content searches (H4), and undo the ones nobody can explain.
-6. Measure the data loss: list the files from H3 and rank them by sensitivity.
-7. Search the mailbox for sent phishing and for deleted security notices. Google saw crews [delete password reset and MFA alerts][2].
-8. If H5 or H6 also match, treat the workstation and its computer account as compromised, and rebuild it.
+3. Check what the same address did with other accounts (H2 and H8).
+4. Review site admin changes and content searches (H4), and undo the ones nobody can explain.
+5. Measure the data loss: list the files from H3 and rank them by sensitivity.
+6. Search the mailbox for sent phishing and for deleted security notices. Google saw crews [delete password reset and MFA alerts][2].
+
+## Containment
+
+1. Remove every authentication method added in that period, revoke all sessions and refresh tokens, then reset the password.
+2. If H5 or H6 also match, treat the workstation and its computer account as compromised, and rebuild it.
+3. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
 
 ## Hardening
 

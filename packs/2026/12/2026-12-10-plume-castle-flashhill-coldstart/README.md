@@ -276,7 +276,11 @@ FROM logs-endpoint.events.network-*, logs-iis.access-*, logs-apache.access-*, lo
 5. Look for gaps in IIS logs under `C:\inetpub\logs\LogFiles\`. GTIG found the edits because [the $MFT times changed days after the logs closed][1].
 6. Search `C:\ProgramData` for large `.log` and `.logs` files and open them as archives.
 7. Review WinRM logons from web servers and service accounts to SCCM, Exchange and domain controllers, and review ADCS for certificates issued to unusual requesters.
-8. If any step confirms access, treat the ASP.NET machine keys, the NetScaler secrets and every account used on those hosts as stolen.
+
+## Containment
+
+1. If any step confirms access, treat the ASP.NET machine keys, the NetScaler secrets and every account used on those hosts as stolen.
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
 
 ## Hardening
 

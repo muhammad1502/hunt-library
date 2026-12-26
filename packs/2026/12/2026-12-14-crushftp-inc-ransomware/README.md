@@ -282,7 +282,12 @@ FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-suricata.ev
 5. On domain controllers, look for System event 5805 from a computer named `mimikatz` and Security event 4742 where `ANONYMOUS LOGON` changed the controller's own account. These show [the Zerologon attempt][1].
 6. Look for logon type 9 through `seclogo` followed by `mstsc.exe /restrictedadmin` on the same host.
 7. Sum outbound bytes from file servers to Wasabi. Here it was about 5 GB.
-8. If any step confirms access, isolate the hosts, keep images and reset every domain credential. Restore the CrushFTP default user from a backup taken before the exploit, as [CrushFTP advises][2], and review its upload and download reports.
+
+## Containment
+
+1. If any step confirms access, isolate the hosts, keep images and reset every domain credential. Restore the CrushFTP default user from a backup taken before the exploit, as [CrushFTP advises][2], and review its upload and download reports.
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+3. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

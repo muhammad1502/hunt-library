@@ -216,9 +216,14 @@ FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-iis.access-
 2. Look for `C:\ProgramData\plink.exe`, files under `C:\ProgramData\temp`, and a cloudflared service. Keep the tunnel token from the service command line: it holds the account tag and the tunnel ID.
 3. Check the host's network events for SSH on port 443 and for SMB probing of nearby addresses.
 4. On Exchange, review H5 and H6 for the same days. List which mailboxes the source address read.
-5. Treat every account whose NT hash could have been dumped as stolen.
-6. Review sent mail from affected mailboxes for lures sent to partners.
-7. Review VPN and OWA logins for password spraying and for logins from VPS ranges.
+5. Review sent mail from affected mailboxes for lures sent to partners.
+6. Review VPN and OWA logins for password spraying and for logins from VPS ranges.
+
+## Containment
+
+1. Treat every account whose NT hash could have been dumped as stolen.
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+3. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

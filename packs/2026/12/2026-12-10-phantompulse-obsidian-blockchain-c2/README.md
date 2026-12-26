@@ -237,7 +237,12 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*,
 4. List scheduled tasks whose action runs rundll32 with `DllRegisterServer`, including hidden tasks under `\Microsoft\Windows\NetFramework\`.
 5. Check proxy logs for Blockscout lookups and C2 paths from the same host, and pull the wallet from the request (H3).
 6. On macOS, look for a new plist in `~/Library/LaunchAgents` that runs osascript through `/bin/bash -c`. The first report found [`com.vfrfeufhtjpwgray.plist`][2].
-7. If any step confirms the implant, isolate the host and treat its wallets, messenger sessions and saved passwords as stolen. The implant has a keylogger and [watches the clipboard][3].
+
+## Containment
+
+1. If any step confirms the implant, isolate the host and treat its wallets, messenger sessions and saved passwords as stolen. The implant has a keylogger and [watches the clipboard][3].
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+3. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

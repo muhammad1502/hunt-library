@@ -144,7 +144,7 @@ def home(packs, first_query):
 <li><span><b>Check that you are exposed.</b> Every pack names the products, versions and logs it needs.</span></li>
 <li><span><b>Copy a query.</b> Paste ES|QL into Discover, or KQL into the search bar, or use Open in Kibana. Sigma rules convert to other tools.</span></li>
 <li><span><b>Set the time range.</b> ES|QL queries carry their own. For KQL, use the date picker.</span></li>
-<li><span><b>Work through the triage steps</b> when a query returns rows, then apply the hardening list.</span></li></ol>
+<li><span><b>Work through the triage steps</b> when a query returns rows, then the containment steps once a hit is confirmed, then the hardening list.</span></li></ol>
 <div class="actions"><a class="button main" href="feed.xml">{icon('feed')}Follow by RSS</a></div></div></section></main>"""
     return page(f"{SITE['name']}: {SITE['headline']}", body, "", SITE["tagline"], "home")
 

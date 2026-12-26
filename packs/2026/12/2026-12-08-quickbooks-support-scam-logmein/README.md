@@ -253,11 +253,16 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*,
 
 1. Ask the user about the call, the link they typed and any payment. Note the time of the Rescue session from H1.
 2. Sign in to QBO from another computer, or from a browser profile without the extension, and open Manage users and the Accountants tab. Look for `nikhil@qbpremiumsupports[.]com` and any seat you did not add. The extension [only hides rows in the browser where it runs][1].
-3. Remove any seat you did not add, then review vendor bank details, payees and payroll direct deposit changes since the session. Huntress names these as [the money paths a hidden seat can use][1].
-4. In Chrome, open the extensions page and look for `QB Premium Help` loaded from `C:\qb-help-chrome-ext (1)\` and for Developer Mode turned on.
-5. Check the computer for the mutex `Local\QuickQBHelpAgentMutex`, the folder `%APPDATA%\QuickBooksSupport\` and the folder `C:\QuickBooks Support Manager.exe.WebView2\`.
-6. If the user entered card or bank details in the billing app, treat them as exposed and contact the bank.
-7. Remove the Run value, the Startup shortcut, the tools and the extension. Removing them does not remove the QBO seat, so finish step 3 first.
+3. In Chrome, open the extensions page and look for `QB Premium Help` loaded from `C:\qb-help-chrome-ext (1)\` and for Developer Mode turned on.
+4. Check the computer for the mutex `Local\QuickQBHelpAgentMutex`, the folder `%APPDATA%\QuickBooksSupport\` and the folder `C:\QuickBooks Support Manager.exe.WebView2\`.
+
+## Containment
+
+1. Remove any seat you did not add, then review vendor bank details, payees and payroll direct deposit changes since the session. Huntress names these as [the money paths a hidden seat can use][1].
+2. If the user entered card or bank details in the billing app, treat them as exposed and contact the bank.
+3. Remove the Run value, the Startup shortcut, the tools and the extension. Removing them does not remove the QBO seat, so remove the seat first.
+4. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+5. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

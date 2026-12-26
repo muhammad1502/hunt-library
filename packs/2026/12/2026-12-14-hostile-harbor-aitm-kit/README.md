@@ -222,13 +222,17 @@ FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*, logs-o365.audit-*, logs-zs
 ## Triage
 
 1. List every sign-in for the account in the 60 days searched, with address, network and app. Mark the first sign-in from the kit host and every later address.
-2. Revoke all sessions and refresh tokens. Huntress saw sessions that were never revoked [still in use days later][1].
-3. Remove every authentication method you cannot account for, above all NO_DEVICE and unexpected iPhone or iPad entries. Then reset the password.
-4. Remove inbox rules from H4 and check forwarding settings.
-5. Look for devices joined and mail apps added after the compromise.
-6. Pull the full unified audit log, including MailItemsAccessed, to scope mailbox reads.
-7. Check whether the mailbox sent lures to its contacts, and warn those partners.
-8. Run H2 and H7 for the same address across all accounts.
+2. Look for devices joined and mail apps added after the compromise.
+3. Pull the full unified audit log, including MailItemsAccessed, to scope mailbox reads.
+4. Check whether the mailbox sent lures to its contacts, and warn those partners.
+5. Run H2 and H7 for the same address across all accounts.
+
+## Containment
+
+1. Revoke all sessions and refresh tokens. Huntress saw sessions that were never revoked [still in use days later][1].
+2. Remove every authentication method you cannot account for, above all NO_DEVICE and unexpected iPhone or iPad entries. Then reset the password.
+3. Remove inbox rules from H4 and check forwarding settings.
+4. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
 
 ## Hardening
 

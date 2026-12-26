@@ -194,9 +194,13 @@ process.hash.sha1 : ("eed5dd20ba44c51d284a76604c30a731b0907b01" or "f0900a55abbc
 1. On a host from any hunt, check whether Secure Boot is on, for example with `Confirm-SecureBootUEFI` in PowerShell.
 2. Mount the EFI System Partition read only if your tools allow it, or with `mountvol` as an administrator. Hash `\EFI\Microsoft\Boot\bootmgfw.efi` and `\EFI\Boot\bootx64.efi` and compare them with the copies under `C:\Windows\Boot\EFI\` and with the hashes in `iocs.csv`.
 3. Look for `uefi_eraser.efi` anywhere on disk and for `Outlook_Installer.exe` on every Desktop.
-4. Do not reboot a suspect host before you check its boot files. A replaced loader runs the wiper at the next boot when Secure Boot is off.
-5. Find how the installer reached the Desktop: logons, file shares and remote tools used by the same account in the hours before. Search other hosts for that account.
-6. If a boot file is replaced, isolate the host, keep a disk image and restore the boot files from known good media before any restart.
+4. Find how the installer reached the Desktop: logons, file shares and remote tools used by the same account in the hours before. Search other hosts for that account.
+
+## Containment
+
+1. Do not reboot a suspect host before you check its boot files. A replaced loader runs the wiper at the next boot when Secure Boot is off.
+2. If a boot file is replaced, isolate the host, keep a disk image and restore the boot files from known good media before any restart.
+3. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

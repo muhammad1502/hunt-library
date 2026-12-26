@@ -11,7 +11,7 @@ import yaml
 from common import (IOC_COLUMNS, LANGS, ROOT, URL_RE, live_indicators, load, pack_dirs, parse_hunts, read_iocs,
                     refang, sections, strip_code)
 
-SECTIONS = ["What happened", "Who is at risk", "MITRE ATT&CK", "IOCs", "Hunts", "Triage", "Hardening", "References"]
+SECTIONS = ["What happened", "Who is at risk", "MITRE ATT&CK", "IOCs", "Hunts", "Triage", "Containment", "Hardening", "References"]
 HUNT_LABELS = ["**Hypothesis.**", "**Data source.**", "**False positives and tuning.**"]
 IOC_TYPES = {
     "ipv4": r"\d{1,3}\.\d{1,3}\.\d{1,3}\[\.\]\d{1,3}",

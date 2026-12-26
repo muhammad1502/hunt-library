@@ -251,7 +251,12 @@ FROM logs-endpoint.events.*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, l
 4. Check `/lib/tz/`, `/etc/init.d/` and `/etc/rc2.d` to `/etc/rc5.d` for `timezone_check`, and `/usr/bin/defunct`, `defunct.dat` and `/usr/local/bin/start-gost.sh`.
 5. Read every crontab for Base64 blobs, gost, netcat and `mkfifo`.
 6. Pull firewall logs for the FMC address. Look for hourly connections on 43856 or 49172, traffic to the listed addresses, and sessions to domain controllers or admin hosts.
-7. If any step confirms access, isolate the FMC, keep a copy of its disk and logs, and treat every credential stored on or typed into it as stolen. Review the admin accounts used from it for lateral movement.
+
+## Containment
+
+1. If any step confirms access, isolate the FMC, keep a copy of its disk and logs, and treat every credential stored on or typed into it as stolen. Review the admin accounts used from it for lateral movement.
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+3. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

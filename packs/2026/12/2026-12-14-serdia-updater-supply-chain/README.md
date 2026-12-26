@@ -278,7 +278,12 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*,
 3. Check Group Policy script registrations and shortcut targets. Do not delete other Startup items only because they share the folder.
 4. Search proxy logs for POST requests to `/zz9911b/c.php` (H5). Field Effect saw the updater [send more data than it received][2], so compare bytes sent and received for the updater too.
 5. List every account that signed in to an affected device and the secrets it stored there.
-6. If any step confirms execution, isolate the device, rebuild it from a clean source and rotate those secrets from a clean device.
+
+## Containment
+
+1. If any step confirms execution, isolate the device, rebuild it from a clean source and rotate those secrets from a clean device.
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+3. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

@@ -247,8 +247,13 @@ FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-panw.panos-*, logs
 2. On Windows, check for `C:\Users\Public\solidity\solidity-compiler.js` and Run values that start `cscript.exe` or `wscript.exe`. Copy the file before you remove it.
 3. On macOS, look in `~/.solidity/` and in `~/Library/LaunchAgents/` for a plist that points there. On Linux, look in `~/.solidity/` and `~/.config/systemd/user/`.
 4. Search proxy and DNS logs from the host for the listed addresses and domain, and for `MSI_121350.png`.
-5. If any step confirms infection, isolate the host. Treat every credential, token and key on it as stolen, as [Unit 42 advises][1], and rotate them.
-6. Remove the extension, the Run value or service, and the loader files. The persistence lives outside the extension folder, so removing the extension alone is not enough.
+
+## Containment
+
+1. If any step confirms infection, isolate the host. Treat every credential, token and key on it as stolen, as [Unit 42 advises][1], and rotate them.
+2. Remove the extension, the Run value or service, and the loader files. The persistence lives outside the extension folder, so removing the extension alone is not enough.
+3. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
+4. Add the file hashes in [iocs.csv](iocs.csv) to the block list of your endpoint protection.
 
 ## Hardening
 

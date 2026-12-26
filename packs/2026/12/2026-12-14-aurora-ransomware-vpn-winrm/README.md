@@ -235,7 +235,11 @@ FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-system.secu
 5. On file servers, check for `!!!README!!!DO_NOT_DELETE.txt` and `.aurora` files. Use share access logs to find the host that wrote them.
 6. Look for `scvhost.exe` and other S3 transfer tools, and check firewall logs for large uploads from that host. Huntress could not tell if data left, so do not assume it did not.
 7. Check Hyper-V hosts. Huntress names `vmwp.exe` as a [possible detection point][1], but did not see how the encryptor uses it.
-8. If the hunts confirm access, reset the VPN and domain passwords of every account used, isolate the central host and keep a disk image.
+
+## Containment
+
+1. If the hunts confirm access, reset the VPN and domain passwords of every account used, isolate the central host and keep a disk image.
+2. Block the domains and addresses in [iocs.csv](iocs.csv) at DNS, the proxy and the firewall.
 
 ## Hardening
 
