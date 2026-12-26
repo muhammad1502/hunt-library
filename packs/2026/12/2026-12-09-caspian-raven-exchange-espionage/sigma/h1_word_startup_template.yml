@@ -1,0 +1,21 @@
+title: File Written To The Word Startup Folder
+id: 3e8b1c52-9d47-4f0a-b6e2-7c51a0d4f913
+status: experimental
+description: Detects a file created in the Word STARTUP folder. A Caspian Raven phishing document saves a copy of itself there as a template so its macro runs each time Word starts.
+references:
+  - https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/
+author: Muhammad Abdullah
+date: 2026-12-09
+tags:
+  - attack.persistence
+  - attack.t1137.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|contains: '\Microsoft\Word\STARTUP\'
+  condition: selection
+falsepositives:
+  - Add-ins such as reference managers that install a template in this folder
+level: medium
