@@ -1,0 +1,39 @@
+title: Word Shell Or Tunnel Client Set Up On A Workstation
+id: 546f7be9-57c9-453c-8da8-0f05d4cd93b4
+status: experimental
+description: Detects Word starting a command shell, Plink opening a reverse port forward, or cloudflared installed as a service with a tunnel token, as seen in Caspian Raven intrusions.
+references:
+  - https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/
+author: Muhammad Abdullah
+date: 2026-12-09
+tags:
+  - attack.execution
+  - attack.t1059.003
+  - attack.command-and-control
+  - attack.t1572
+  - attack.persistence
+  - attack.t1543.003
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_word:
+    ParentImage|endswith: '\WINWORD.EXE'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\wscript.exe'
+      - '\mshta.exe'
+  selection_plink:
+    CommandLine|contains|all:
+      - 'plink'
+      - ' -R '
+  selection_cloudflared:
+    CommandLine|contains|all:
+      - 'cloudflared'
+      - 'service install'
+  condition: 1 of selection_*
+falsepositives:
+  - Document automation that calls cmd.exe from Word
+  - Approved Cloudflare Tunnel connectors installed by IT
+level: high

@@ -1,0 +1,30 @@
+title: Remote Logon From A Default Windows Or VPS Workstation Name
+id: 3b7e2c41-8d5a-4f0e-9a6b-1c2d3e4f5a63
+status: experimental
+description: Detects network and RDP logons whose workstation name starts with WIN- or VPS-. The Aurora affiliate connected from hosts named this way.
+references:
+  - https://www.huntress.com/blog/aurora-ransomware
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.lateral-movement
+  - attack.t1021.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID:
+      - 4624
+      - 4625
+    LogonType:
+      - 3
+      - 10
+    WorkstationName|startswith:
+      - 'WIN-'
+      - 'VPS-'
+  condition: selection
+falsepositives:
+  - New servers that still carry the name Windows gave them at install
+level: medium

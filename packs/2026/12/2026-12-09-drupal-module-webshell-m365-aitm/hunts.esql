@@ -1,0 +1,110 @@
+// H1: Drupal module web shell and the installer use before it
+FROM logs-nginx.access-*, logs-apache.access-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path), q = TO_LOWER(COALESCE(url.query, ""))
+| EVAL shell = CASE(path LIKE "*/edge-metrics/run*", 1,
+                    q RLIKE """(.*\&)?c=(id|uname|whoami|curl|wget|sudo|cat|ls|env|grep|find|python3?|bash|sh)((%20|\+|\&).*)?""", 1, 0),
+       installer = CASE(http.request.method == "POST" AND path RLIKE """.*/(admin/modules(/install)?|core/authorize\.php).*""", 1, 0),
+       devel = CASE(path RLIKE """.*/devel(/php)?""", 1, 0),
+       fingerprint = CASE(path RLIKE """.*/(core/changelog\.txt|core/install\.php|.*\.info\.yml)""", 1, 0)
+| WHERE shell + installer + devel + fingerprint > 0
+| STATS shell_requests = SUM(shell), installer_posts = SUM(installer), devel_probes = SUM(devel),
+        fingerprints = SUM(fingerprint), paths = VALUES(path), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| WHERE shell_requests > 0 OR (installer_posts > 0 AND devel_probes + fingerprints > 0)
+| SORT shell_requests DESC, installer_posts DESC
+
+// H2: PHP or web server worker starts a shell
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux"
+| EVAL parent = TO_LOWER(process.parent.name), proc = TO_LOWER(process.name), cmd = TO_LOWER(process.command_line)
+| WHERE parent RLIKE """(php-fpm.*|php[0-9.]*|lsphp|apache2|httpd|nginx)""" AND proc IN ("sh", "bash", "dash")
+  AND NOT cmd LIKE "*sendmail*"
+| EVAL with_stderr = CASE(cmd LIKE "* 2>&1*", 1, 0), with_sudo = CASE(cmd LIKE "*sudo *", 1, 0)
+| STATS shells = COUNT(*), stderr_folded = SUM(with_stderr), sudo_used = SUM(with_sudo),
+        commands = VALUES(process.command_line), parents = VALUES(process.parent.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT shells DESC
+
+// H3: Secret hunting, cloud metadata, tunnel and scanner commands on a Linux host
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux"
+| EVAL cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    cmd LIKE "*169.254.169.254*" AND cmd LIKE "*security-credentials*", "cloud role credentials read from metadata",
+    cmd RLIKE """.* client .*r:socks.*""", "reverse SOCKS tunnel client",
+    cmd RLIKE """.*setsid +nohup +python3?.*""", "Python script detached from the session",
+    cmd RLIKE """.*grep.*akia.*""", "search for AWS access keys",
+    cmd LIKE "*settings.php*" AND cmd RLIKE """.*(hash_salt|secret|client_id|oauth|tenant).*""", "Drupal settings searched for secrets",
+    cmd LIKE "*mysql_pwd=*" OR cmd RLIKE """.*mysql .*-h *[^ ]+.* -p[^ ]+.*""", "database login with a password on the command line",
+    cmd RLIKE """.*/proc/[0-9]+/environ.*""", "process environment read",
+    cmd RLIKE """.*(\.bash_history|\.mysql_history).*""", "shell or MySQL history read",
+    cmd LIKE "*sudo -n -l*", "sudo rights listed without a prompt",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), kinds = COUNT_DISTINCT(signal), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.name), first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT kinds DESC, first_seen
+
+// H4: Internal port sweep from a Linux server
+FROM logs-endpoint.events.network-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux"
+  AND CIDR_MATCH(destination.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+  AND destination.port IN (22, 53, 80, 88, 135, 389, 443, 445, 636, 1433, 1521, 3268, 3306, 3389, 5432, 5985, 6379, 9200, 11211, 27017)
+| STATS attempts = COUNT(*), targets = COUNT_DISTINCT(destination.ip), ports = COUNT_DISTINCT(destination.port),
+        port_list = VALUES(destination.port), users = VALUES(user.name),
+        first_seen = MIN(@timestamp) BY host.name, process.name, window = BUCKET(@timestamp, 1 hour)
+| WHERE targets >= 20 OR (ports >= 5 AND targets >= 3)
+| SORT targets DESC
+
+// H5: Phishing relay and module files written on the web server
+FROM logs-endpoint.events.file-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux" AND file.path IS NOT NULL
+| EVAL path = TO_LOWER(file.path), writer = TO_LOWER(process.name)
+| EVAL signal = CASE(
+    path LIKE "*/.htaccess" AND writer IN ("curl", "wget", "mv", "cp", "python3"), ".htaccess written by a download or copy tool",
+    path RLIKE """.*/\.d/ev\.jsonl""", "capture log name used by this kit",
+    path LIKE "*/edge_metrics/*", "module folder name used in this attack",
+    path RLIKE """.*/modules/.*/src/controller/[^/]+\.php""" AND writer RLIKE """php.*""", "module controller written by the PHP worker",
+    path RLIKE """.*/(svc-relay-[0-9a-f]{6}|svc-diag-[0-9a-f]{6}\.py|svc-out-[0-9a-f]{6}\.log)""", "tool or output file name used in this attack",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(file.path), writers = VALUES(process.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H6: Microsoft sign-in relay served from your own site
+FROM logs-nginx.access-*, logs-apache.access-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path), q = TO_LOWER(COALESCE(url.query, ""))
+| EVAL folder = REPLACE(path, """^(/[^/]+)/.*""", "$1")
+| EVAL dump = CASE(path RLIKE """.*/k/[^/]+/dump""", 1, 0),
+       signin = CASE(path RLIKE """.*/oauth2/(v2\.0/)?(authorize|token).*""" OR q LIKE "*client_id=d3590ed6-52b3-4102-aeff-aad2292ab01c*", 1, 0),
+       lure = CASE(path RLIKE """/[^/]+/(s|o)/[0-9a-f]{6}""", 1, 0)
+| WHERE dump + signin + lure > 0
+| STATS dumps = SUM(dump), signin_paths = SUM(signin), lure_hits = SUM(lure), sources = COUNT_DISTINCT(source.ip),
+        paths = VALUES(path), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY folder
+| WHERE dumps > 0 OR signin_paths > 0
+| SORT dumps DESC, signin_paths DESC
+
+// H7: Published indicators
+FROM logs-endpoint.events.*, logs-nginx.access-*, logs-apache.access-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256)
+| WHERE src IN ("185.158.138[.]61", "176.62.228[.]75", "87.249.157[.]194", "191.243.36[.]45",
+    "188.75.131[.]212", "194.36.247[.]72", "94.41.172[.]145", "45.140.95[.]100", "84.245.108[.]83", "5.34.137[.]24",
+    "109.120.37[.]30", "193.86.97[.]87", "62.182.112[.]119", "185.160.21[.]61", "91.103.248[.]111", "190.47.106[.]10")
+  OR dst IN ("185.158.138[.]61", "176.62.228[.]75", "87.249.157[.]194", "191.243.36[.]45")
+  OR sha256 IN (
+    "c59053319aa771d12b186486c2014d0516992d57dde903623a21e48a2d0e2f02",
+    "5f884c17de8b35d43626732767e912896fc6f6262321f8ae216ebe01dc487d53",
+    "bf6f3687b89cf84e394fe74b924f9768a371077ccce650b97a58b6b8cb08eade",
+    "1a4ab343954ecb51d7509eaa3fa9376fb1f1a7ed0a33b1fc45a5e73b915df79d",
+    "a61428195b6b9e90cdcd586350600b467973b535ced738757a6639b06cc01c40",
+    "f0b769a379e487937ad3d2304c6bef488e8c21d2d386e877c01bc380f3d833a4",
+    "6907dbbc7a205bc5b8ca336a58881b563de762a818d995bb72fdd7891a268e39")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, src, dst, sha256
+| SORT first_seen

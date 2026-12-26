@@ -1,0 +1,27 @@
+title: Aurora Affiliate Tunnel Implant Or Renamed Tool
+id: 3b7e2c41-8d5a-4f0e-9a6b-1c2d3e4f5a61
+status: experimental
+description: Detects the reverse tunnel implant name and the renamed s5cmd name seen before Aurora ransomware, and programs started from C:\Users\Public\Music, which the actor used as a working folder.
+references:
+  - https://www.huntress.com/blog/aurora-ransomware
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.command-and-control
+  - attack.t1572
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_name:
+    Image|endswith:
+      - '\WpnAgentManager.exe'
+      - '\scvhost.exe'
+  selection_folder:
+    Image|contains: '\Users\Public\Music\'
+    Image|endswith: '.exe'
+  condition: 1 of selection_*
+falsepositives:
+  - Software that installs into C:\Users\Public\Music
+level: high

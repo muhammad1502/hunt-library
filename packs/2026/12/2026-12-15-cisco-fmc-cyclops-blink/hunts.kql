@@ -1,0 +1,17 @@
+// H1: FMC log shows a license file run as root
+message : "package_info.pl /var/tmp/license.tmp"
+
+// H2: Account recon and a new local account on an appliance
+host.os.type : "linux" and process.command_line : (*ciscoSupport* or *cat*/etc/shadow*)
+
+// H3: Tunnels and reverse shells started on a Linux host
+host.os.type : "linux" and (process.executable : "/usr/bin/defunct" or process.command_line : (*chisel*client* or *start-gost.sh* or *mkfifo*nc*))
+
+// H4: Cyclops Blink files and firewall rules
+host.os.type : "linux" and (file.path : ("/lib/tz/timezone_check" or "/etc/init.d/timezone_check") or process.name : "timezone_check" or process.command_line : (*iptables*43856* or *iptables*49172*))
+
+// H5: Hourly beacons on the two C2 ports
+destination.port : (43856 or 49172) and not destination.ip : ("10.0.0.0/8" or "172.16.0.0/12" or "192.168.0.0/16")
+
+// H6: FMC reached from the internet or reaching into the domain
+source.ip : "192.0.2.20" and destination.port : (88 or 135 or 139 or 445 or 3389 or 5985)

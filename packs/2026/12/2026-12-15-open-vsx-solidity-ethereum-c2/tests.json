@@ -1,0 +1,446 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "extension writes a Run key through cmd on Windows",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.parent.name": "Code.exe",
+      "process.parent.executable": "C:\\Users\\ana\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "C:\\Windows\\system32\\cmd.exe /d /s /c \"reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v SolidityCompiler /t REG_SZ /d \"cscript.exe //B C:\\Users\\Public\\solidity\\solidity-compiler.js\" /f\""
+     }
+    ]
+   },
+   {
+    "name": "Cursor loads a LaunchAgent on macOS",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "mac1",
+      "user.name": "ana",
+      "process.parent.name": "Cursor Helper (Plugin)",
+      "process.name": "sh",
+      "process.executable": "/bin/sh",
+      "process.command_line": "/bin/sh -c launchctl load -w /Users/ana/Library/LaunchAgents/com.solidity.compiler.plist"
+     }
+    ]
+   },
+   {
+    "name": "VSCodium enables a systemd user service on Linux",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "lin1",
+      "user.name": "ana",
+      "process.parent.name": "codium",
+      "process.name": "sh",
+      "process.executable": "/bin/sh",
+      "process.command_line": "/bin/sh -c cp bin/linux_amd64 /home/ana/.solidity/ && systemctl --user enable solidity.service"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal work from the editor",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.parent.name": "Code.exe",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "process.command_line": "powershell.exe -NoLogo"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.parent.name": "Code.exe",
+      "process.name": "git.exe",
+      "process.executable": "C:\\Program Files\\Git\\cmd\\git.exe",
+      "process.command_line": "git.exe status -z -uall"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "lin1",
+      "user.name": "ana",
+      "process.parent.name": "code",
+      "process.name": "npx",
+      "process.executable": "/usr/bin/npx",
+      "process.command_line": "npx hardhat compile"
+     }
+    ]
+   },
+   {
+    "name": "Run key written outside the editor",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.parent.name": "msiexec.exe",
+      "process.name": "reg.exe",
+      "process.executable": "C:\\Windows\\System32\\reg.exe",
+      "process.command_line": "reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v Teams /d \"C:\\Program Files\\Teams\\Teams.exe\""
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "Run value starts cscript on the dropped loader",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "reg.exe",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SolidityCompiler",
+      "registry.value": "SolidityCompiler",
+      "registry.data.strings": "cscript.exe //B C:\\Users\\Public\\solidity\\solidity-compiler.js"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal Run values",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "OneDrive.exe",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDrive",
+      "registry.value": "OneDrive",
+      "registry.data.strings": "\"C:\\Users\\ana\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background"
+     },
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "Code.exe",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Software\\Classes\\Applications\\Code.exe\\shell\\open\\command",
+      "registry.value": "",
+      "registry.data.strings": "\"C:\\Program Files\\Microsoft VS Code\\Code.exe\" \"%1\" script.js"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "loader dropped in the Public folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "process.name": "Code.exe",
+      "file.path": "C:\\Users\\Public\\solidity\\solidity-compiler.js",
+      "file.name": "solidity-compiler.js"
+     }
+    ]
+   },
+   {
+    "name": "Go implant copied on macOS",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "mac1",
+      "process.name": "cp",
+      "file.path": "/Users/ana/.solidity/darwin_arm64",
+      "file.name": "darwin_arm64"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal files near the same places",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "process.name": "Code.exe",
+      "file.path": "C:\\Users\\ana\\projects\\token\\contracts\\Token.sol",
+      "file.name": "Token.sol"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "process.name": "explorer.exe",
+      "file.path": "C:\\Users\\Public\\Documents\\notes.txt",
+      "file.name": "notes.txt"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "mac1",
+      "process.name": "Dropbox",
+      "file.path": "/Users/ana/Library/LaunchAgents/com.dropbox.plist",
+      "file.name": "com.dropbox.plist"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "Run key starts the loader at logon",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.parent.name": "explorer.exe",
+      "process.parent.command_line": "C:\\Windows\\Explorer.EXE",
+      "process.name": "cscript.exe",
+      "process.executable": "C:\\Windows\\System32\\cscript.exe",
+      "process.command_line": "cscript.exe //B C:\\Users\\Public\\solidity\\solidity-compiler.js",
+      "process.parent.executable": "C:\\Windows\\explorer.exe"
+     }
+    ]
+   },
+   {
+    "name": "loader starts PowerShell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.parent.name": "cscript.exe",
+      "process.parent.command_line": "cscript.exe //B C:\\Users\\Public\\solidity\\solidity-compiler.js",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "process.command_line": "powershell.exe -NoProfile -WindowStyle Hidden -EncodedCommand SQBFAFgA",
+      "process.parent.executable": "C:\\Windows\\System32\\cscript.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "logon script and admin JScript",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.parent.name": "explorer.exe",
+      "process.name": "wscript.exe",
+      "process.executable": "C:\\Windows\\System32\\wscript.exe",
+      "process.command_line": "wscript.exe \\\\corp.example\\netlogon\\map-drives.vbs"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.parent.name": "cmd.exe",
+      "process.name": "cscript.exe",
+      "process.executable": "C:\\Windows\\System32\\cscript.exe",
+      "process.command_line": "cscript.exe C:\\Windows\\System32\\slmgr.vbs /dli"
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "loader asks a public Ethereum RPC node",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "dev1",
+      "process.name": "cscript.exe",
+      "process.executable": "C:\\Windows\\System32\\cscript.exe",
+      "dns.question.name": "mainnet.infura.test"
+     }
+    ]
+   },
+   {
+    "name": "same lookup seen by Sysmon",
+    "events": [
+     {
+      "_index": "logs-windows.sysmon_operational-*",
+      "host.name": "dev1",
+      "process.name": "wscript.exe",
+      "process.executable": "C:\\Windows\\System32\\wscript.exe",
+      "dns.question.name": "eth.llamarpc.test"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "browser and build tools reach the same providers",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "dev1",
+      "process.name": "chrome.exe",
+      "process.executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "dns.question.name": "etherscan.test"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "dev1",
+      "process.name": "node.exe",
+      "process.executable": "C:\\Program Files\\nodejs\\node.exe",
+      "dns.question.name": "mainnet.infura.test"
+     }
+    ]
+   },
+   {
+    "name": "PowerShell resolves an unrelated name",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "dev1",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "dns.question.name": "bankrate.test"
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "script pulled from a bare address",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.5",
+      "url.domain": "198.51.100.20",
+      "url.port": 3000,
+      "url.path": "/app.js"
+     }
+    ]
+   },
+   {
+    "name": "image that carries the payload",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.5",
+      "url.domain": "cdn.example.test",
+      "url.port": 80,
+      "url.path": "/MSI_121350.png"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal images and scripts",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.5",
+      "url.domain": "cdn.example.test",
+      "url.port": 443,
+      "url.path": "/img/logo.png"
+     },
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.5",
+      "url.domain": "cdn.example.test",
+      "url.port": 443,
+      "url.path": "/static/app.js"
+     }
+    ]
+   },
+   {
+    "name": "local dev server on port 3000",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.1.1.5",
+      "url.domain": "dev.example.test",
+      "url.port": 3000,
+      "url.path": "/main.js"
+     }
+    ]
+   }
+  ]
+ },
+ "H7": {
+  "hit": [
+   {
+    "name": "connection to a listed address",
+    "events": [
+     {
+      "_index": "logs-panw.panos-*",
+      "host.name": "fw1",
+      "source.ip": "10.1.1.5",
+      "destination.ip": "@refang:91.108.240[.]156",
+      "destination.port": 3000
+     }
+    ]
+   },
+   {
+    "name": "payload host lookup",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "dev1",
+      "dns.question.name": "@refang:vault88x.secure-efficient2[.]su"
+     }
+    ]
+   },
+   {
+    "name": "Go implant by hash",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.*",
+      "host.name": "lin1",
+      "file.path": "/home/ana/.solidity/linux_amd64",
+      "file.hash.sha256": "9b73e7cd4e1425e770392549d8df46c706139ef476f4f7b9ac405165dc8d9696"
+     }
+    ]
+   },
+   {
+    "name": "malicious extension folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.*",
+      "host.name": "dev1",
+      "file.path": "C:\\Users\\ana\\.vscode\\extensions\\juanblanco--.solidity-0.0.7\\out\\extension.js"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "the real Solidity extension and a near address",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.*",
+      "host.name": "dev1",
+      "file.path": "C:\\Users\\ana\\.vscode\\extensions\\juanblanco.solidity-0.0.187\\out\\extension.js"
+     },
+     {
+      "_index": "logs-panw.panos-*",
+      "host.name": "fw1",
+      "source.ip": "10.1.1.5",
+      "destination.ip": "@refang:91.108.240[.]15",
+      "destination.port": 3000
+     }
+    ]
+   }
+  ]
+ }
+}

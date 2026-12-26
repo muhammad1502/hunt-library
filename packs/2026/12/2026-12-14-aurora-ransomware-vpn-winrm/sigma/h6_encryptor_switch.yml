@@ -1,0 +1,30 @@
+title: Aurora Encryptor Switch Or Renamed S3 Copy Tool
+id: 3b7e2c41-8d5a-4f0e-9a6b-1c2d3e4f5a65
+status: experimental
+description: Detects the -nohyperv switch from the Aurora encryptor help text a program whose original name starts with encrypter, and a custom S3 endpoint passed to a program that is not s5cmd or the AWS CLI, as with the renamed s5cmd in this case.
+references:
+  - https://www.huntress.com/blog/aurora-ransomware
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.impact
+  - attack.t1486
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_switch:
+    CommandLine|contains: ' -nohyperv'
+  selection_name:
+    OriginalFileName|startswith: 'encrypter'
+  s3_copy:
+    CommandLine|contains: '--endpoint-url'
+  filter_known_s3_tools:
+    Image|endswith:
+      - '\s5cmd.exe'
+      - '\aws.exe'
+  condition: 1 of selection_* or (s3_copy and not filter_known_s3_tools)
+falsepositives:
+  - Other tools with a -nohyperv option
+  - Backup or sync tools that take an S3 endpoint
+level: high

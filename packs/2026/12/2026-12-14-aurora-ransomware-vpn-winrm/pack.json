@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-14-aurora-ransomware-vpn-winrm",
+  "title": "Aurora ransomware: VPN access, a reverse tunnel, WinRM and RDP, then encrypted shares",
+  "date": "2026-12-14",
+  "severity": "high",
+  "severity_reason": "Ransomware delivered through a VPN login with valid accounts, with network shares encrypted from one host.",
+  "summary": "An Aurora affiliate got in through the VPN, kept access with a reverse tunnel, moved with WinRM and RDP, and encrypted network shares from one host. Hunts cover VPN logs, endpoints, Windows logons and file servers.",
+  "cves": [],
+  "malware": ["Aurora", "s5cmd"],
+  "actors": [],
+  "attack": ["T1133", "T1110.003", "T1078", "T1572", "T1053.005", "T1036.005", "T1021.006", "T1021.001", "T1486"],
+  "sources": [
+    {"title": "Aurora Ransomware: From VPN Access to Encryption", "publisher": "Huntress", "url": "https://www.huntress.com/blog/aurora-ransomware", "published": "2026-12-14", "tier": "primary"},
+    {"title": "4624(S): An account was successfully logged on", "publisher": "Microsoft", "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624", "published": "undated", "tier": "documentation"}
+  ],
+  "platforms": ["Windows", "Network"],
+  "tags": ["ransomware", "vpn", "lateral-movement", "file-shares", "raas"]
+}

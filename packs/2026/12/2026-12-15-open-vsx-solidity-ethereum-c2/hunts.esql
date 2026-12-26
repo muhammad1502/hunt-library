@@ -1,0 +1,106 @@
+// H1: Code editor starts a shell that sets up persistence
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL parent = TO_LOWER(process.parent.name), cmd = TO_LOWER(process.command_line)
+| WHERE parent RLIKE """(code|code - insiders|cursor|vscodium|codium|windsurf)(\.exe)?|.* helper \(plugin\)"""
+| EVAL signal = CASE(
+    cmd RLIKE """.*reg(\.exe)? +add .*\\currentversion\\run.*""", "Run key written",
+    cmd RLIKE """.*(cscript|wscript)(\.exe)? .*\.js.*""", "script host runs a JScript file",
+    cmd RLIKE """.*\\users\\public\\.*""", "file placed in C:\\Users\\Public",
+    cmd RLIKE """.*launchctl +(load|bootstrap).*""", "LaunchAgent loaded",
+    cmd RLIKE """.*systemctl +--user +(enable|start).*""", "systemd user service enabled",
+    cmd RLIKE """.*/\.solidity/.*""", "file placed in ~/.solidity",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        editors = VALUES(process.parent.name), first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H2: Run key that starts a script host on a JScript file
+FROM logs-endpoint.events.registry-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(registry.path), data = TO_LOWER(registry.data.strings)
+| WHERE path RLIKE """.*\\currentversion\\run(once)?\\.*"""
+  AND data RLIKE """.*(cscript|wscript)(\.exe)?.*\.jse?.*"""
+| EVAL from_public = CASE(data RLIKE """.*\\users\\public\\.*""", 1, 0)
+| KEEP @timestamp, host.name, user.name, process.name, registry.path, registry.data.strings, from_public
+| SORT from_public DESC, @timestamp
+
+// H3: Loader files written to the folders named in the report
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path),
+       editor = CASE(TO_LOWER(process.name) RLIKE """(code|code - insiders|cursor|vscodium|codium|windsurf)(\.exe)?|.* helper \(plugin\)""", 1, 0)
+| EVAL signal = CASE(
+    path RLIKE """.*\\users\\public\\solidity\\.*""", "file in C:\\Users\\Public\\solidity",
+    path RLIKE """.*/\.solidity/.*""", "file in ~/.solidity",
+    editor == 1 AND path RLIKE """.*/library/launchagents/.*\.plist""", "LaunchAgent written by an editor",
+    editor == 1 AND path RLIKE """.*/\.config/systemd/user/.*\.service""", "systemd user unit written by an editor",
+    null)
+| WHERE signal IS NOT NULL
+| STATS files = COUNT_DISTINCT(path), signals = VALUES(signal), paths = VALUES(file.path),
+        writers = VALUES(process.name), first_seen = MIN(@timestamp) BY host.name
+| SORT first_seen
+
+// H4: Script host runs JScript from the Public folder or starts PowerShell
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), parent = TO_LOWER(process.parent.name), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    name IN ("cscript.exe", "wscript.exe") AND cmd RLIKE """.*\\users\\public\\.*\.jse?.*""", "JScript run from C:\\Users\\Public",
+    name IN ("cscript.exe", "wscript.exe") AND cmd RLIKE """.*solidity.*\.jse?.*""", "JScript named after Solidity",
+    parent IN ("cscript.exe", "wscript.exe") AND name IN ("powershell.exe", "pwsh.exe"), "PowerShell started by a script host",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.command_line), first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H5: Ethereum RPC lookups from script hosts, PowerShell or editors
+FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND dns.question.name IS NOT NULL
+| EVAL query = TO_LOWER(dns.question.name), name = TO_LOWER(process.name), exe = TO_LOWER(process.executable)
+| WHERE query RLIKE """(.+\.)?(infura|alchemy|llamarpc|rpc\.ankr|publicnode|cloudflare-eth|quiknode|blastapi|drpc|1rpc|etherscan)\.[a-z]+"""
+| EVAL caller = CASE(
+    name IN ("cscript.exe", "wscript.exe", "powershell.exe", "pwsh.exe", "mshta.exe"), "script host or PowerShell",
+    exe RLIKE """.*/\.solidity/.*""", "binary in ~/.solidity",
+    name RLIKE """(code|code - insiders|cursor|vscodium|codium|windsurf)(\.exe)?|.* helper \(plugin\)""", "code editor",
+    null)
+| WHERE caller IS NOT NULL
+| STATS lookups = COUNT(*), domains = VALUES(query), callers = VALUES(caller), processes = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H6: Payload downloads in proxy logs
+FROM logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path), site = TO_LOWER(url.domain)
+| EVAL signal = CASE(
+    path RLIKE """.*/msi_[0-9]+\.png""", "image named like the hidden payload",
+    url.port == 3000 AND path RLIKE """.*\.js""" AND site RLIKE """[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+""", "script from a bare address on port 3000",
+    site RLIKE """.*\.su""" AND path RLIKE """.*\.(png|jpe?g)""", "image from a .su domain",
+    null)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), signals = VALUES(signal), paths = VALUES(url.path), sites = VALUES(url.domain),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| SORT first_seen
+
+// H7: Published indicators and extension folders
+FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, destination.domain)), """\.([a-z]+)$""", "[.]$1"),
+       sha256 = COALESCE(dll.hash.sha256, process.hash.sha256, file.hash.sha256),
+       extension = CASE(TO_LOWER(file.path) RLIKE """.*[\\/]extensions[\\/](blanco\.solidity|crypto\.solidity|ethers\.solidity|hard-hat\.hardhat-solidity|hardhat\.solidity|jaunblanco\.solidity-vscode-ext|juan-\.solidity|juanbanco-\.solidity|juanblancows\.solidity|juanblanco--\.solidity|juanblanoc\.solidity|juunfranbianco\.solidity|juannegro\.solidity|sepolia\.solidity|sol\.solidity-vscode-ext|web3\.solidity)-[0-9][^\\/]*([\\/].*)?""", file.path, null)
+| WHERE dst IN ("91.108.240[.]156", "107.189.16[.]215", "107.189.27[.]46", "107.189.27[.]233", "178.16.54[.]222", "193.57.9[.]17", "193.57.9[.]155", "216.126.231[.]122", "158.173.51[.]187")
+  OR domain == "vault88x.secure-efficient2[.]su"
+  OR sha256 IN (
+    "c14a969fb2a07d76a88c8a258a989928680c7fed85472726137d9f00fe7a9c5e",
+    "60d54e63622e49921750f1720ed2e1ab52fe12e37412b5a4bf8e7d85defdef11",
+    "80d2672e2599732d3c0ae2a4cd0d1e3fe4d555a60273ce33feb99db3f34d250f",
+    "fae61f31f00988fdc5cc9e7272b51e08af2e245d81003237875415930fd27358",
+    "b601776817363b96295119f7221338a122d5247a35a77a64b04f286e1bbcc565",
+    "9b73e7cd4e1425e770392549d8df46c706139ef476f4f7b9ac405165dc8d9696")
+  OR extension IS NOT NULL
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, dst, domain, sha256, extension
+| SORT first_seen

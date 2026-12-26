@@ -1,0 +1,91 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "fingerprint, installer, then web shell command", "events": [
+        {"_index": "logs-nginx.access-*", "@timestamp": -40, "source.ip": "198.51.100.7", "http.request.method": "GET", "url.path": "/core/CHANGELOG.txt", "http.response.status_code": 200},
+        {"_index": "logs-nginx.access-*", "@timestamp": -35, "source.ip": "198.51.100.7", "http.request.method": "POST", "url.path": "/admin/modules/install", "http.response.status_code": 303},
+        {"_index": "logs-nginx.access-*", "@timestamp": -30, "source.ip": "198.51.100.7", "http.request.method": "GET", "url.path": "/edge-metrics/run", "url.query": "c=id", "user_agent.original": "Mozilla/5.0"}]},
+      {"name": "renamed route with a command in c", "events": [
+        {"_index": "logs-apache.access-*", "source.ip": "198.51.100.8", "http.request.method": "GET", "url.path": "/metrics-lite/run", "url.query": "c=uname%20-a", "user_agent.original": "curl/8.5.0"}]}
+    ],
+    "miss": [
+      {"name": "staff enable a module and readers browse a category", "events": [
+        {"_index": "logs-nginx.access-*", "source.ip": "10.1.1.5", "http.request.method": "POST", "url.path": "/admin/modules", "http.response.status_code": 303},
+        {"_index": "logs-nginx.access-*", "source.ip": "203.0.113.20", "http.request.method": "GET", "url.path": "/news", "url.query": "c=cats"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "php-fpm worker runs a command through sh", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "web01", "user.name": "ubuntu", "process.parent.name": "php-fpm7.0", "process.parent.executable": "/usr/sbin/php-fpm7.0", "process.name": "sh", "process.executable": "/bin/sh", "process.command_line": "sh -c id 2>&1"}]}
+    ],
+    "miss": [
+      {"name": "PHP sends mail and an admin logs in", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "web01", "user.name": "www-data", "process.parent.name": "php-fpm7.0", "process.parent.executable": "/usr/sbin/php-fpm7.0", "process.name": "sh", "process.executable": "/bin/sh", "process.command_line": "sh -c /usr/sbin/sendmail -t -i"},
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "web01", "user.name": "ubuntu", "process.parent.name": "sshd", "process.parent.executable": "/usr/sbin/sshd", "process.name": "bash", "process.executable": "/bin/bash", "process.command_line": "-bash"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "role credentials from metadata", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "web01", "user.name": "root", "process.parent.name": "sh", "process.command_line": "sudo curl -s 169.254.169.254/latest/meta-data/iam/security-credentials/web-role"}]},
+      {"name": "renamed tunnel client", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "web01", "user.name": "ubuntu", "process.parent.name": "sh", "process.command_line": "/home/ubuntu/svc-relay-000000 client 198.51.100.9:39102 R:socks"}]},
+      {"name": "database login with password in the variable", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "web01", "user.name": "ubuntu", "process.parent.name": "sh", "process.command_line": "MYSQL_PWD=x mysql -h 10.0.0.20 -u admin -e select 1"}]}
+    ],
+    "miss": [
+      {"name": "cloud-init and an admin using mysql", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "web01", "user.name": "root", "process.parent.name": "cloud-init", "process.command_line": "curl -s 169.254.169.254/latest/meta-data/instance-id"},
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "web01", "user.name": "ubuntu", "process.parent.name": "bash", "process.command_line": "mysql -u root -p"},
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "web01", "user.name": "app", "process.parent.name": "systemd", "process.command_line": "nohup python3 /opt/app/run.py"}]}
+    ]
+  },
+  "H4": {
+    "hit": [
+      {"name": "python3 sweeps SMB on a subnet", "events": [
+        {"_index": "logs-endpoint.events.network-*", "_repeat": 25, "@timestamp": -30, "host.os.type": "linux", "host.name": "web01", "process.name": "python3", "user.name": "ubuntu", "destination.ip": "10.0.0.{n}", "destination.port": 445}]}
+    ],
+    "miss": [
+      {"name": "site talks to its database", "events": [
+        {"_index": "logs-endpoint.events.network-*", "_repeat": 50, "@timestamp": -30, "host.os.type": "linux", "host.name": "web01", "process.name": "php-fpm7.0", "user.name": "www-data", "destination.ip": "10.0.1.20", "destination.port": 3306}]}
+    ]
+  },
+  "H5": {
+    "hit": [
+      {"name": "kit .htaccess moved into place", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.os.type": "linux", "host.name": "web01", "process.name": "mv", "file.name": ".htaccess", "file.path": "/var/www/html/docshare-000000/.htaccess"}]},
+      {"name": "capture log written", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.os.type": "linux", "host.name": "web01", "process.name": "php-fpm7.0", "file.name": "ev.jsonl", "file.path": "/var/www/html/docshare-000000/.d/ev.jsonl"}]}
+    ],
+    "miss": [
+      {"name": "Drupal protects its files folder", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.os.type": "linux", "host.name": "web01", "process.name": "php-fpm7.0", "file.name": ".htaccess", "file.path": "/var/www/html/sites/default/files/.htaccess"}]}
+    ]
+  },
+  "H6": {
+    "hit": [
+      {"name": "capture log pulled through the dump route", "events": [
+        {"_index": "logs-nginx.access-*", "source.ip": "198.51.100.30", "http.request.method": "GET", "url.path": "/docshare-000000/k/secret/dump", "http.response.status_code": 200}]},
+      {"name": "Office client ID sign-in on own site", "events": [
+        {"_index": "logs-apache.access-*", "source.ip": "127.0.0.1", "http.request.method": "GET", "url.path": "/docshare-000000/common/oauth2/authorize", "url.query": "client_id=d3590ed6-52b3-4102-aeff-aad2292ab01c&resource=x", "http.response.status_code": 200}]}
+    ],
+    "miss": [
+      {"name": "short link and health check", "events": [
+        {"_index": "logs-nginx.access-*", "source.ip": "203.0.113.20", "http.request.method": "GET", "url.path": "/go/s/abc123", "http.response.status_code": 200},
+        {"_index": "logs-nginx.access-*", "source.ip": "203.0.113.21", "http.request.method": "GET", "url.path": "/ping", "http.response.status_code": 200}]}
+    ]
+  },
+  "H7": {
+    "hit": [
+      {"name": "request from the login address", "events": [
+        {"_index": "logs-nginx.access-*", "source.ip": "@refang:176.62.228[.]75", "url.path": "/user/login"}]},
+      {"name": "tunnel binary by hash", "events": [
+        {"_index": "logs-endpoint.events.*", "host.name": "web01", "process.hash.sha256": "f0b769a379e487937ad3d2304c6bef488e8c21d2d386e877c01bc380f3d833a4"}]}
+    ],
+    "miss": [
+      {"name": "a nearby address", "events": [
+        {"_index": "logs-nginx.access-*", "source.ip": "@refang:176.62.228[.]7", "url.path": "/"}]}
+    ]
+  }
+}

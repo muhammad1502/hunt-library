@@ -1,0 +1,29 @@
+title: Run Key Starts A Script Host On A JScript File
+id: e2af02e6-3f57-4fe3-84c3-3243aeb218aa
+status: experimental
+description: Detects a Run value whose data starts cscript.exe or wscript.exe on a .js file. Malicious Open VSX Solidity extensions used this to start a loader in C:\Users\Public\solidity at every logon.
+references:
+  - https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/
+author: Muhammad Abdullah
+date: 2026-12-15
+tags:
+  - attack.persistence
+  - attack.t1547.001
+  - attack.execution
+  - attack.t1059.007
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection_key:
+    TargetObject|contains: '\CurrentVersion\Run'
+  selection_host:
+    Details|contains:
+      - 'cscript'
+      - 'wscript'
+  selection_js:
+    Details|contains: '.js'
+  condition: all of selection_*
+falsepositives:
+  - Old login helpers that run JScript at logon
+level: high

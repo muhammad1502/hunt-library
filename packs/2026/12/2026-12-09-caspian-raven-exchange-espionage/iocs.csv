@@ -1,0 +1,15 @@
+type,value,context,source,first_seen
+ipv4,5.180.20[.]229,SSH server that Plink connected to on port 443 for the reverse tunnel,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,2026-10-14
+ipv4,45.11.181[.]125,Servinga VPS in Romania that probed an IP camera in Kyiv. Used by Caspian Raven in October,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,2026-08-26
+ipv4,185.32.124[.]201,Listed in the report IOCs without a stated role,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+ipv4,185.120.78[.]88,Listed in the report IOCs without a stated role,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+ipv4,143.20.97[.]146,Listed in the report IOCs without a stated role,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+ipv4,46.30.188[.]124,Listed in the report IOCs without a stated role,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+ipv4,145.224.109[.]36,Starlink address in Bulgaria marked benign by the report. Shared by many users. Context only,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+domain,regiontoday[.]com,One of 96 news-like hosts the macro contacts. Marked c2 in the report,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+md5,5dfa47b84bb4738e7ec7b38c9bf853bb,Word document with the VBA macro,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+md5,4cd50ab93b32ec271abf5d7248a31d8f,"download.py, EWS mailbox downloader",https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+md5,63680900b42bf3f41f71c3a4cff80e15,Legitimate Plink dropped as C:\ProgramData\plink.exe. Marked benign. Context only,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+md5,bccf1142ac13d64ffcdc03524654dce6,Legitimate cloudflared-windows-amd64.msi. Marked benign. Context only,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,
+file-path,C:\ProgramData\plink.exe,Plink written by Word and run through a hidden cmd.exe,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,2026-10-14
+file-path,C:\ProgramData\temp\vklkycnz.txt,Plink output file that the command deletes after 20 seconds,https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/,2026-10-14

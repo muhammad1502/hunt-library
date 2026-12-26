@@ -1,0 +1,32 @@
+title: Cyclops Blink Implant Process or Firewall Rule
+id: c5e9b3d1-7f2a-4e6c-8b4d-2a1f9e0c6d73
+status: experimental
+description: Detects a process started from a file named timezone_check, or an iptables OUTPUT rule for TCP port 43856 or 49172, both used by the 2026 Cyclops Blink variant.
+references:
+  - https://www.sophos.com/en-us/blog/additional-details-on-cisco-fmc-attacks-delivering-cyclops-blink
+  - https://www.sophos.com/en-us/blog/-eye-spy-cyclops-blink-returns-with-extended-capabilities
+author: Muhammad Abdullah
+date: 2026-12-15
+tags:
+  - attack.persistence
+  - attack.t1037.004
+  - attack.command-and-control
+  - attack.t1571
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_implant:
+    Image|endswith: '/timezone_check'
+  selection_firewall_tool:
+    CommandLine|contains|all:
+      - 'iptables'
+      - 'OUTPUT'
+  selection_firewall_port:
+    CommandLine|contains:
+      - '43856'
+      - '49172'
+  condition: selection_implant or (selection_firewall_tool and selection_firewall_port)
+falsepositives:
+  - Unlikely. The file name imitates a system tool, so check the path and hash
+level: critical

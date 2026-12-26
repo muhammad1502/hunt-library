@@ -1,0 +1,38 @@
+title: Script Host Runs JScript From The Public Folder Or Starts PowerShell
+id: a1daf494-9c53-4ead-be9f-6774bb984f64
+status: experimental
+description: Detects cscript.exe or wscript.exe running a .js file from C:\Users\Public or a Solidity-named file, and PowerShell started by a script host. Matches the Windows loader planted by malicious Open VSX Solidity extensions.
+references:
+  - https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/
+author: Muhammad Abdullah
+date: 2026-12-15
+tags:
+  - attack.execution
+  - attack.t1059.007
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_host:
+    Image|endswith:
+      - '\cscript.exe'
+      - '\wscript.exe'
+  selection_public:
+    CommandLine|contains:
+      - '\Users\Public\'
+      - 'solidity'
+  selection_js:
+    CommandLine|contains: '.js'
+  selection_parent:
+    ParentImage|endswith:
+      - '\cscript.exe'
+      - '\wscript.exe'
+  selection_ps:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  condition: (selection_host and selection_public and selection_js) or (selection_parent and selection_ps)
+falsepositives:
+  - Logon scripts that start PowerShell through a script host
+level: high

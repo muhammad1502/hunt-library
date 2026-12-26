@@ -12,10 +12,16 @@ One line per published pack, newest first. Built by tools/release.py.
 
 - [Storm-3429 signs in with stolen Ivanti integration secrets to map tenants and search Microsoft 365 mail](packs/2026/12/2026-12-22-storm-3429-ivanti-graph/README.md) (high)
 
+## 2026-12-15
+
+- [Fake Solidity extensions on Open VSX that read their payload address from Ethereum](packs/2026/12/2026-12-15-open-vsx-solidity-ethereum-c2/README.md) (high)
+- [Cisco FMC devices hacked to run a Cyclops Blink variant and tunnel tools](packs/2026/12/2026-12-15-cisco-fmc-cyclops-blink/README.md) (critical)
+
 ## 2026-12-14
 
 - [DEUTZ SerDia updater hijacked to plant a credential stealer on over a thousand devices](packs/2026/12/2026-12-14-serdia-updater-supply-chain/README.md) (high)
 - [CrushFTP exploit leads to data theft with Restic and INC ransomware](packs/2026/12/2026-12-14-crushftp-inc-ransomware/README.md) (high)
+- [Aurora ransomware: VPN access, a reverse tunnel, WinRM and RDP, then encrypted shares](packs/2026/12/2026-12-14-aurora-ransomware-vpn-winrm/README.md) (high)
 
 ## 2026-12-10
 
@@ -24,3 +30,5 @@ One line per published pack, newest first. Built by tools/release.py.
 ## 2026-12-09
 
 - [NemesIIS mass exploitation: one web request to code execution on IIS servers running ASP.NET](packs/2026/12/2026-12-09-nemesiis-iis-aspnet/README.md) (critical)
+- [Drupal module web shell that turns a victim's own site into a Microsoft 365 phishing relay](packs/2026/12/2026-12-09-drupal-module-webshell-m365-aitm/README.md) (high)
+- [Caspian Raven: Word template macros, SSH tunnels and Exchange mailbox theft](packs/2026/12/2026-12-09-caspian-raven-exchange-espionage/README.md) (high)

@@ -1,0 +1,23 @@
+title: Exchange Web Services Request From A Python Client
+id: 40663ad2-2cbd-467d-8a5d-b1d96e756d50
+status: experimental
+description: Detects requests to Exchange Web Services from a Python client such as exchangelib. Caspian Raven used an exchangelib script to download whole mailboxes with stolen NT hashes.
+references:
+  - https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/
+author: Muhammad Abdullah
+date: 2026-12-09
+tags:
+  - attack.collection
+  - attack.t1114.002
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|startswith: '/EWS/'
+    cs-user-agent|contains:
+      - 'exchangelib'
+      - 'python-requests'
+  condition: selection
+falsepositives:
+  - Internal scripts that migrate or archive mail through EWS
+level: medium

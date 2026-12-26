@@ -1,0 +1,25 @@
+title: Process Started Through WinRM
+id: 3b7e2c41-8d5a-4f0e-9a6b-1c2d3e4f5a62
+status: experimental
+description: Detects programs started by the WinRM plugin host. The Aurora affiliate ran commands over WinRM before it switched to RDP.
+references:
+  - https://www.huntress.com/blog/aurora-ransomware
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.lateral-movement
+  - attack.t1021.006
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\wsmprovhost.exe'
+  filter_noise:
+    Image|endswith:
+      - '\conhost.exe'
+      - '\WerFault.exe'
+  condition: selection and not filter_noise
+falsepositives:
+  - Administrators and management tools that use PowerShell remoting
+level: low

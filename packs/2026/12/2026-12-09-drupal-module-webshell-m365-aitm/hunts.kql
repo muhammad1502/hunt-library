@@ -1,0 +1,14 @@
+// H1: Drupal module web shell and the installer use before it
+url.path : */edge-metrics/run* or url.query : (c=id or c=uname* or c=whoami* or c=curl* or c=wget* or c=sudo* or c=python3*)
+
+// H2: PHP or web server worker starts a shell
+host.os.type : "linux" and process.parent.name : (php-fpm* or apache2 or httpd or nginx) and process.name : (sh or bash or dash) and not process.command_line : *sendmail*
+
+// H3: Secret hunting, cloud metadata, tunnel and scanner commands on a Linux host
+host.os.type : "linux" and process.command_line : (*meta-data/iam/security-credentials* or *client*R\:socks* or *setsid*nohup*python* or *MYSQL_PWD=* or *grep*AKIA*)
+
+// H5: Phishing relay and module files written on the web server
+(file.name : ".htaccess" and process.name : (curl or wget or mv or cp)) or file.path : (*/.d/ev.jsonl or */edge_metrics/*)
+
+// H6: Microsoft sign-in relay served from your own site
+url.path : (*/k/*/dump or */oauth2/*authorize*) or url.query : *client_id=d3590ed6-52b3-4102-aeff-aad2292ab01c*

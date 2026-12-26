@@ -1,0 +1,95 @@
+// H1: VPN login that succeeds after failures on several accounts
+FROM logs-fortinet_fortigate.log-*, logs-panw.panos-*, logs-cisco_asa.log-*, logs-sonicwall_firewall.log-*
+| WHERE @timestamp > NOW() - 60 days AND user.name IS NOT NULL AND event.outcome IN ("failure", "success")
+  AND NOT CIDR_MATCH(source.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+| EVAL failed_user = CASE(event.outcome == "failure", TO_LOWER(user.name), null),
+       good_user = CASE(event.outcome == "success", TO_LOWER(user.name), null)
+| STATS failures = COUNT(failed_user), failed_users = COUNT_DISTINCT(failed_user), successes = COUNT(good_user),
+        logged_in_as = VALUES(good_user), tried = VALUES(failed_user),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, day = BUCKET(@timestamp, 1 day)
+| WHERE failed_users >= 3 AND successes >= 1
+| SORT failed_users DESC
+
+// H2: Tunnel implant and tools in the Public user folder
+FROM logs-endpoint.events.process-*, logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL exe = TO_LOWER(process.executable), name = TO_LOWER(process.name), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    name == "wpnagentmanager.exe", "WpnAgentManager.exe tunnel implant name",
+    name == "scvhost.exe", "scvhost.exe, a renamed tool in this case",
+    name == "schtasks.exe" AND cmd LIKE "*/create*" AND cmd RLIKE """.*\\users\\public\\.*""", "scheduled task that runs from C:\\Users\\Public",
+    exe RLIKE """c:\\users\\public\\.*""" AND destination.ip IS NOT NULL
+      AND NOT CIDR_MATCH(destination.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"), "outbound connection from C:\\Users\\Public",
+    exe RLIKE """c:\\users\\public\\(music|videos|pictures|documents|downloads)\\.*\.exe""", "program run from a C:\\Users\\Public media folder",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), programs = VALUES(process.executable), commands = VALUES(process.command_line),
+        destinations = VALUES(destination.ip), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H3: Commands run over WinRM
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND TO_LOWER(process.parent.name) == "wsmprovhost.exe"
+| EVAL name = TO_LOWER(process.name)
+| WHERE name NOT IN ("conhost.exe", "werfault.exe")
+| STATS starts = COUNT(*), programs = VALUES(process.name), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H4: Remote logons from a default Windows or VPS workstation name
+FROM logs-system.security-*, logs-windows.forwarded-*
+| WHERE @timestamp > NOW() - 60 days AND event.code IN ("4624", "4625")
+  AND winlog.event_data.LogonType IN ("3", "10")
+| EVAL workstation = TO_UPPER(source.domain)
+| WHERE workstation RLIKE """WIN-[A-Z0-9]{11}""" OR workstation RLIKE """VPS-[A-Z0-9]{6,}"""
+| EVAL rdp = CASE(winlog.event_data.LogonType == "10", 1, 0), failed = CASE(event.code == "4625", 1, 0)
+| STATS logons = COUNT(*), rdp_logons = SUM(rdp), failures = SUM(failed), users = VALUES(winlog.event_data.TargetUserName),
+        targets = VALUES(host.name), addresses = VALUES(source.ip),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY workstation
+| SORT first_seen
+
+// H5: Ransom notes and renamed files written over SMB
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path), writer = TO_LOWER(process.name)
+| EVAL note = CASE(path LIKE "*!!!readme!!!do_not_delete.txt", 1, 0),
+       encrypted = CASE(path LIKE "*.aurora", 1, 0),
+       smb_rename = CASE(writer == "system" AND event.action == "rename", 1, 0)
+| WHERE note + encrypted + smb_rename > 0
+| STATS notes = SUM(note), encrypted = SUM(encrypted), smb_renames = SUM(smb_rename), folders = COUNT_DISTINCT(file.directory),
+        writers = VALUES(process.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    BY host.name, window = BUCKET(@timestamp, 10 minutes)
+| WHERE notes >= 1 OR encrypted >= 20 OR smb_renames >= 500
+| SORT first_seen
+
+// H6: Encryptor switches and a renamed s5cmd
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line), name = TO_LOWER(process.name), original = TO_LOWER(process.pe.original_file_name)
+| EVAL signal = CASE(
+    cmd LIKE "*-nohyperv*", "encryptor switch -nohyperv",
+    original LIKE "encrypter*" OR name LIKE "encrypter*", "file named encrypter",
+    cmd RLIKE """.*s3://.*""" AND cmd RLIKE """.* (cp|sync|mv) .*""" AND name NOT IN ("s5cmd.exe", "aws.exe", "rclone.exe"), "S3 copy by a renamed program",
+    cmd LIKE "*--endpoint-url*" AND name NOT IN ("s5cmd.exe", "aws.exe"), "custom S3 endpoint by a renamed program",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), programs = VALUES(process.executable), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H7: Published indicators
+FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-system.security-*, logs-windows.forwarded-*, logs-fortinet_fortigate.log-*, logs-panw.panos-*, logs-cisco_asa.log-*, logs-sonicwall_firewall.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       workstation = TO_UPPER(source.domain), file = TO_LOWER(file.name), name = TO_LOWER(process.name),
+       folder = TO_LOWER(COALESCE(process.executable, file.path))
+| WHERE src IN ("144.172.86[.]184", "136.0.213[.]165")
+  OR dst IN ("144.172.86[.]184", "136.0.213[.]165")
+  OR workstation IN ("VPS-95986A6F", "WIN-RDODG09PILB")
+  OR file == "!!!readme!!!do_not_delete.txt"
+  OR name IN ("wpnagentmanager.exe", "scvhost.exe")
+  OR folder RLIKE """c:\\users\\public\\music\\.*\.(exe|dll|ps1|bat|cmd)"""
+| STATS events = COUNT(*), programs = VALUES(process.executable), files = VALUES(file.path),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, src, dst, workstation
+| SORT first_seen

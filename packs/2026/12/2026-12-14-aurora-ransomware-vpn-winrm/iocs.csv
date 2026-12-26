@@ -1,0 +1,8 @@
+type,value,context,source,first_seen
+ipv4,144.172.86[.]184,Source of failed VPN logins on several accounts and of the VPN access that followed,https://www.huntress.com/blog/aurora-ransomware,
+ipv4,136.0.213[.]165,Address the WpnAgentManager.exe reverse tunnel connected to,https://www.huntress.com/blog/aurora-ransomware,
+file-name,WpnAgentManager.exe,Reverse tunnel implant kept alive by a scheduled task,https://www.huntress.com/blog/aurora-ransomware,
+file-name,scvhost.exe,Renamed copy of the s5cmd transfer tool,https://www.huntress.com/blog/aurora-ransomware,
+file-name,!!!README!!!DO_NOT_DELETE.txt,Ransom note,https://www.huntress.com/blog/aurora-ransomware,
+file-name,.aurora,Extension added to encrypted files,https://www.huntress.com/blog/aurora-ransomware,
+file-path,C:\Users\Public\Music,Working folder of the actor,https://www.huntress.com/blog/aurora-ransomware,

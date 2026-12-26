@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-15-open-vsx-solidity-ethereum-c2",
+  "title": "Fake Solidity extensions on Open VSX that read their payload address from Ethereum",
+  "date": "2026-12-15",
+  "severity": "high",
+  "severity_reason": "A Trojan loaded in memory on developer machines, with persistence on Windows, macOS and Linux and a payload address that cannot be taken down.",
+  "summary": "Sixteen typosquatted Solidity extensions on Open VSX planted persistence, read a payload URL from an Ethereum smart contract and loaded a .NET Trojan hidden in a JPEG. Hunts cover editors, Run keys, script hosts, RPC lookups and downloads.",
+  "cves": [],
+  "malware": ["Fiber.Program.dll"],
+  "actors": [],
+  "attack": ["T1195.001", "T1176.002", "T1547.001", "T1543.001", "T1543.002", "T1059.007", "T1059.001", "T1102.001", "T1027.016", "T1027.003", "T1620", "T1105"],
+  "sources": [
+    {"title": "Blockchain-Powered Malware: How 16 Open VSX Extensions Turned Ethereum into C2", "publisher": "Palo Alto Networks Unit 42", "url": "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/", "published": "2026-12-15", "tier": "primary"}
+  ],
+  "platforms": ["Windows", "macOS", "Linux", "Network"],
+  "tags": ["supply-chain", "ide-extension", "open-vsx", "blockchain-c2", "steganography", "developer"]
+}

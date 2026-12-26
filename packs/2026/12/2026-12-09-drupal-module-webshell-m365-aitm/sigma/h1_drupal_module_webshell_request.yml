@@ -1,0 +1,31 @@
+title: Drupal Module Web Shell Command Request
+id: 337f6c3b-4c04-473a-8a1a-c1fe7d4506bd
+status: experimental
+description: Detects a request to the web shell route of a malicious Drupal module, or a request that passes a shell command in a parameter named c, as seen when attackers installed a fake metrics module.
+references:
+  - https://www.huntress.com/blog/drupal-webshell-attack
+author: Muhammad Abdullah
+date: 2026-12-09
+tags:
+  - attack.persistence
+  - attack.t1505.003
+  - attack.execution
+  - attack.t1059.004
+logsource:
+  category: webserver
+detection:
+  selection_route:
+    cs-uri-stem|endswith: '/edge-metrics/run'
+  selection_command:
+    cs-uri-query|startswith:
+      - 'c=id'
+      - 'c=uname'
+      - 'c=whoami'
+      - 'c=curl'
+      - 'c=wget'
+      - 'c=sudo'
+      - 'c=python3'
+  condition: 1 of selection_*
+falsepositives:
+  - Sites that use a parameter named c with values that start with these words
+level: high

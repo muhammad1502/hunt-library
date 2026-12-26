@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-09-caspian-raven-exchange-espionage",
+  "title": "Caspian Raven: Word template macros, SSH tunnels and Exchange mailbox theft",
+  "date": "2026-12-09",
+  "severity": "high",
+  "severity_reason": "Likely state-aligned espionage against energy, defense and government networks, with bulk mailbox theft and tunnels that survive reboots.",
+  "summary": "Caspian Raven sprays VPN and OWA logins, phishes with a Word macro that persists as a startup template, tunnels out with Plink and cloudflared, and downloads Exchange mailboxes over EWS with stolen NT hashes.",
+  "cves": [],
+  "malware": [],
+  "actors": ["Caspian Raven"],
+  "attack": ["T1566.001", "T1204.002", "T1059.005", "T1137.001", "T1071.001", "T1059.003", "T1105", "T1572", "T1543.003", "T1046", "T1110.003", "T1133", "T1550.002", "T1114.002", "T1534", "T1090.003", "T1595.002"],
+  "sources": [
+    {"title": "Caspian Raven Targets Energy and Defense Across the Caucasus", "publisher": "Check Point Research", "url": "https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/", "published": "2026-12-09", "tier": "primary"}
+  ],
+  "platforms": ["Windows", "Network"],
+  "tags": ["espionage", "phishing", "office-macro", "tunneling", "exchange", "password-spraying", "energy-sector"]
+}

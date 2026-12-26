@@ -1,0 +1,39 @@
+title: Script Host Resolves An Ethereum RPC Provider
+id: aa7e7040-417c-4d1c-861f-6ebaaa766fde
+status: experimental
+description: Detects a DNS query for a public Ethereum RPC or explorer service from cscript.exe, wscript.exe, mshta.exe or PowerShell. A loader from malicious Open VSX Solidity extensions reads its payload address from an Ethereum smart contract.
+references:
+  - https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/
+author: Muhammad Abdullah
+date: 2026-12-15
+tags:
+  - attack.command-and-control
+  - attack.t1102.001
+logsource:
+  product: windows
+  category: dns_query
+detection:
+  selection_host:
+    Image|endswith:
+      - '\cscript.exe'
+      - '\wscript.exe'
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_rpc:
+    QueryName|contains:
+      - 'infura'
+      - 'alchemy'
+      - 'llamarpc'
+      - 'rpc.ankr'
+      - 'publicnode'
+      - 'cloudflare-eth'
+      - 'quiknode'
+      - 'blastapi'
+      - 'drpc'
+      - '1rpc'
+      - 'etherscan'
+  condition: all of selection_*
+falsepositives:
+  - Administrator scripts that check wallet balances
+level: high

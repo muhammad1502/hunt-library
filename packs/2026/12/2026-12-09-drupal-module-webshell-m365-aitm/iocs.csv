@@ -1,0 +1,30 @@
+type,value,context,source,first_seen
+ipv4,185.158.138[.]61,"Staging server for the tunnel, scanner, probe and kit. Tunnel target on port 39102. Also scanned the site",https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+ipv4,176.62.228[.]75,Drupal fingerprinting then the administrator login and module install,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+ipv4,87.249.157[.]194,"Module fingerprinting, then 64 of the 92 web shell commands",https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+ipv4,191.243.36[.]45,"Placed the probe, dropped and tested the phishing kit",https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+ipv4,188.75.131[.]212,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,194.36.247[.]72,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,94.41.172[.]145,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,45.140.95[.]100,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,84.245.108[.]83,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,5.34.137[.]24,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,109.120.37[.]30,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,193.86.97[.]87,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,62.182.112[.]119,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,185.160.21[.]61,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,91.103.248[.]111,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+ipv4,190.47.106[.]10,One of 12 addresses that fetched the kit capture log through the dump route,https://www.huntress.com/blog/drupal-webshell-attack,
+url-path,/edge-metrics/run,Web shell route registered by the fake module,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+url-path,/docshare-8f31c2/,Folder in the web root that held the phishing kit,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+user-agent,curl/8.5.0,72 of the 92 web shell requests and both lure opens. Common. Use only in combination,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+file-name,svc-relay-7b3e91,Renamed chisel tunnel client,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+file-name,svc-diag-4c8d2f.py,Python TCP port scanner,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+file-name,probe_a1b2c3.php,One-line PHP probe in the kit folder,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+sha256,c59053319aa771d12b186486c2014d0516992d57dde903623a21e48a2d0e2f02,probe_a1b2c3.php,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+sha256,5f884c17de8b35d43626732767e912896fc6f6262321f8ae216ebe01dc487d53,Phishing kit index.php,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+sha256,bf6f3687b89cf84e394fe74b924f9768a371077ccce650b97a58b6b8cb08eade,Phishing kit .htaccess,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+sha256,1a4ab343954ecb51d7509eaa3fa9376fb1f1a7ed0a33b1fc45a5e73b915df79d,EdgeMetricsController.php web shell,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+sha256,a61428195b6b9e90cdcd586350600b467973b535ced738757a6639b06cc01c40,edge_metrics.tar.gz module archive,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+sha256,f0b769a379e487937ad3d2304c6bef488e8c21d2d386e877c01bc380f3d833a4,svc-relay-7b3e91 tunnel client,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16
+sha256,6907dbbc7a205bc5b8ca336a58881b563de762a818d995bb72fdd7891a268e39,svc-diag-4c8d2f.py port scanner,https://www.huntress.com/blog/drupal-webshell-attack,2026-11-16

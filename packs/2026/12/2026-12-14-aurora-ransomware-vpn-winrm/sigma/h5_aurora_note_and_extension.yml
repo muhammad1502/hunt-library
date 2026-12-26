@@ -1,0 +1,23 @@
+title: Aurora Ransom Note Or Encrypted File
+id: 3b7e2c41-8d5a-4f0e-9a6b-1c2d3e4f5a64
+status: experimental
+description: Detects the Aurora ransom note name and files that end in .aurora.
+references:
+  - https://www.huntress.com/blog/aurora-ransomware
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.impact
+  - attack.t1486
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|endswith:
+      - '\!!!README!!!DO_NOT_DELETE.txt'
+      - '.aurora'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: critical

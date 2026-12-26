@@ -1,0 +1,97 @@
+// H1: FMC log shows a license file run as root
+FROM logs-system.syslog-*, logs-system.auth-*
+| WHERE @timestamp > NOW() - 60 days
+  AND message LIKE "*package_info.pl*" AND message LIKE "*/var/tmp/license.tmp*"
+| STATS events = COUNT(*), lines = VALUES(message), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H2: Account recon and a new local account on an appliance
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux"
+| EVAL cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    cmd LIKE "*ciscosupport*", "account name from the report",
+    cmd RLIKE """.*(cat|head|tail|less|more|grep|cp|awk) .*/etc/shadow.*""", "shadow file read",
+    cmd RLIKE """.*(cat|head|tail|less|more|grep|cp|awk) .*/etc/passwd.*""", "passwd file read",
+    cmd RLIKE """uname +-a.*""", "host details",
+    process.name IN ("useradd", "adduser") OR cmd RLIKE """.*(useradd|adduser) .*""", "new account",
+    cmd RLIKE """.*chmod .*(\+x|7[0-7][0-7]) +/(var/)?tmp/.*""", "file in tmp made executable",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signal_count = COUNT_DISTINCT(signal), signals = VALUES(signal),
+        named_account = MAX(CASE(signal == "account name from the report", 1, 0)),
+        commands = VALUES(process.command_line), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, window = BUCKET(@timestamp, 1 day)
+| WHERE signal_count >= 3 OR named_account == 1
+| SORT signal_count DESC
+
+// H3: Tunnels and reverse shells started on a Linux host
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux"
+| EVAL cmd = TO_LOWER(process.command_line), exe = TO_LOWER(process.executable)
+| EVAL signal = CASE(
+    cmd LIKE "*chisel*" AND (cmd LIKE "* client *" OR cmd LIKE "* server *"), "chisel tunnel",
+    cmd RLIKE """.*(wget|curl) .*chisel.*""", "chisel download",
+    exe == "/usr/bin/defunct" OR process.name == "defunct", "gsocket copy named defunct",
+    cmd LIKE "*start-gost.sh*" OR cmd RLIKE """.*gost .*-l[= ]+socks5.*""", "gost SOCKS5 proxy",
+    cmd LIKE "*mkfifo*" AND cmd RLIKE """(.*[ /;|])?(nc|ncat|netcat) .*""", "netcat named pipe shell",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H4: Cyclops Blink files and firewall rules
+FROM logs-endpoint.events.file-*, logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux"
+| EVAL path = TO_LOWER(COALESCE(file.path, process.executable)), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    path == "/lib/tz/timezone_check", "implant in /lib/tz",
+    path == "/etc/init.d/timezone_check" OR path RLIKE """/etc/rc[2-5]\.d/s89timezone_check""", "SysV start script",
+    process.name == "timezone_check" OR file.name == "timezone_check", "file or process named timezone_check",
+    cmd RLIKE """.*iptables.* output .*--dport (43856|49172).*""", "firewall opened for the C2 ports",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(path), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H5: Hourly beacons on the two C2 ports
+FROM logs-endpoint.events.network-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days AND destination.port IN (43856, 49172)
+  AND NOT CIDR_MATCH(destination.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+| EVAL hour = DATE_TRUNC(1 hour, @timestamp)
+| STATS connections = COUNT(*), hours = COUNT_DISTINCT(hour), ports = VALUES(destination.port),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, destination.ip
+| WHERE hours >= 3
+| SORT hours DESC
+
+// H6: FMC reached from the internet or reaching into the domain
+FROM logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*, logs-endpoint.events.network-*
+| WHERE @timestamp > NOW() - 60 days
+  AND (destination.ip == TO_IP("192.0.2.20") OR source.ip == TO_IP("192.0.2.20")) // replace with the address of your FMC
+| EVAL inbound_public = CASE(destination.ip == TO_IP("192.0.2.20") AND destination.port IN (22, 80, 443)
+         AND NOT CIDR_MATCH(source.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"), 1, 0),
+       to_windows = CASE(source.ip == TO_IP("192.0.2.20") AND destination.port IN (88, 135, 139, 445, 3389, 5985), 1, 0),
+       peer = CASE(destination.ip == TO_IP("192.0.2.20"), TO_STRING(source.ip), TO_STRING(destination.ip))
+| WHERE inbound_public + to_windows > 0
+| STATS connections = COUNT(*), public_inbound = SUM(inbound_public), windows_service = SUM(to_windows),
+        ports = VALUES(destination.port), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY peer
+| SORT first_seen
+
+// H7: Published indicators
+FROM logs-endpoint.events.*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256),
+       sha1 = COALESCE(process.hash.sha1, file.hash.sha1),
+       md5 = COALESCE(process.hash.md5, file.hash.md5)
+| WHERE src IN ("89.34.96[.]56", "91.214.78[.]118", "89.44.80[.]7")
+  OR dst IN ("89.34.96[.]56", "91.214.78[.]118", "89.44.80[.]7")
+  OR sha256 == "d94f75a70b5cabaf786ac57177ed841732e62bdcc9a29e06e5b41d9be567bcfa"
+  OR sha1 == "18821dbb53892d6faa14b1f063517a0302057290"
+  OR md5 == "d75cb9920d1d3d280518ddccfe4789d2"
+| STATS events = COUNT(*), ports = VALUES(destination.port), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+        BY host.name, src, dst, sha256
+| SORT first_seen

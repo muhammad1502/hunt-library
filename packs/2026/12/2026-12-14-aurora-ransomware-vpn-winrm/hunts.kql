@@ -1,0 +1,14 @@
+// H2: Tunnel implant and tools in the Public user folder
+process.name : ("WpnAgentManager.exe" or "scvhost.exe") or process.executable : *Users*Public*Music*.exe
+
+// H3: Commands run over WinRM
+process.parent.name : "wsmprovhost.exe" and not process.name : ("conhost.exe" or "WerFault.exe")
+
+// H4: Remote logons from a default Windows or VPS workstation name
+event.code : ("4624" or "4625") and winlog.event_data.LogonType : ("3" or "10") and source.domain : (WIN-* or VPS-*)
+
+// H5: Ransom notes and renamed files written over SMB
+file.name : "!!!README!!!DO_NOT_DELETE.txt" or file.extension : "aurora"
+
+// H6: Encryptor switches and a renamed s5cmd
+process.command_line : *-nohyperv* or process.pe.original_file_name : encrypter* or (process.command_line : *--endpoint-url* and not process.name : ("s5cmd.exe" or "aws.exe"))

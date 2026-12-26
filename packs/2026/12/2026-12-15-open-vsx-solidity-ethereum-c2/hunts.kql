@@ -1,0 +1,17 @@
+// H1: Code editor starts a shell that sets up persistence
+process.parent.name : (Code.exe or Cursor.exe or VSCodium.exe or Windsurf.exe or code or cursor or codium or Code*Helper* or Cursor*Helper*) and process.command_line : (*CurrentVersion*Run* or *cscript* or *wscript* or *Users*Public* or *launchctl* or *systemctl*--user* or */.solidity/*)
+
+// H2: Run key that starts a script host on a JScript file
+registry.path : *CurrentVersion*Run* and registry.data.strings : (*cscript* or *wscript*) and registry.data.strings : *.js*
+
+// H3: Loader files written to the folders named in the report
+file.path : (*Users*Public*solidity* or */.solidity/*)
+
+// H4: Script host runs JScript from the Public folder or starts PowerShell
+(process.name : (cscript.exe or wscript.exe) and process.command_line : (*Users*Public*.js* or *solidity*.js*)) or (process.parent.name : (cscript.exe or wscript.exe) and process.name : (powershell.exe or pwsh.exe))
+
+// H5: Ethereum RPC lookups from script hosts, PowerShell or editors
+process.name : (cscript.exe or wscript.exe or powershell.exe or pwsh.exe or mshta.exe) and dns.question.name : (*infura* or *alchemy* or *llamarpc* or *rpc.ankr* or *publicnode* or *cloudflare-eth* or *quiknode* or *blastapi* or *drpc* or *1rpc* or *etherscan*)
+
+// H6: Payload downloads in proxy logs
+url.path : *MSI_*.png or (url.port : 3000 and url.path : *.js)

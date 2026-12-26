@@ -1,0 +1,82 @@
+// H1: File written to the Word startup folder
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path), writer = TO_LOWER(process.name)
+| WHERE path RLIKE """.*\\microsoft\\word\\startup\\[^\\]+"""
+| EVAL by_word = CASE(writer == "winword.exe", 1, 0)
+| STATS files = COUNT_DISTINCT(path), paths = VALUES(file.path), writers = VALUES(process.name),
+        written_by_word = MAX(by_word), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT written_by_word DESC, first_seen
+
+// H2: Word starts a shell, or a tunnel client is set up
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL parent = TO_LOWER(process.parent.name), name = TO_LOWER(process.name), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    parent == "winword.exe" AND name IN ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe"), "Word started a shell",
+    cmd RLIKE """.*(plink|ssh)(\.exe)?.* -r +[0-9.:]*[0-9]+:[^ ]+:[0-9]+.*""", "reverse SSH port forward",
+    cmd RLIKE """.*\\programdata\\plink\.exe.*""", "Plink in ProgramData",
+    cmd RLIKE """.*plink(\.exe)?.* -pw .*""", "Plink with a password on the command line",
+    cmd RLIKE """.*cloudflared(\.exe)?\"? +(service +install|tunnel +run +--token) .*""", "cloudflared tunnel set up with a token",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.name), first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H3: Word looks up many unknown hosts in a few minutes
+FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND TO_LOWER(process.name) == "winword.exe" AND dns.question.name IS NOT NULL
+| EVAL query = TO_LOWER(dns.question.name)
+| WHERE NOT query RLIKE """(.*\.)?(microsoft|office|office365|officeapps|live|msn|windows|bing|sharepoint|skype|azure|microsoftonline|msftauth|msauth|digicert|akamaized|azureedge|outlook|onenote)\.(com|net)"""
+| STATS lookups = COUNT(*), domains = COUNT_DISTINCT(query), names = VALUES(query),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name, window = BUCKET(@timestamp, 5 minutes)
+| WHERE domains >= 5
+| SORT domains DESC
+
+// H4: Workstation probes SMB across its network
+FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND destination.port IN (139, 445)
+  AND CIDR_MATCH(destination.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+| STATS connections = COUNT(*), targets = COUNT_DISTINCT(destination.ip), processes = VALUES(process.name),
+        first_seen = MIN(@timestamp) BY host.name, source.ip, window = BUCKET(@timestamp, 10 minutes)
+| WHERE targets >= 20
+| SORT targets DESC
+
+// H5: Scripted or bulk EWS access on Exchange
+FROM logs-iis.access-*
+| WHERE @timestamp > NOW() - 60 days AND TO_LOWER(url.path) LIKE "/ews/*"
+| EVAL agent = TO_LOWER(user_agent.original)
+| EVAL script = CASE(agent RLIKE """.*(exchangelib|python|go-http-client|curl/|libwww|java/).*""", 1, 0)
+| STATS requests = COUNT(*), script_requests = SUM(script), accounts = COUNT_DISTINCT(user.name),
+        names = VALUES(user.name), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, hour = BUCKET(@timestamp, 1 hour)
+| WHERE script_requests > 0 OR accounts >= 5
+| SORT script_requests DESC, accounts DESC
+
+// H6: One address uses NTLM for many accounts or sprays passwords
+FROM logs-system.security-*, logs-windows.forwarded-*
+| WHERE @timestamp > NOW() - 60 days AND event.code IN ("4624", "4625") AND source.ip IS NOT NULL
+| EVAL account = TO_LOWER(winlog.event_data.TargetUserName)
+| WHERE NOT account LIKE "*$" AND NOT account IN ("anonymous logon", "-")
+| EVAL ntlm_account = CASE(event.code == "4624" AND winlog.event_data.AuthenticationPackageName == "NTLM" AND winlog.event_data.LogonType == "3", account, null),
+       failed_account = CASE(event.code == "4625", account, null)
+| STATS ntlm_accounts = COUNT_DISTINCT(ntlm_account), failed_accounts = COUNT_DISTINCT(failed_account),
+        ntlm_names = VALUES(ntlm_account), servers = VALUES(host.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, hour = BUCKET(@timestamp, 1 hour)
+| WHERE ntlm_accounts >= 5 OR failed_accounts >= 15
+| SORT ntlm_accounts DESC, failed_accounts DESC
+
+// H7: Published indicators
+FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-iis.access-*, logs-fortinet_fortigate.log-*, logs-panw.panos-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, destination.domain, url.domain)), """^(.*\.)?([a-z0-9-]+)\.([a-z]+)$""", "$2[.]$3"),
+       md5 = COALESCE(process.hash.md5, file.hash.md5)
+| WHERE src IN ("5.180.20[.]229", "45.11.181[.]125", "185.32.124[.]201", "185.120.78[.]88", "143.20.97[.]146", "46.30.188[.]124")
+  OR dst IN ("5.180.20[.]229", "45.11.181[.]125", "185.32.124[.]201", "185.120.78[.]88", "143.20.97[.]146", "46.30.188[.]124")
+  OR domain == "regiontoday[.]com"
+  OR md5 IN ("5dfa47b84bb4738e7ec7b38c9bf853bb", "4cd50ab93b32ec271abf5d7248a31d8f")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, src, dst, domain, md5
+| SORT first_seen

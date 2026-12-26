@@ -1,0 +1,8 @@
+// H1: File written to the Word startup folder
+file.path : (*Microsoft*Word*STARTUP* or *Microsoft*Word*Startup*)
+
+// H2: Word starts a shell, or a tunnel client is set up
+(process.parent.name : ("WINWORD.EXE" or "winword.exe") and process.name : ("cmd.exe" or "powershell.exe" or "wscript.exe" or "mshta.exe")) or process.command_line : (*plink*-R* or *cloudflared*service*install*)
+
+// H5: Scripted or bulk EWS access on Exchange
+url.path : (/EWS/* or /ews/*) and user_agent.original : (*exchangelib* or *python*)
