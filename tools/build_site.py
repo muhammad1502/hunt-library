@@ -142,7 +142,7 @@ def home(packs, first_query):
 <button class="button" id="more" type="button" hidden>Show 30 more packs</button></div>
 <section class="how" id="how"><div class="wrap"><h2>Using a pack</h2><ol>
 <li><span><b>Check that you are exposed.</b> Every pack names the products, versions and logs it needs.</span></li>
-<li><span><b>Copy a query.</b> Paste ES|QL into Discover, or KQL into the search bar. Sigma rules convert to other tools.</span></li>
+<li><span><b>Copy a query.</b> Paste ES|QL into Discover, or KQL into the search bar, or use Open in Kibana. Sigma rules convert to other tools.</span></li>
 <li><span><b>Set the time range.</b> ES|QL queries carry their own. For KQL, use the date picker.</span></li>
 <li><span><b>Work through the triage steps</b> when a query returns rows, then apply the hardening list.</span></li></ol>
 <div class="actions"><a class="button main" href="feed.xml">{icon('feed')}Follow by RSS</a></div></div></section></main>"""
@@ -174,7 +174,8 @@ def query_box(number, panels):
     body = "".join(
         f'<div class="panel{"" if i else " on"}" id="p{number}{lang}"' + (f' role="tabpanel" aria-labelledby="t{number}{lang}"' if len(panels) > 1 else "") +
         f'>{note}<pre><code>{paint(code, lang)}</code></pre></div>' for i, (lang, note, code) in enumerate(panels))
-    return (f'<div class="query"><div class="bar">{left}<button class="copy" type="button">{icon("sheet")}{icon("tick")}<span aria-live="polite">Copy</span></button></div>{body}</div>')
+    kibana = f'<button class="copy kibana" type="button">{icon("right")}<span>Open in Kibana</span></button>' if any(lang == "esql" for lang, *_ in panels) else ""
+    return (f'<div class="query"><div class="bar">{left}<span class="tools">{kibana}<button class="copy" type="button">{icon("sheet")}{icon("tick")}<span aria-live="polite">Copy</span></button></span></div>{body}</div>')
 
 
 def render_readme(pack, m):
@@ -201,9 +202,63 @@ def render_readme(pack, m):
     table = f'<table class="iocs cut"><thead><tr><th>Type</th><th>Value</th><th>Context</th><th>First seen</th></tr></thead><tbody>{rows}</tbody></table>'
     if m["iocs"] > first:
         table += f'<button class="button showall" type="button">Show all {m["iocs"]} indicators</button>'
+    table += '<button class="button copyvalues" type="button">Copy all values</button>'
     out = out.replace('<h2 id="hunts">', table + '\n<h2 id="hunts">', 1)
+    ids = dict((i.split("-")[0].upper(), i) for i in re.findall(r'<h3 id="(h\d+-[^"]*)"', out))
+    out = re.sub(r'(<h2 id="hunts">[^<]*</h2>)', lambda h: h[1] + coverage(pack, ids), out, count=1)
+    by_technique = hunts_by_technique(pack)
+    out = re.sub(r'(<th>How it shows up here</th>)', r'\1<th>Hunts</th>', out, count=1)
+    out = re.sub(r'(<td><a href="https://attack\.mitre\.org/techniques/[^"]+">(T[\d.]+)</a></td>(?:\s*<td>.*?</td>){2})',
+                 lambda r: r[1] + f'<td>{", ".join(by_technique.get(r[2], [])) or "Not tagged"}</td>', out)
     toc = "".join(f'<li><a href="#{t["id"]}">{esc(html.unescape(t["name"]))}</a></li>' for t in engine.toc_tokens)
     return out, toc
+
+
+def sigma_techniques(pack):
+    """{'H1': ['T1059.003']} from the attack tags of each hunt's Sigma rules."""
+    found = {}
+    for rule in sorted((pack / "sigma").glob("*.yml")):
+        tags = yaml.safe_load(rule.read_text()).get("tags", [])
+        found.setdefault(rule.name.split("_")[0].upper(), []).extend(
+            t[7:].upper() for t in tags if re.fullmatch(r"attack\.t\d{4}(\.\d{3})?", t))
+    return found
+
+
+def hunts_by_technique(pack):
+    out = {}
+    for hunt, techniques in sigma_techniques(pack).items():
+        for t in techniques:
+            out.setdefault(t, []).append(hunt)
+    return out
+
+
+def coverage(pack, ids):
+    """Per hunt: techniques, the data it needs and how many test events prove it, all read from the pack's own files."""
+    md = (pack / "README.md").read_text()
+    tests = json.loads((pack / "tests.json").read_text())
+    techniques = sigma_techniques(pack)
+    rows = ""
+    for hunt, title, body in re.findall(r"(?ms)^### (H\d+): (.+?)$(.*?)(?=^### H\d+: |^## )", md):
+        source = re.search(r"\*\*Data source\.\*\* (.+?)(?: Fields:|\n)", body)
+        t = tests.get(hunt, {})
+        rows += (f'<tr><td><a href="#{ids.get(hunt, '')}">{hunt}</a></td><td>{esc(title)}</td><td>{esc(source[1]) if source else ""}</td>'
+                 f'<td>{", ".join(sorted(set(techniques.get(hunt, [])))) or "Not tagged"}</td><td>{len(t.get("hit", []))} found, {len(t.get("miss", []))} ignored</td></tr>')
+    return ('<p>What each hunt needs and covers. Every hunt is tested: the last column counts the sample events it must find and the normal events it must ignore. '
+            'ATT&amp;CK comes from the tags on each Sigma rule. Open in Kibana asks for your Kibana address once and keeps it in this browser. '
+            '<button class="kibana-set" type="button">Change Kibana address</button></p>'
+            f'<table class="coverage"><thead><tr><th>Hunt</th><th>Looks for</th><th>Data needed</th><th>ATT&amp;CK</th><th>Tests</th></tr></thead><tbody>{rows}</tbody></table>')
+
+
+def ticket(pack, m):
+    """Plain text summary to paste into a ticket."""
+    hunts = parse_hunts(pack / "hunts.esql")
+    lines = [m["title"], f"Severity: {m['severity']}. {m['severity_reason']}", f"Date: {m['date']}", "", m["summary"], "",
+             f"ATT&CK: {', '.join(m['attack'])}"]
+    lines += [f"CVEs: {', '.join(m['cves'])}"] if m["cves"] else []
+    lines += ["", "Hunts:"] + [f"- {h}: {t}" for h, (t, _) in hunts.items()]
+    lines += ["", f"Indicators: {m['iocs']}, defanged, in {SITE['url']}packs/{m['id']}/iocs.csv", f"Pack: {SITE['url']}packs/{m['id']}/", "", "Sources:"]
+    lines += [f"- {s['publisher']}, {s['title']} ({s['published']}): {s['url']}" for s in m["sources"]]
+    return "\n".join(lines)
 
 
 def pack_page(pack, m):
@@ -212,7 +267,8 @@ def pack_page(pack, m):
     body = f"""<main id="main"><div class="wrap intro"><p class="meta">{severity(m)}<time datetime="{m['date']}">{human(m['date'])}</time></p>
 <h1>{esc(m['title'])}</h1><p class="lede">{esc(m['severity_reason'])}</p>
 <p class="facts">{m['hunts']} hunts in {esc(', '.join(langs[:-1]))} and {langs[-1]}. {esc(', '.join(m['platforms']))}.</p>
-<div class="actions"><a class="button main" href="#hunts">{icon('arrow')}Go to the hunts</a><a class="button" href="iocs.csv" download="{m['id']}-iocs.csv">{icon('save')}IOCs as CSV</a></div></div>
+<div class="actions"><a class="button main" href="#hunts">{icon('arrow')}Go to the hunts</a><a class="button" href="iocs.csv" download="{m['id']}-iocs.csv">{icon('save')}IOCs as CSV</a><button class="button ticket" type="button">{icon('sheet')}<span aria-live="polite">Copy ticket</span></button></div>
+<pre id="ticket" hidden>{esc(ticket(pack, m))}</pre></div>
 <div class="wrap split"><div class="toc-bar"><button class="menu-button" type="button" popovertarget="toc" aria-label="On this page"><span>On this page</span>{icon('down')}</button></div>
 <nav class="toc menu" id="toc" popover aria-label="On this page"><ul>{toc}</ul></nav>
 <article>{out}</article></div></main>"""
@@ -248,6 +304,10 @@ def main():
     (OUT / "404.html").write_text(page(f"Page not found | {SITE['name']}", missing.replace('href="', f'href="{BASE}'), BASE, SITE["tagline"], "missing"))
     (OUT / "packs.json").write_text(json.dumps({"updated": STATUS.get("last_success"), "packs": packs}, separators=(",", ":")))
     (OUT / "feed.xml").write_text(feed(packs))
+    urls = [("", packs[0]["date"])] + [(f"packs/{p['id']}/", p["date"]) for p in packs]
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                     + "".join(f"<url><loc>{SITE['url']}{u}</loc><lastmod>{d}</lastmod></url>" for u, d in urls) + "</urlset>\n")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE['url']}sitemap.xml\n")
     shutil.copy(ROOT / "status.json", OUT)
     (OUT / ".nojekyll").touch()
     print(f"built {len(packs)} packs into {OUT}")

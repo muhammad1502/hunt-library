@@ -201,6 +201,9 @@ pre s{text-decoration:none;color:var(--quiet)}
 .query{background:var(--surface);border-radius:var(--round);margin:20px 0}
 .query .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px}
 .query .panel{padding:8px 24px 24px}
+.query .tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.kibana-set{font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.copyvalues{margin-top:12px}
 .query .note{font-size:15px;color:var(--quiet);margin-bottom:12px}
 .query .only{padding-left:12px;font-size:15px;font-weight:550}
 .js .query .panel:not(.on){display:none}
@@ -252,6 +255,8 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   .filters .menus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
   .menus .menu-button{padding:0 8px;width:100%;font-size:15px}
   .actions{width:100%}.actions .button{padding:0 8px}
+  .pack .intro .actions{grid-auto-flow:row;grid-template-columns:1fr 1fr}.pack .intro .actions .main{grid-column:1/-1}
+  .query .bar{flex-wrap:wrap}.query .tools{width:100%;justify-content:stretch}.query .tools .copy{flex:1;padding:0 10px;min-width:0}.query .kibana svg{display:none}
   .query{margin-inline:calc(-1*var(--gutter));border-radius:0}.query .panel{padding:8px 20px 24px}
   .query .bar{padding:12px 20px}.pick button{padding:0 12px}
   .copy{min-width:96px}

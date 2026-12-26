@@ -73,6 +73,7 @@ function setLanguage(lang) {
       t.setAttribute('aria-selected', t === on); t.tabIndex = t === on ? 0 : -1;
       document.getElementById(t.getAttribute('aria-controls')).classList.toggle('on', t === on);
     }
+    const kibana = $('.kibana', q); if (kibana) kibana.hidden = on.dataset.lang !== 'esql';
     glide($('.pick', q), on);
   }
 }
@@ -102,6 +103,43 @@ for (const button of $$('.copy')) button.onclick = async () => {
   clearTimeout(button.timer);
   button.timer = setTimeout(() => { label.textContent = 'Copy'; button.classList.remove('done'); }, 2000);
 };
+
+// Copy text from the page, with the same feedback as the query copy button.
+async function copyText(button, text, label = $('span', button) || button) {
+  const before = label.textContent;
+  try { await navigator.clipboard.writeText(text); label.textContent = 'Copied'; }
+  catch { label.textContent = 'Copy failed'; }
+  clearTimeout(button.timer);
+  button.timer = setTimeout(() => { label.textContent = before; }, 2000);
+}
+const ticket = $('.ticket');
+if (ticket) ticket.onclick = () => copyText(ticket, $('#ticket').textContent);
+const values = $('.copyvalues');
+if (values) values.onclick = () => copyText(values, $$('.iocs td:nth-child(2) code').map(c => c.textContent).join('\n'));
+
+// Open an ES|QL query in Discover on the reader's own Kibana. The address stays in this browser.
+const rison = s => `'${s.replace(/!/g, '!!').replace(/'/g, "!'")}'`;
+function kibanaAddress(ask) {
+  let base = saved('kibana');
+  if (ask || !base) {
+    base = prompt('Your Kibana address, such as https://kibana.example.com:5601. Add /s/space-name for a space.', base || '');
+    if (base === null) return null;
+    base = base.trim().replace(/\/+$/, '');
+    if (!/^https?:\/\/\S+$/i.test(base)) { alert('The address must start with https:// or http://'); return null; }
+    save('kibana', base);
+  }
+  return base;
+}
+for (const button of $$('.kibana')) button.onclick = () => {
+  const base = kibanaAddress(false);
+  if (!base) return;
+  const query = $('.panel[id$=esql] pre', button.closest('.query')).textContent.trim();
+  // The query sets its own time filter, so the picker only needs to be wider than any pack uses.
+  const url = `${base}/app/discover#/?_g=(time:(from:now-1y,to:now))&_a=(dataSource:(type:esql),query:(esql:${encodeURIComponent(rison(query))}))`;
+  window.open(url, '_blank', 'noopener');
+};
+const kibanaSet = $('.kibana-set');
+if (kibanaSet) kibanaSet.onclick = () => kibanaAddress(true);
 
 const showAll = $('.showall');
 if (showAll) showAll.onclick = () => {
