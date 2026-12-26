@@ -43,6 +43,9 @@ def check_pack(pack):
     dt.date.fromisoformat(meta["date"])
     if meta["id"] != pack.name or not pack.name.startswith(meta["date"]) or (pack.parts[-3], pack.parts[-2]) != (y, m):
         err.append("id, date and folder path do not agree")
+    changes = [c["date"] for c in meta.get("changes", [])]
+    if changes != sorted(changes) or any(d < meta["date"] or d > dt.date.today().isoformat() for d in changes):
+        err.append("changes must be in date order, on or after the pack date and not in the future")
     if not md.startswith(f"# {meta['title']}\n"):
         err.append("README title differs from pack.json")
     head = md.split("\n## ")[0]

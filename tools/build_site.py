@@ -212,7 +212,16 @@ def render_readme(pack, m):
     out = re.sub(r'(<th>How it shows up here</th>)', r'\1<th>Hunts</th>', out, count=1)
     out = re.sub(r'(<td><a href="https://attack\.mitre\.org/techniques/[^"]+">(T[\d.]+)</a></td>(?:\s*<td>.*?</td>){2})',
                  lambda r: r[1] + f'<td>{", ".join(by_technique.get(r[2], [])) or "Not tagged"}</td>', out)
+    body, refs = out.split('<h2 id="references">', 1)
+    for s in m["sources"]:
+        if s["tier"] != "primary":
+            refs = refs.replace(f'<a href="{esc(s["url"])}">', f'<span class="level">{s["tier"].title()}</span> <a href="{esc(s["url"])}">', 1)
+    out = body + '<h2 id="references">' + refs
     toc = "".join(f'<li><a href="#{t["id"]}">{esc(html.unescape(t["name"]))}</a></li>' for t in engine.toc_tokens)
+    if m.get("changes"):
+        out += '<h2 id="changes">Changes</h2><ul>' + "".join(f'<li><time datetime="{c["date"]}">{human(c["date"])}</time>: {esc(c["note"])}</li>' for c in reversed(m["changes"])) + "</ul>"
+        toc += '<li><a href="#changes">Changes</a></li>'
+
     return out, toc
 
 
@@ -268,7 +277,7 @@ def pack_page(pack, m):
     langs = [LANG_NAMES[lang] for lang in LANGS if (pack / f"hunts.{lang}").exists()] + ["Sigma"]
     body = f"""<main id="main"><div class="wrap intro"><p class="meta">{severity(m)}<time datetime="{m['date']}">{human(m['date'])}</time></p>
 <h1>{esc(m['title'])}</h1><p class="lede">{esc(m['severity_reason'])}</p>
-<p class="facts">{m['hunts']} hunts in {esc(', '.join(langs[:-1]))} and {langs[-1]}. {esc(', '.join(m['platforms']))}.</p>
+{f'<p class="facts">Updated <time datetime="{m["changes"][-1]["date"]}">{human(m["changes"][-1]["date"])}</time></p>' if m.get("changes") else ""}<p class="facts">{m['hunts']} hunts in {esc(', '.join(langs[:-1]))} and {langs[-1]}. {esc(', '.join(m['platforms']))}.</p>
 <div class="actions"><a class="button main" href="#hunts">{icon('arrow')}Go to the hunts</a><a class="button" href="iocs.csv" download="{m['id']}-iocs.csv">{icon('save')}IOCs as CSV</a><button class="button ticket" type="button">{icon('sheet')}<span aria-live="polite">Copy ticket</span></button></div>
 <pre id="ticket" hidden>{esc(ticket(pack, m))}</pre></div>
 <div class="wrap split"><div class="toc-bar"><button class="menu-button" type="button" popovertarget="toc" aria-label="On this page"><span>On this page</span>{icon('down')}</button></div>
@@ -306,7 +315,8 @@ def main():
     (OUT / "404.html").write_text(page(f"Page not found | {SITE['name']}", missing.replace('href="', f'href="{BASE}'), BASE, SITE["tagline"], "missing"))
     (OUT / "packs.json").write_text(json.dumps({"updated": STATUS.get("last_success"), "packs": packs}, separators=(",", ":")))
     (OUT / "feed.xml").write_text(feed(packs))
-    urls = [("", packs[0]["date"])] + [(f"packs/{p['id']}/", p["date"]) for p in packs]
+    last = lambda p: p["changes"][-1]["date"] if p.get("changes") else p["date"]
+    urls = [("", max(map(last, packs)))] + [(f"packs/{p['id']}/", last(p)) for p in packs]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                      + "".join(f"<url><loc>{SITE['url']}{u}</loc><lastmod>{d}</lastmod></url>" for u, d in urls) + "</urlset>\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE['url']}sitemap.xml\n")
