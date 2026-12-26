@@ -48,6 +48,61 @@ sources:
   - {name: SANS ISC, type: rss, tier: primary, url: "https://isc.sans.edu/rssfeed_full.xml"}
   - {name: FBI IC3, type: rss, tier: primary, url: "https://www.ic3.gov/PSA/RSS"}
   - {name: Cisco PSIRT, type: rss, tier: primary, url: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"}
+  - {name: CERT-UA, type: rss, tier: primary, url: "https://cert.gov.ua/api/articles/rss"}
+  - {name: NCSC UK, type: rss, tier: primary, url: "https://www.ncsc.gov.uk/api/1/services/v1/report-rss-feed.xml"}
+  - {name: JPCERT/CC, type: rss, tier: primary, url: "https://blogs.jpcert.or.jp/en/atom.xml"}
+  - {name: Citizen Lab, type: rss, tier: primary, url: "https://citizenlab.ca/feed/"}
+  - {name: Volexity, type: rss, tier: primary, url: "https://www.volexity.com/feed/"}
+  - {name: Google Security Blog, type: rss, tier: primary, url: "https://security.googleblog.com/feeds/posts/default"}
+  - {name: GitHub Security Blog, type: rss, tier: primary, url: "https://github.blog/security/feed/"}
+  - {name: Zero Day Initiative, type: rss, tier: primary, url: "https://www.zerodayinitiative.com/blog?format=rss"}
+  - {name: Qualys Threat Research, type: rss, tier: primary, url: "https://blog.qualys.com/feed"}
+  - {name: Sygnia, type: rss, tier: primary, url: "https://www.sygnia.co/feed/"}
+  - {name: Varonis Threat Labs, type: rss, tier: primary, url: "https://www.varonis.com/blog/rss.xml"}
+  - {name: Netskope Threat Labs, type: rss, tier: primary, url: "https://www.netskope.com/feed"}
+  - {name: Jamf Threat Labs, type: rss, tier: primary, url: "https://www.jamf.com/blog/rss/"}
+  - {name: Objective-See, type: rss, tier: primary, url: "https://objective-see.org/rss.xml"}
+  - {name: Doctor Web, type: rss, tier: primary, url: "https://news.drweb.com/rss/get/?c=5&lng=en"}
+  - {name: Nextron Systems, type: rss, tier: primary, url: "https://www.nextron-systems.com/feed/"}
+  - {name: Censys, type: rss, tier: primary, url: "https://censys.com/feed/"}
+  - {name: GreyNoise, type: rss, tier: primary, url: "https://www.greynoise.io/blog/rss.xml"}
+  - {name: Silent Push, type: rss, tier: primary, url: "https://www.silentpush.com/feed/"}
+  - {name: Sysdig, type: rss, tier: primary, url: "https://www.sysdig.com/feed/"}
+  - {name: Permiso, type: rss, tier: primary, url: "https://permiso.io/blog/rss.xml"}
+  - {name: AppOmni, type: rss, tier: primary, url: "https://appomni.com/feed/"}
+  - {name: Silverfort, type: rss, tier: primary, url: "https://www.silverfort.com/feed/"}
+  - {name: Checkmarx Zero, type: rss, tier: primary, url: "https://checkmarx.com/feed/"}
+  - {name: Snyk, type: rss, tier: primary, url: "https://snyk.io/blog/feed/"}
+  - {name: Sonatype, type: rss, tier: primary, url: "https://www.sonatype.com/blog/rss.xml"}
+  - {name: Sucuri, type: rss, tier: primary, url: "https://blog.sucuri.net/feed/"}
   - {name: BleepingComputer, type: rss, tier: news, url: "https://www.bleepingcomputer.com/feed/"}
   - {name: The Record, type: rss, tier: news, url: "https://therecord.media/feed"}
   - {name: SecurityWeek, type: rss, tier: news, url: "https://www.securityweek.com/feed/"}
+  - {name: The Hacker News, type: rss, tier: news, url: "https://feeds.feedburner.com/TheHackersNews"}
+  - {name: Help Net Security, type: rss, tier: news, url: "https://www.helpnetsecurity.com/feed/"}
+  - {name: Security Affairs, type: rss, tier: news, url: "https://securityaffairs.com/feed"}
+  - {name: Dark Reading, type: rss, tier: news, url: "https://www.darkreading.com/rss.xml"}
+  - {name: Infosecurity Magazine, type: rss, tier: news, url: "https://www.infosecurity-magazine.com/rss/news/"}
+  - {name: CSO Online, type: rss, tier: news, url: "https://www.csoonline.com/feed/"}
+  - {name: CyberScoop, type: rss, tier: news, url: "https://cyberscoop.com/feed/"}
+  - {name: The Register Security, type: rss, tier: news, url: "https://www.theregister.com/security/headlines.atom"}
+  - {name: Krebs on Security, type: rss, tier: news, url: "https://krebsonsecurity.com/feed/"}
+  - {name: Hackread, type: rss, tier: news, url: "https://hackread.com/feed/"}
+  - {name: Security Boulevard, type: rss, tier: news, url: "https://securityboulevard.com/feed/"}
+  - {name: eSecurity Planet, type: rss, tier: news, url: "https://www.esecurityplanet.com/feed/"}
+  - {name: Cyber Insider, type: rss, tier: news, url: "https://cyberinsider.com/feed/"}
+  - {name: GBHackers, type: rss, tier: news, url: "https://gbhackers.com/feed/"}
+  - {name: Cybersecurity News, type: rss, tier: news, url: "https://cybersecuritynews.com/feed/"}
+  - {name: Cyberpress, type: rss, tier: news, url: "https://cyberpress.org/feed/"}
+  - {name: SecurityOnline, type: rss, tier: news, url: "https://securityonline.info/feed/"}
+  - {name: SOC Prime, type: rss, tier: news, url: "https://socprime.com/feed/"}
+  - {name: SOCRadar, type: rss, tier: news, url: "https://socradar.io/feed/"}
+  - {name: Field Effect, type: rss, tier: news, url: "https://fieldeffect.com/blog/rss.xml"}
+  - {name: ANY.RUN, type: rss, tier: news, url: "https://any.run/cybersecurity-blog/feed/"}
+  - {name: Orca Security, type: rss, tier: news, url: "https://orca.security/feed/"}
+  - {name: Halcyon, type: rss, tier: news, url: "https://www.halcyon.ai/blog/rss.xml"}
+  - {name: Endor Labs, type: rss, tier: news, url: "https://www.endorlabs.com/blog/rss.xml"}
+  - {name: OX Security, type: rss, tier: news, url: "https://www.ox.security/feed/"}
+  - {name: Cloud Security Alliance Labs, type: rss, tier: news, url: "https://labs.cloudsecurityalliance.org/feed/"}
+  - {name: SafeDep, type: rss, tier: news, url: "https://safedep.io/rss.xml"}
+  - {name: Resecurity, type: rss, tier: news, url: "https://www.resecurity.com/feed"}
