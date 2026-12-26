@@ -43,6 +43,9 @@ def check_pack(pack):
     dt.date.fromisoformat(meta["date"])
     if meta["id"] != pack.name or not pack.name.startswith(meta["date"]) or (pack.parts[-3], pack.parts[-2]) != (y, m):
         err.append("id, date and folder path do not agree")
+    dt.date.fromisoformat(meta["published"])
+    if not meta["date"] <= meta["published"] <= dt.date.today().isoformat():
+        err.append("published must be on or after the threat date and not in the future")
     changes = [c["date"] for c in meta.get("changes", [])]
     if changes != sorted(changes) or any(d < meta["date"] or d > dt.date.today().isoformat() for d in changes):
         err.append("changes must be in date order, on or after the pack date and not in the future")

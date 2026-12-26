@@ -71,7 +71,7 @@ if __name__ == "__main__":
                 results += found
             print(f"{pack.name}: {len(meta['sources'])} links, {sum(map(len, by_source.values()))} IOCs traced to their source")
             for level, msg in results:
-                if meta["date"] < cutoff:
+                if meta["published"] < cutoff:
                     level = "warn"
                 failed |= level == "fail"
                 print(f"  {level}: {msg}")

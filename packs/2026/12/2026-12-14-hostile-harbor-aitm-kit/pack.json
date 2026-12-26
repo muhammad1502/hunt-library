@@ -2,6 +2,7 @@
   "id": "2026-12-14-hostile-harbor-aitm-kit",
   "title": "Hostile Harbor phishing kit adds its own authenticator seconds after a Microsoft 365 sign-in",
   "date": "2026-12-14",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "Active phishing kit tied to more than 2,890 stolen logins, with automated MFA persistence that survives a password reset.",
   "summary": "An adversary-in-the-middle kit relays Microsoft 365 sign-ins through residential proxies, registers a code-only authenticator within seconds and hides mail with dot-named inbox rules. Hunts cover Entra ID, Microsoft 365 and proxy logs.",

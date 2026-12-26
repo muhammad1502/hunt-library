@@ -2,6 +2,7 @@
   "id": "2026-12-25-blindingcan-lazarus-service-stager",
   "title": "Lazarus brings a rewritten BLINDINGCAN backdoor that lives in a Windows service",
   "date": "2026-12-25",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "A quiet Lazarus backdoor used to steal keystrokes and browser passwords, with related loaders on three machines.",
   "summary": "Lazarus runs a rewritten BLINDINGCAN backdoor inside svchost.exe and side-loads tools through signed Microsoft programs. Hunts cover the service, its fake code-page files, the side-loading and the stolen data files.",

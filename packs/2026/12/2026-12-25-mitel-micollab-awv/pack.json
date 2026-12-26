@@ -2,6 +2,7 @@
   "id": "2026-12-25-mitel-micollab-awv",
   "title": "Mitel MiCollab attacks that turn a phone server into a path to Active Directory",
   "date": "2026-12-25",
+  "published": "2026-12-25",
   "severity": "critical",
   "severity_reason": "Eight flaws confirmed as exploited, code execution without a login, and tooling aimed at domain takeover.",
   "summary": "Attackers exploit the conferencing component of Mitel MiCollab, read its stored credentials and use them against domain controllers. Hunts cover the web requests, the server and Active Directory.",

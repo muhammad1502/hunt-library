@@ -109,7 +109,7 @@ def item(m):
 
 def days(packs):
     return "".join(f'<section class="day"><h3>{human(date)}</h3><ul>{"".join(map(item, group))}</ul></section>'
-                   for date, group in groupby(packs, key=lambda p: p["date"]))
+                   for date, group in groupby(packs, key=lambda p: p["published"]))
 
 
 def choices(key, values, everything, label=esc):
@@ -286,7 +286,8 @@ def ticket(pack, m):
 def pack_page(pack, m):
     out, toc = render_readme(pack, m)
     langs = [LANG_NAMES[lang] for lang in LANGS if (pack / f"hunts.{lang}").exists()] + ["Sigma"]
-    updated = f'<span>Updated <time datetime="{m["changes"][-1]["date"]}">{human(m["changes"][-1]["date"])}</time></span>' if m.get("changes") else ""
+    added = f'<span>Added <time datetime="{m["published"]}">{human(m["published"])}</time></span>' if m["published"] != m["date"] else ""
+    updated = added + (f'<span>Updated <time datetime="{m["changes"][-1]["date"]}">{human(m["changes"][-1]["date"])}</time></span>' if m.get("changes") else "")
     body = f"""<main id="main"><div class="wrap intro"><p class="meta">{severity(m)}<time datetime="{m['date']}">{human(m['date'])}</time>{updated}</p>
 <h1>{esc(m['title'])}</h1><p class="lede">{esc(m['severity_reason'])}</p>
 <p class="facts">{m['hunts']} hunts in {esc(', '.join(langs[:-1]))} and {langs[-1]}. {esc(', '.join(m['platforms']))}.</p>
@@ -301,10 +302,16 @@ def pack_page(pack, m):
     return page(f"{m['title']} | {SITE['name']}", body, "../../", m["summary"], "pack", f"packs/{m['id']}/")
 
 
+def newest(m):
+    """Sort key: the day a pack was added, then its threat date, severity and id."""
+    return (m["published"], m["date"], -SEVERITIES.index(m["severity"]), m["id"])
+
+
 def feed(packs):
+    packs = sorted(packs, key=newest, reverse=True)
     stamp = lambda d: format_datetime(dt.datetime.fromisoformat(d).replace(hour=12, tzinfo=dt.timezone.utc))
     items = "".join(f"<item><title>{esc(p['title'])}</title><link>{SITE['url']}packs/{p['id']}/</link><guid>{SITE['url']}packs/{p['id']}/</guid>"
-                    f"<pubDate>{stamp(p['date'])}</pubDate><category>{p['severity']}</category><description>{esc(p['summary'])}</description></item>" for p in packs[:50])
+                    f"<pubDate>{stamp(p['published'])}</pubDate><category>{p['severity']}</category><description>{esc(p['summary'])}</description></item>" for p in packs[:50])
     return (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>{esc(SITE["name"])}</title><link>{SITE["url"]}</link>'
             f'<atom:link href="{SITE["url"]}feed.xml" rel="self" type="application/rss+xml"/><description>{esc(SITE["tagline"])}</description><language>en</language>{items}</channel></rss>\n')
 
@@ -330,7 +337,7 @@ def main():
         m["hunts"] = len(re.findall(r"(?m)^// H\d+: ", (pack / "hunts.esql").read_text()))
         m["iocs"] = len(read_iocs(pack)[1])
         found.append((pack, m))
-    found.sort(key=lambda pm: (pm[1]["date"], -SEVERITIES.index(pm[1]["severity"]), pm[1]["id"]), reverse=True)
+    found.sort(key=lambda pm: newest(pm[1]), reverse=True)
     for pack, m in found:
         dest = OUT / "packs" / m["id"]
         shutil.copytree(pack, dest, ignore=shutil.ignore_patterns("README.md", "tests.json"))
@@ -344,7 +351,7 @@ def main():
         check_buttons(f.relative_to(OUT), f.read_text())
     (OUT / "packs.json").write_text(json.dumps({"updated": STATUS.get("last_success"), "packs": packs}, separators=(",", ":")))
     (OUT / "feed.xml").write_text(feed(packs))
-    last = lambda p: p["changes"][-1]["date"] if p.get("changes") else p["date"]
+    last = lambda p: p["changes"][-1]["date"] if p.get("changes") else p["published"]
     urls = [("", max(map(last, packs)))] + [(f"packs/{p['id']}/", last(p)) for p in packs]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                      + "".join(f"<url><loc>{SITE['url']}{u}</loc><lastmod>{d}</lastmod></url>" for u, d in urls) + "</urlset>\n")

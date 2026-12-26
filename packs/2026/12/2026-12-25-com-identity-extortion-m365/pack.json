@@ -2,6 +2,7 @@
   "id": "2026-12-25-com-identity-extortion-m365",
   "title": "Extortion crews tied to The Com move from one stolen identity into Microsoft 365",
   "date": "2026-12-25",
+  "published": "2026-12-25",
   "severity": "high",
   "severity_reason": "Active multi-brand extortion that needs one stolen session, not malware, to reach a whole tenant's files.",
   "summary": "Crews behind the BlackFile and Helix extortion brands steal a session, add their own MFA device and copy SharePoint and OneDrive files. Hunts cover Entra ID, Microsoft 365, Kerberos and browsers.",

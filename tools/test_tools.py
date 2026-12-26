@@ -1,7 +1,7 @@
 """Self-checks for the parts where a silent mistake would publish something harmful or wrong."""
 import datetime as dt
 
-from build_site import check_buttons
+from build_site import check_buttons, feed
 from collect import covered_by, score, when
 from common import live_indicators, refang, sections
 
@@ -35,4 +35,10 @@ for bad in ['<main><button class="button">A</button><button class="button">B</bu
     except SystemExit:
         continue
     raise AssertionError(bad)
+# The feed puts the pack added last first, even when its threat is older, and dates each item by when it was added.
+packs = [{"id": "2026-12-20-new-threat", "title": "New threat", "date": "2026-12-20", "published": "2026-12-20", "severity": "high", "summary": "s"},
+         {"id": "2026-06-01-old-threat", "title": "Old threat", "date": "2026-06-01", "published": "2026-12-21", "severity": "low", "summary": "s"}]
+xml = feed(packs)
+assert xml.index("<title>Old threat</title>") < xml.index("<title>New threat</title>"), "feed is not sorted by published"
+assert "<pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>" in xml and "packs/2026-06-01-old-threat/</guid>" in xml
 print("ok")

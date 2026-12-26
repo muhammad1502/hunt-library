@@ -3,11 +3,12 @@
   "title": "Hunt pack metadata",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "date", "severity", "severity_reason", "summary", "cves", "malware", "actors", "attack", "sources", "platforms", "tags"],
+  "required": ["id", "title", "date", "published", "severity", "severity_reason", "summary", "cves", "malware", "actors", "attack", "sources", "platforms", "tags"],
   "properties": {
     "id": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}-[a-z0-9]+(-[a-z0-9]+)*$"},
     "title": {"type": "string", "minLength": 10, "maxLength": 110},
     "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "published": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
     "severity": {"enum": ["critical", "high", "medium", "low"]},
     "severity_reason": {"type": "string", "minLength": 10, "maxLength": 200},
     "summary": {"type": "string", "minLength": 40, "maxLength": 300},

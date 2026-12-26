@@ -2,6 +2,7 @@
   "id": "2026-12-09-nemesiis-iis-aspnet",
   "title": "NemesIIS mass exploitation: one web request to code execution on IIS servers running ASP.NET",
   "date": "2026-12-09",
+  "published": "2026-12-26",
   "severity": "critical",
   "severity_reason": "Code execution without a login from one request, thousands of servers hit within days, and follow-on web shells, key theft and ransomware.",
   "summary": "Attackers mass exploit NemesIIS (CVE-2026-142748) in classic ASP.NET on IIS, steal machine keys and drop web shells, miners and ransomware. Hunts cover IIS logs, the IIS worker process, files and published indicators.",

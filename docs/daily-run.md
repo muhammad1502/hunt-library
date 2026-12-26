@@ -34,7 +34,7 @@ When fewer than 3 news stories qualify, fill the day up to 3 packs from [backlog
 
 - Take rows in table order: lowest priority number first, then newest. The priority follows the same order as the list above.
 - A backlog pack follows every rule in steps 4 and 5, like any other pack. Check the list of packs first, because the backlog matches by name only.
-- Date it by the publication date of its main primary source, and put it in the folder for that date.
+- Set `date` to the publication date of its main primary source, and put it in the folder for that date.
 - In the same commit, delete its row from `backlog.md` and lower the count line by one.
 - If a row has nothing to hunt for once you read its sources, do not write a pack. Delete the row, lower the count and note the reason in the commit message.
 
@@ -43,7 +43,7 @@ No qualifying story and an empty backlog means no pack: go to step 6.
 ## 4. Write
 
 - Read the primary sources in full. News is for finding the story, not for citing it.
-- Copy the structure of the newest pack. Write the hunts first, in `hunts.esql` and `hunts.kql`, then `tests.json`, then the text.
+- Copy the structure of the newest pack. Set `published` in `pack.json` to the run date, for news and backlog packs alike. `date` stays the threat date and decides the folder. Write the hunts first, in `hunts.esql` and `hunts.kql`, then `tests.json`, then the text.
 - Run `python tools/sync.py` to place the queries in the README.
 - Every paragraph with a claim links to its source. Every IOC names the source it came from.
 - Queries that compare against IOCs defang the log value and compare it with defanged text.

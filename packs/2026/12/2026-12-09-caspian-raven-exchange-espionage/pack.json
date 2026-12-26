@@ -2,6 +2,7 @@
   "id": "2026-12-09-caspian-raven-exchange-espionage",
   "title": "Caspian Raven: Word template macros, SSH tunnels and Exchange mailbox theft",
   "date": "2026-12-09",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "Likely state-aligned espionage against energy, defense and government networks, with bulk mailbox theft and tunnels that survive reboots.",
   "summary": "Caspian Raven sprays VPN and OWA logins, phishes with a Word macro that persists as a startup template, tunnels out with Plink and cloudflared, and downloads Exchange mailboxes over EWS with stolen NT hashes.",

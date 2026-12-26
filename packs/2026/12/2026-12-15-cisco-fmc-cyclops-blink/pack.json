@@ -2,6 +2,7 @@
   "id": "2026-12-15-cisco-fmc-cyclops-blink",
   "title": "Cisco FMC devices hacked to run a Cyclops Blink variant and tunnel tools",
   "date": "2026-12-15",
+  "published": "2026-12-26",
   "severity": "critical",
   "severity_reason": "Two exploited flaws give root on firewall managers, and a state backdoor uses them to reach the domain.",
   "summary": "Attackers exploit Cisco Secure Firewall Management Center, add accounts, plant a Cyclops Blink variant and run tunnels from cron. Hunts cover the FMC log trace, shell commands, implant files, beacons, tunnels and network reach.",

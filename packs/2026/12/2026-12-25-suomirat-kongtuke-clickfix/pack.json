@@ -2,6 +2,7 @@
   "id": "2026-12-25-suomirat-kongtuke-clickfix",
   "title": "SUOMIRAT, a Rust backdoor with a worm module, spread by KongTuke ClickFix lures",
   "date": "2026-12-25",
+  "published": "2026-12-25",
   "severity": "high",
   "severity_reason": "Active campaign on hacked websites, with a backdoor that can spread over file shares on command.",
   "summary": "Hacked websites trick visitors into pasting a command that installs SUOMIRAT. Hunts cover the pasted command, the renamed loader, dropped files, the Run key and the generated domains.",

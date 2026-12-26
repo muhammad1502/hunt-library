@@ -2,6 +2,7 @@
   "id": "2026-12-09-drupal-module-webshell-m365-aitm",
   "title": "Drupal module web shell that turns a victim's own site into a Microsoft 365 phishing relay",
   "date": "2026-12-09",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "A stolen Drupal admin login gave shell access, cloud credentials and an internal tunnel, and the site itself became a phishing page.",
   "summary": "An attacker logged in to Drupal as an administrator, installed a fake module with a web shell, then hunted for secrets and planted a Microsoft 365 sign-in relay on the site. Hunts cover web logs, the web worker and the files it wrote.",

@@ -2,6 +2,7 @@
   "id": "2026-12-16-lorem-ipsum-loader",
   "title": "Lorem Ipsum loader: a signed program, a patched DLL and commands hidden in bitmaps",
   "date": "2026-12-16",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "Loader kit linked to a ransomware group, with stolen credentials, a tunnel into the network and lateral movement in two hours.",
   "summary": "A ClickFix lure installs a signed program that loads a patched DLL. The loader takes commands from bitmap images and the operator steals registry hives. Hunts cover the sideloading, the bitmap channel, persistence and follow-up.",

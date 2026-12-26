@@ -19,7 +19,7 @@ The daily run follows [docs/daily-run.md](docs/daily-run.md).
 
 ## Layout
 
-- `packs/YYYY/MM/YYYY-MM-DD-<slug>/`: `README.md`, `hunts.esql`, `hunts.kql`, `sigma/*.yml`, `iocs.csv`, `pack.json`, `tests.json`
+- `packs/YYYY/MM/YYYY-MM-DD-<slug>/` (by threat date, the `date` in `pack.json`; `published` is the day the pack was added to the library): `README.md`, `hunts.esql`, `hunts.kql`, `sigma/*.yml`, `iocs.csv`, `pack.json`, `tests.json`
 - `hunts.*` files hold the queries. `python tools/sync.py` copies them into the README, so never edit a query there.
 - `schema/`: pack schema, ATT&CK names, ECS and integration fields. `sources.yml`: feeds. `site.yml`: site name and text.
 - `tools/`: collect, check, test, release, build. `site/`: styles and script.

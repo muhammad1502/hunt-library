@@ -2,6 +2,7 @@
   "id": "2026-12-08-quickbooks-support-scam-logmein",
   "title": "QuickBooks tech support scam hides an attacker account in QuickBooks Online",
   "date": "2026-12-08",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "A phone scam ends in a SYSTEM remote session and a hidden QuickBooks Online user that outlives a rebuild of the computer.",
   "summary": "A caller posing as QuickBooks support gets a LogMeIn Rescue session, drops a fake billing app and a Chrome extension that hides the attacker's QuickBooks Online user. Hunts cover the remote session, the toolkit and its backend.",

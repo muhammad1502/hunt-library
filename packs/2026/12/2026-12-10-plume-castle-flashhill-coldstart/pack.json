@@ -2,6 +2,7 @@
   "id": "2026-12-10-plume-castle-flashhill-coldstart",
   "title": "PLUME CASTLE: NetScaler bootkit, SharePoint zero-day and a memory-only framework on IIS",
   "date": "2026-12-10",
+  "published": "2026-12-26",
   "severity": "critical",
   "severity_reason": "Espionage group with a SharePoint zero-day, a NetScaler bootkit that survives firmware upgrades, and implants that live only in memory.",
   "summary": "A suspected PRC-nexus espionage group plants a bootkit on NetScaler gateways and runs a memory-only framework inside IIS and WinRM. Hunts cover NetScaler config and files, SharePoint exploit requests, ASP.NET key theft and lateral movement.",

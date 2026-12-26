@@ -2,6 +2,7 @@
   "id": "2026-12-14-crushftp-inc-ransomware",
   "title": "CrushFTP exploit leads to data theft with Restic and INC ransomware",
   "date": "2026-12-14",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "A known exploited CrushFTP flaw gave admin access without a login and ended in domain-wide INC ransomware after data theft.",
   "summary": "An INC ransomware actor exploited CVE-2025-54309 in CrushFTP, ran SimpleHelp through it, stole credentials, moved over RDP with Pass-the-Hash, copied data to Wasabi with a renamed Restic and encrypted servers.",

@@ -2,6 +2,7 @@
   "id": "2026-12-16-randreaper-uefi-wiper",
   "title": "RandReaper: a UEFI wiper used against an Israeli manufacturer",
   "date": "2026-12-16",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "Destructive wiper deployed on multiple machines in one company that tries to replace the Windows boot loader and wipes every disk.",
   "summary": "ESET found RandReaper, a Rust wiper and installer that try to replace Windows boot files on the EFI System Partition and overwrite disks. Hunts cover the installer, stray .efi files, boot file writes and the wallpaper it sets.",

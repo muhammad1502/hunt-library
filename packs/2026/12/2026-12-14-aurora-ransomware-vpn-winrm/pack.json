@@ -2,6 +2,7 @@
   "id": "2026-12-14-aurora-ransomware-vpn-winrm",
   "title": "Aurora ransomware: VPN access, a reverse tunnel, WinRM and RDP, then encrypted shares",
   "date": "2026-12-14",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "Ransomware delivered through a VPN login with valid accounts, with network shares encrypted from one host.",
   "summary": "An Aurora affiliate got in through the VPN, kept access with a reverse tunnel, moved with WinRM and RDP, and encrypted network shares from one host. Hunts cover VPN logs, endpoints, Windows logons and file servers.",

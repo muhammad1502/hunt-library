@@ -2,6 +2,7 @@
   "id": "2026-12-10-phantompulse-obsidian-blockchain-c2",
   "title": "PHANTOMPULSE: Obsidian plugin delivery, blockchain C2 and PowerShell without powershell.exe",
   "date": "2026-12-10",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "Active backdoor aimed at finance and crypto staff, with C2 that survives takedowns and PowerShell that hides in its own process.",
   "summary": "A shared Obsidian vault runs a plugin that installs the PHANTOMPULSE backdoor. The new build reads its C2 from Blockscout and runs PowerShell in process. Hunts cover the plugin, the explorer lookups, the PSBridge files and the scheduled tasks.",

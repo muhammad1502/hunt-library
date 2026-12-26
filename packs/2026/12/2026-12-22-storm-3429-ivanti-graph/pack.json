@@ -2,6 +2,7 @@
   "id": "2026-12-22-storm-3429-ivanti-graph",
   "title": "Storm-3429 signs in with stolen Ivanti integration secrets to map tenants and search Microsoft 365 mail",
   "date": "2026-12-22",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "Active automated campaign across many tenants that needs no user sign-in or MFA and reads mailboxes for passwords.",
   "summary": "Storm-3429 uses client secrets that organizations stored in Ivanti ITSM to sign in as their own Entra ID apps, map the tenant through Microsoft Graph, search mail for credentials and add new app secrets. Hunts cover Entra ID, Graph, Exchange and Azure logs.",

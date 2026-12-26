@@ -2,6 +2,7 @@
   "id": "2026-12-25-anacron-debian-backdoor",
   "title": "Backdoor in the Debian anacron package that runs a hidden payload as root",
   "date": "2026-12-25",
+  "published": "2026-12-26",
   "severity": "medium",
   "severity_reason": "Root code execution shipped by default in Ubuntu 26.10 Desktop, but it needs local access and a payload only its author has.",
   "summary": "A change to the Debian anacron package in December 2025 lets one secret 4 KB payload run as root. Hunts find affected hosts, the trigger file and jobs that anacron should not start.",

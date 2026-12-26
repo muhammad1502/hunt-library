@@ -182,7 +182,7 @@ if (list) {
   const draw = () => {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean), active = words.length > 0 || KEYS.some(value);
     const hits = packs.filter(p => words.every(w => p.text.includes(w)) && KEYS.every(k => !value(k) || [].concat(p[k]).includes(value(k))));
-    const groups = Object.groupBy ? Object.groupBy(hits.slice(0, shown), p => p.date) : hits.slice(0, shown).reduce((g, p) => ((g[p.date] ||= []).push(p), g), {});
+    const groups = Object.groupBy ? Object.groupBy(hits.slice(0, shown), p => p.published) : hits.slice(0, shown).reduce((g, p) => ((g[p.published] ||= []).push(p), g), {});
     list.replaceChildren(...Object.entries(groups).map(([d, ps]) => el('section', 'day', el('h3', '', day(d)), el('ul', '', ...ps.map(item)))));
     if (!hits.length) list.append(el('p', 'none', 'No pack matches. Clear the filters or try another word.'));
     $('#heading').textContent = active ? `${hits.length} matching ${hits.length === 1 ? 'pack' : 'packs'}` : 'All packs';

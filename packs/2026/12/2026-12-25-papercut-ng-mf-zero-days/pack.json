@@ -2,6 +2,7 @@
   "id": "2026-12-25-papercut-ng-mf-zero-days",
   "title": "PaperCut NG/MF servers attacked again through flaws with no fix yet",
   "date": "2026-12-25",
+  "published": "2026-12-26",
   "severity": "critical",
   "severity_reason": "Flaws under attack with no fix until 28 December, and the August attacks on the same product reached domain admin.",
   "summary": "PaperCut warns of targeted attacks on internet-facing NG/MF servers before a fix exists. Hunts cover its published signs of compromise and what attackers did on PaperCut servers in August and September.",

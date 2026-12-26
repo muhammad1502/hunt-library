@@ -2,6 +2,7 @@
   "id": "2026-12-03-device-code-phishing-rogue-entra-devices",
   "title": "Device code phishing that plants rogue Entra ID devices on Microsoft 365 accounts",
   "date": "2026-12-03",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "Active campaign with hundreds of rogue devices, and the access survives a password reset until the device is deleted.",
   "summary": "Phished device codes give an attacker tokens, then a script registers a Windows device named MH- plus 16 hex characters to keep access. Hunts cover Entra ID sign-in and audit logs.",

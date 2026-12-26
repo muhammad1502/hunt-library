@@ -2,6 +2,7 @@
   "id": "2026-12-14-serdia-updater-supply-chain",
   "title": "DEUTZ SerDia updater hijacked to plant a credential stealer on over a thousand devices",
   "date": "2026-12-14",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "A trusted updater delivered a credential stealer to over a thousand devices in hundreds of organizations.",
   "summary": "Attackers breached the update host of the DEUTZ SerDia diagnostic software and pushed scripts that steal and upload credentials. Hunts cover the updater writes, Startup execution, credential discovery, staging, uploads and published indicators.",

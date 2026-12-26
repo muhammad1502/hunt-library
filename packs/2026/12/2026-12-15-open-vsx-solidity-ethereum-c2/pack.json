@@ -2,6 +2,7 @@
   "id": "2026-12-15-open-vsx-solidity-ethereum-c2",
   "title": "Fake Solidity extensions on Open VSX that read their payload address from Ethereum",
   "date": "2026-12-15",
+  "published": "2026-12-26",
   "severity": "high",
   "severity_reason": "A Trojan loaded in memory on developer machines, with persistence on Windows, macOS and Linux and a payload address that cannot be taken down.",
   "summary": "Sixteen typosquatted Solidity extensions on Open VSX planted persistence, read a payload URL from an Ethereum smart contract and loaded a .NET Trojan hidden in a JPEG. Hunts cover editors, Run keys, script hosts, RPC lookups and downloads.",
