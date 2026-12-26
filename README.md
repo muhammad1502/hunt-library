@@ -44,6 +44,10 @@ python tools/build_site.py
 python -m http.server -d _site
 ```
 
+## Acknowledgements
+
+Thanks to [HuntPack](https://github.com/slapopotamus/HuntPack) by slapopotamus. Its source list, threat list and pack layout shaped this library. See [NOTICE](NOTICE).
+
 ## License
 
 Pack content is under [CC BY 4.0](LICENSE-CONTENT). Code in `tools/`, `site/` and `.github/`, and all queries and Sigma rules, are under the [MIT license](LICENSE). See [NOTICE](NOTICE) for third-party data and fonts.
