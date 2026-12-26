@@ -1,0 +1,533 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "race condition request pairs from a Python client",
+    "events": [
+     {
+      "_index": "logs-suricata.eve-*",
+      "source.ip": "@refang:185.196.8[.]195",
+      "destination.ip": "10.0.5.20",
+      "destination.port": 9090,
+      "http.request.method": "POST",
+      "url.path": "/WebInterface/function/",
+      "user_agent.original": "python-requests/2.31.0",
+      "_repeat": 4
+     }
+    ]
+   },
+   {
+    "name": "long burst from one address",
+    "events": [
+     {
+      "_index": "logs-suricata.eve-*",
+      "source.ip": "198.51.100.7",
+      "destination.ip": "10.0.5.20",
+      "destination.port": 9090,
+      "http.request.method": "POST",
+      "url.path": "/WebInterface/function/",
+      "user_agent.original": "python-requests/2.28.1",
+      "_repeat": 40
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "partner uses the web interface in a browser",
+    "events": [
+     {
+      "_index": "logs-suricata.eve-*",
+      "source.ip": "198.51.100.20",
+      "destination.ip": "10.0.5.20",
+      "destination.port": 9090,
+      "http.request.method": "POST",
+      "url.path": "/WebInterface/function/",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/128.0",
+      "_repeat": 12
+     }
+    ]
+   },
+   {
+    "name": "internal API script",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-suricata.eve-*",
+      "source.ip": "10.0.8.4",
+      "destination.ip": "10.0.5.20",
+      "destination.port": 9090,
+      "http.request.method": "POST",
+      "url.path": "/WebInterface/function/",
+      "user_agent.original": "python-requests/2.31.0",
+      "_repeat": 6
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "CrushFTP runs the renamed SimpleHelp installer",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "SYSTEM",
+      "process.name": "magick.exe",
+      "process.executable": "C:\\Program Files\\ImageMagick-6.5.0-Q16\\magick.exe",
+      "process.command_line": "\"C:\\Program Files\\ImageMagick-6.5.0-Q16\\magick.exe\"",
+      "process.parent.name": "java.exe",
+      "process.parent.executable": "C:\\CrushFTP11\\jre\\bin\\java.exe",
+      "process.parent.command_line": "\"C:\\CrushFTP11\\jre\\bin\\java.exe\" -Xmx512M -jar plugins\\lib\\CrushFTPJarProxy.jar -d"
+     }
+    ]
+   },
+   {
+    "name": "CrushFTP starts a shell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "SYSTEM",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "cmd.exe /c whoami",
+      "process.parent.name": "java.exe",
+      "process.parent.executable": "C:\\CrushFTP11\\jre\\bin\\java.exe",
+      "process.parent.command_line": "\"C:\\CrushFTP11\\jre\\bin\\java.exe\" -Xmx512M -jar plugins\\lib\\CrushFTPJarProxy.jar -d"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "CrushFTP restarts its own Java process",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "SYSTEM",
+      "process.name": "java.exe",
+      "process.executable": "C:\\CrushFTP11\\jre\\bin\\java.exe",
+      "process.command_line": "\"C:\\CrushFTP11\\jre\\bin\\java.exe\" -Xmx512M -jar plugins\\lib\\CrushFTPJarProxy.jar -d",
+      "process.parent.name": "java.exe",
+      "process.parent.executable": "C:\\CrushFTP11\\jre\\bin\\java.exe",
+      "process.parent.command_line": "\"C:\\CrushFTP11\\jre\\bin\\java.exe\" -Xmx512M -jar plugins\\lib\\CrushFTPJarProxy.jar -d"
+     }
+    ]
+   },
+   {
+    "name": "another Java application starts a shell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "SYSTEM",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "cmd.exe /c dir",
+      "process.parent.name": "java.exe",
+      "process.parent.executable": "C:\\Program Files\\Tomcat\\bin\\java.exe",
+      "process.parent.command_line": "java -jar tomcat.jar"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "SimpleHelp offline installer from PerfLogs",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "SYSTEM",
+      "process.name": "desk.exe",
+      "process.executable": "C:\\PerfLogs\\desk.exe",
+      "process.command_line": "C:\\PerfLogs\\desk.exe",
+      "process.parent.name": "magick.exe",
+      "process.parent.executable": "C:\\Program Files\\ImageMagick-6.5.0-Q16\\magick.exe"
+     }
+    ]
+   },
+   {
+    "name": "network scanner started from Explorer",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "admin",
+      "process.name": "netscan.exe",
+      "process.executable": "C:\\Users\\admin\\Downloads\\netscan\\netscan.exe",
+      "process.command_line": "\"C:\\Users\\admin\\Downloads\\netscan\\netscan.exe\"",
+      "process.parent.name": "explorer.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "user converts an image",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "ana",
+      "process.name": "magick.exe",
+      "process.executable": "C:\\Program Files\\ImageMagick-7.1.1-Q16\\magick.exe",
+      "process.command_line": "magick.exe a.png a.jpg",
+      "process.parent.name": "explorer.exe"
+     }
+    ]
+   },
+   {
+    "name": "user opens Notepad",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "ana",
+      "process.name": "notepad.exe",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe",
+      "process.command_line": "notepad.exe",
+      "process.parent.name": "explorer.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "Mimikatz batch, then RDP with a hash",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "admin",
+      "process.name": "mimikatz.exe",
+      "process.executable": "C:\\Users\\admin\\Downloads\\Mimikatz\\mimikatz.exe",
+      "process.command_line": "mimikatz.exe \"privilege::debug\" \"sekurlsa::logonPasswords\" \"token::elevate\" \"lsadump::sam\" exit",
+      "process.parent.name": "cmd.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "admin",
+      "process.name": "mstsc.exe",
+      "process.executable": "C:\\Windows\\System32\\mstsc.exe",
+      "process.command_line": "mstsc.exe /restrictedadmin",
+      "process.parent.name": "mimikatz.exe"
+     }
+    ]
+   },
+   {
+    "name": "Chrome logins copied over WMI",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws2",
+      "user.name": "SYSTEM",
+      "process.name": "esentutl.exe",
+      "process.executable": "C:\\Windows\\System32\\esentutl.exe",
+      "process.command_line": "esentutl.exe /y \"C:\\Users\\bob\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Login Data\" /d C:\\Windows\\Temp\\ld.db",
+      "process.parent.name": "WmiPrvSE.exe"
+     }
+    ]
+   },
+   {
+    "name": "PsExec sets Restricted Admin with PowerShell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "fs1",
+      "user.name": "SYSTEM",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "process.command_line": "powershell.exe Set-ItemProperty -Path HKLM:\\System\\CurrentControlSet\\Control\\Lsa -Name DisableRestrictedAdmin -Value 0",
+      "process.parent.name": "PSEXESVC.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "database backup and normal RDP",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "SYSTEM",
+      "process.name": "esentutl.exe",
+      "process.executable": "C:\\Windows\\System32\\esentutl.exe",
+      "process.command_line": "esentutl.exe /y D:\\data\\app.edb /d E:\\backup\\app.edb",
+      "process.parent.name": "cmd.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "user.name": "ana",
+      "process.name": "mstsc.exe",
+      "process.executable": "C:\\Windows\\System32\\mstsc.exe",
+      "process.command_line": "mstsc.exe /v:server1",
+      "process.parent.name": "explorer.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "Restricted Admin turned on",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "fs1",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "registry.path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\DisableRestrictedAdmin",
+      "registry.value": "DisableRestrictedAdmin",
+      "registry.data.strings": [
+       "0"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "SimpleHelp entry hidden and its update URL replaced",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ftp01",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "registry.path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Remote Access\\SystemComponent",
+      "registry.value": "SystemComponent",
+      "registry.data.strings": [
+       "1"
+      ]
+     },
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ftp01",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "registry.path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Remote Access\\URLUpdateInfo",
+      "registry.value": "URLUpdateInfo",
+      "registry.data.strings": [
+       "https://www.example.test"
+      ]
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "Restricted Admin turned off",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "fs1",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "registry.path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\DisableRestrictedAdmin",
+      "registry.value": "DisableRestrictedAdmin",
+      "registry.data.strings": [
+       "1"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "installer writes its uninstall entry",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ws1",
+      "process.name": "msiexec.exe",
+      "process.executable": "C:\\Windows\\System32\\msiexec.exe",
+      "registry.path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{1234}\\SystemComponent",
+      "registry.value": "SystemComponent",
+      "registry.data.strings": [
+       "1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "renamed Restic backs up a file list to Wasabi",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "fs1",
+      "user.name": "SYSTEM",
+      "process.name": "winupdate.exe",
+      "process.executable": "c:\\windows\\system32\\winupdate.exe",
+      "process.command_line": "c:\\windows\\system32\\winupdate.exe backup --files-from C:\\Users\\Public\\Documents\\new.txt",
+      "process.parent.name": "powershell.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "fs1",
+      "process.name": "winupdate.exe",
+      "process.executable": "c:\\windows\\system32\\winupdate.exe",
+      "file.path": "C:\\Windows\\Temp\\restic-temp-pack-123456789"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "fs1",
+      "process.name": "winupdate.exe",
+      "process.executable": "c:\\windows\\system32\\winupdate.exe",
+      "dns.question.name": "@refang:s3.wasabisys[.]com"
+     }
+    ]
+   },
+   {
+    "name": "Recovery Diagnostics task",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "fs1",
+      "user.name": "SYSTEM",
+      "process.name": "schtasks.exe",
+      "process.executable": "C:\\Windows\\System32\\schtasks.exe",
+      "process.command_line": "schtasks /create /sc once /tn \"Recovery Diagnostics\" /tr \"powershell.exe -file C:\\Users\\Public\\Documents\\new.ps1\" /st 10:12 /ru system",
+      "process.parent.name": "powershell.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "approved Restic job",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "bk1",
+      "user.name": "SYSTEM",
+      "process.name": "restic.exe",
+      "process.executable": "C:\\Program Files\\restic\\restic.exe",
+      "process.command_line": "C:\\Program Files\\restic\\restic.exe backup --files-from D:\\jobs\\list.txt",
+      "process.parent.name": "svc.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "bk1",
+      "process.name": "restic.exe",
+      "process.executable": "C:\\Program Files\\restic\\restic.exe",
+      "file.path": "C:\\Windows\\Temp\\restic-temp-pack-987654321"
+     }
+    ]
+   },
+   {
+    "name": "user opens Wasabi in a browser",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "ws1",
+      "process.name": "chrome.exe",
+      "process.executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "dns.question.name": "@refang:console.wasabisys[.]com"
+     }
+    ]
+   }
+  ]
+ },
+ "H7": {
+  "hit": [
+   {
+    "name": "ransom notes written across folders",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "_repeat": 3,
+      "host.name": "bk1",
+      "process.name": "win.exe",
+      "process.executable": "C:\\Users\\Public\\win.exe",
+      "file.name": "INC-README.txt",
+      "file.path": "D:\\Share\\dept{n}\\INC-README.txt"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "developer build writes include files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "_repeat": 30,
+      "host.name": "dev1",
+      "process.name": "devenv.exe",
+      "process.executable": "C:\\VS\\devenv.exe",
+      "file.name": "part{n}.inc",
+      "file.extension": "inc",
+      "file.path": "C:\\src\\include\\part{n}.inc"
+     }
+    ]
+   },
+   {
+    "name": "ordinary readme",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "process.name": "explorer.exe",
+      "process.executable": "C:\\Windows\\explorer.exe",
+      "file.name": "README.txt",
+      "file.path": "C:\\Users\\ana\\README.txt"
+     }
+    ]
+   }
+  ]
+ },
+ "H8": {
+  "hit": [
+   {
+    "name": "connection to the SimpleHelp server",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "ftp01",
+      "source.ip": "10.0.5.20",
+      "destination.ip": "@refang:146.70.41[.]131",
+      "destination.port": 80
+     }
+    ]
+   },
+   {
+    "name": "renamed installer by MD5",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ftp01",
+      "process.name": "magick.exe",
+      "process.hash.md5": "a90e6fa01a309d6dc5dfc37b3ef5edfe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "a different address in the same range",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "ftp01",
+      "source.ip": "10.0.5.20",
+      "destination.ip": "@refang:146.70.41[.]13",
+      "destination.port": 80
+     }
+    ]
+   }
+  ]
+ }
+}

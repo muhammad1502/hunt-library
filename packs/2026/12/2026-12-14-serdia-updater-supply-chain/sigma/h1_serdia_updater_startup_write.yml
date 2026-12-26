@@ -1,0 +1,28 @@
+title: SerDia Updater Writes To A Startup Folder
+id: 66c6bddd-9b92-4051-aa83-b61f31c33599
+status: experimental
+description: Detects the DEUTZ SerDia updater writing files to the all-users Startup folder, the machine startup scripts folder or a zz-numbered ProgramData folder, as in the December 2026 supply chain attack.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.initial-access
+  - attack.t1195.002
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection_updater:
+    Image|endswith: '\DeutzUpdateTool.exe'
+  selection_target:
+    TargetFilename|contains:
+      - '\Start Menu\Programs\Startup\'
+      - '\GroupPolicy\Machine\Scripts\Startup\'
+      - '\ProgramData\zz'
+  condition: all of selection_*
+falsepositives:
+  - Unknown. A clean updater has no known reason to write to these folders
+level: high

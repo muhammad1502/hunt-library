@@ -1,0 +1,11 @@
+// H1: Ivanti integration signs in from a scripted client or a new address
+azure.signinlogs.properties.app_display_name : *Ivanti* and service.name : * and not user.name : * and user_agent.original : (python-requests* or Python-urllib* or curl*)
+
+// H4: Mailbox searched for credentials, then messages fetched by ID
+http.request.method : "GET" and url.path : *messages* and url.query : *search* and url.query : (*password* or *passwd* or *secret* or *vpn*)
+
+// H5: Application adds a secret or certificate to an application
+(azure.auditlogs.operation_name : "Add service principal credentials" or azure.auditlogs.operation_name : Update*Certificates*) and not azure.auditlogs.properties.initiated_by.user.userPrincipalName : *
+
+// H7: Storage keys, AKS admin credentials or Key Vault listing from one address
+event.action : (*LISTKEYS* or *listKeys* or *LISTCLUSTERADMINCREDENTIAL* or *listClusterAdminCredential* or SecretList or KeyList or CertificateList)

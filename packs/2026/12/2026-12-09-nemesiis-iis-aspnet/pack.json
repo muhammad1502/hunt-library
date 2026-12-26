@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-09-nemesiis-iis-aspnet",
+  "title": "NemesIIS mass exploitation: one web request to code execution on IIS servers running ASP.NET",
+  "date": "2026-12-09",
+  "severity": "critical",
+  "severity_reason": "Code execution without a login from one request, thousands of servers hit within days, and follow-on web shells, key theft and ransomware.",
+  "summary": "Attackers mass exploit NemesIIS (CVE-2026-142748) in classic ASP.NET on IIS, steal machine keys and drop web shells, miners and ransomware. Hunts cover IIS logs, the IIS worker process, files and published indicators.",
+  "cves": ["CVE-2026-142748", "CVE-2026-145705", "CVE-2026-105519"],
+  "malware": ["Sorry ransomware", "FinalNimAgent", "TDGate", "NemesIIS Autohunt", "NukeRAT", "GodPotato", "XMRig"],
+  "actors": ["Evasive Panda", "RubySerpent"],
+  "attack": ["T1190", "T1505.003", "T1059.003", "T1059.001", "T1033", "T1082", "T1552.001", "T1552.005", "T1003.002", "T1105", "T1068", "T1127.001", "T1620", "T1053.005", "T1685", "T1496.001", "T1486"],
+  "sources": [
+    {"title": "When the web shell never lands: Detecting NemesIIS and iis2bleed", "publisher": "Elastic Security Labs", "url": "https://www.elastic.co/security-labs/threat-command/nemesiis-iis2bleed-detection", "published": "2026-12-09", "tier": "primary"},
+    {"title": "Beyond the exploit: Hunting NemesIIS post-exploitation in the wild", "publisher": "Elastic Security Labs", "url": "https://www.elastic.co/security-labs/threat-command/nemesiis-post-exploitation-hunting-iis", "published": "2026-12-10", "tier": "primary"},
+    {"title": "Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET", "publisher": "Huntress", "url": "https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet", "published": "2026-12-09", "tier": "primary"},
+    {"title": ".NET Framework Remote Code Execution Vulnerability CVE-2026-142748", "publisher": "Microsoft", "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748", "published": "2026-12-08", "tier": "primary"},
+    {"title": "CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)", "publisher": "Cisco Talos", "url": "https://blog.talosintelligence.com/cve-2026-142748-nemesiis-exploitation/", "published": "2026-12-10", "tier": "primary"},
+    {"title": "NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited", "publisher": "Unit 42", "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/", "published": "2026-12-11", "tier": "primary"},
+    {"title": "One Exploit, Many Actors: Inside the First 34 Hours of CVE-2026-142748 Attacks on IIS", "publisher": "Check Point Research", "url": "https://research.checkpoint.com/2026/one-exploit-many-actors-inside-the-first-34-hours-of-cve-2026-142748-attacks-on-iis/", "published": "2026-12-16", "tier": "primary"},
+    {"title": "IIS servers under siege: Inside a week of mass NemesIIS exploitation", "publisher": "ESET", "url": "https://www.eset.com/blog/en/research/iis-servers-siege-week-nemesiis-exploitation/", "published": "2026-12-16", "tier": "primary"},
+    {"title": "The NemesIIS case that wasn't: how a hands-on intruder hid among the exploiters", "publisher": "Sophos", "url": "https://www.sophos.com/en-us/blog/the-nemesiis-case-that-wasnt", "published": "2026-12-18", "tier": "primary"}
+  ],
+  "platforms": ["Windows", "Network"],
+  "tags": ["exploited-vulnerability", "iis", "aspnet", "web-shell", "ransomware", "cryptomining", "credential-theft"]
+}

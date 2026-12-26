@@ -1,0 +1,25 @@
+title: POST To SharePoint AddGallery Or ToolPane Page
+id: 883a7341-b4bd-40b1-8fbf-499833ea25cd
+status: experimental
+description: Detects POST requests to the SharePoint AddGallery.aspx and ToolPane.aspx pages that PLUME CASTLE used to exploit CVE-2026-56164 and load COLDSTART into memory.
+references:
+  - https://cloud.google.com/blog/topics/threat-intelligence/from-edge-appliances-to-fileless-windows-residency-plume-castle-deploys-flashhill-bootkit-and-coldstart-memory-only-framework/
+  - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-56164
+author: Muhammad Abdullah
+date: 2026-12-10
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cve.2026-56164
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: 'POST'
+    cs-uri-stem|endswith:
+      - '/_layouts/15/AddGallery.aspx'
+      - '/_layouts/15/ToolPane.aspx'
+  condition: selection
+falsepositives:
+  - Site owners editing web parts or galleries while signed in
+level: medium

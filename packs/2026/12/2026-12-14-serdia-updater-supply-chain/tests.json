@@ -1,0 +1,467 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "updater drops a script, launcher and shortcut in Startup",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\zz9911v10.vbs",
+      "file.name": "zz9911v10.vbs",
+      "process.name": "DeutzUpdateTool.exe",
+      "process.executable": "C:\\Program Files (x86)\\Sontheim\\DeutzUpdateTool\\DeutzUpdateTool.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\zz9911.lnk",
+      "file.name": "zz9911.lnk",
+      "process.name": "DeutzUpdateTool.exe",
+      "process.executable": "C:\\Program Files (x86)\\Sontheim\\DeutzUpdateTool\\DeutzUpdateTool.exe"
+     }
+    ]
+   },
+   {
+    "name": "updater drops a script in the machine startup scripts folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\Windows\\SysWOW64\\GroupPolicy\\Machine\\Scripts\\Startup\\zz9911gpo.vbs",
+      "file.name": "zz9911gpo.vbs",
+      "process.name": "DeutzUpdateTool.exe",
+      "process.executable": "C:\\Program Files (x86)\\Sontheim\\DeutzUpdateTool\\DeutzUpdateTool.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "updater refreshes its own files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\Program Files (x86)\\Sontheim\\DeutzUpdateTool\\local.config.xmc",
+      "file.name": "local.config.xmc",
+      "process.name": "DeutzUpdateTool.exe",
+      "process.executable": "C:\\Program Files (x86)\\Sontheim\\DeutzUpdateTool\\DeutzUpdateTool.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\Program Files (x86)\\Sontheim\\SerDia\\SerDia.exe",
+      "file.name": "SerDia.exe",
+      "process.name": "DeutzUpdateTool.exe",
+      "process.executable": "C:\\Program Files (x86)\\Sontheim\\DeutzUpdateTool\\DeutzUpdateTool.exe"
+     }
+    ]
+   },
+   {
+    "name": "installer adds a normal Startup shortcut",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Teams.lnk",
+      "file.name": "Teams.lnk",
+      "process.name": "msiexec.exe",
+      "process.executable": "C:\\Windows\\System32\\msiexec.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "launcher starts hidden PowerShell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "process.command_line": "powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\zz9911.ps1\"",
+      "process.parent.name": "wscript.exe",
+      "process.parent.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     }
+    ]
+   },
+   {
+    "name": "script runs the DLL helper",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "rundll32.exe",
+      "process.executable": "C:\\Windows\\System32\\rundll32.exe",
+      "process.command_line": "\"rundll32.exe\" \"C:\\ProgramData\\zz9911probe\\zzd64.dll\", Run",
+      "process.parent.name": "wscript.exe",
+      "process.parent.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     }
+    ]
+   },
+   {
+    "name": "updater starts a script host",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "wscript.exe",
+      "process.executable": "C:\\Windows\\SysWOW64\\wscript.exe",
+      "process.command_line": "wscript.exe C:\\ProgramData\\Example\\update.vbs",
+      "process.parent.name": "DeutzUpdateTool.exe",
+      "process.parent.executable": "C:\\Program Files (x86)\\Sontheim\\DeutzUpdateTool\\DeutzUpdateTool.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "logon script and normal PowerShell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "wscript.exe",
+      "process.executable": "C:\\Windows\\SysWOW64\\wscript.exe",
+      "process.command_line": "\"C:\\Windows\\System32\\WScript.exe\" \"C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\map-drives.vbs\"",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "powershell.exe",
+      "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "process.command_line": "powershell.exe -NoProfile -File C:\\Scripts\\inventory.ps1",
+      "process.parent.name": "wscript.exe",
+      "process.parent.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "rundll32.exe",
+      "process.executable": "C:\\Windows\\System32\\rundll32.exe",
+      "process.command_line": "rundll32.exe shell32.dll,Control_RunDLL",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "script host reads PuTTY sessions and saved credentials",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "cmd.exe /c reg query HKCU\\Software\\SimonTatham\\PuTTY\\Sessions /s",
+      "process.parent.name": "wscript.exe",
+      "process.parent.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "cmdkey.exe",
+      "process.executable": "C:\\Windows\\System32\\cmdkey.exe",
+      "process.command_line": "cmdkey /list",
+      "process.parent.name": "wscript.exe",
+      "process.parent.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "cmd.exe /c whoami /all",
+      "process.parent.name": "wscript.exe",
+      "process.parent.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     }
+    ]
+   },
+   {
+    "name": "Wi-Fi keys in clear text",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "cmd.exe /c netsh wlan show profile name=office key=clear",
+      "process.parent.name": "wscript.exe",
+      "process.parent.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "logon script maps drives and checks the network",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "cmd.exe /c net use S: \\\\files\\share",
+      "process.parent.name": "wscript.exe",
+      "process.parent.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "cmd.exe /c ipconfig /all",
+      "process.parent.name": "wscript.exe",
+      "process.parent.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     }
+    ]
+   },
+   {
+    "name": "admin lists credentials from a shell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "diag1",
+      "user.name": "tech",
+      "process.name": "cmdkey.exe",
+      "process.executable": "C:\\Windows\\System32\\cmdkey.exe",
+      "process.command_line": "cmdkey /list",
+      "process.parent.name": "cmd.exe",
+      "process.parent.executable": "C:\\Windows\\System32\\cmd.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "files staged in the probe folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\ProgramData\\zz9911probe\\DIAG1_tech\\sys.txt",
+      "file.name": "sys.txt",
+      "process.name": "wscript.exe",
+      "process.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     }
+    ]
+   },
+   {
+    "name": "literal folder name from the beacon bug",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\ProgramData\\zz_$COMPUTERNAME_$USERNAME\\Login Data",
+      "file.name": "Login Data",
+      "process.name": "wscript.exe",
+      "process.executable": "C:\\Windows\\SysWOW64\\wscript.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "browser writes its own credential file",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\Users\\tech\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Login Data",
+      "file.name": "Login Data",
+      "process.name": "msedge.exe",
+      "process.executable": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+     }
+    ]
+   },
+   {
+    "name": "software writes to its ProgramData folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "diag1",
+      "event.action": "creation",
+      "file.path": "C:\\ProgramData\\Puzzle\\keys.txt",
+      "file.name": "keys.txt",
+      "process.name": "puzzle.exe",
+      "process.executable": "C:\\Program Files\\Puzzle\\puzzle.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "chunked file upload to the collector",
+    "events": [
+     {
+      "_index": "logs-zscaler_zia.web-*",
+      "source.ip": "10.20.0.15",
+      "http.request.method": "POST",
+      "url.domain": "collector.example.test",
+      "url.path": "/zz9911b/c.php",
+      "url.query": "h=DIAG1_B64_logindata_p1&t=f10",
+      "http.request.bytes": 100250
+     }
+    ]
+   },
+   {
+    "name": "text upload with a new intent number",
+    "events": [
+     {
+      "_index": "logs-zscaler_zia.web-*",
+      "source.ip": "10.20.0.15",
+      "http.request.method": "POST",
+      "url.domain": "collector.example.test",
+      "url.path": "/zz9977b/c.php",
+      "url.query": "h=DIAG1_whoami_p1&t=v10",
+      "http.request.bytes": 4200
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal update check",
+    "events": [
+     {
+      "_index": "logs-zscaler_zia.web-*",
+      "source.ip": "10.20.0.15",
+      "http.request.method": "GET",
+      "url.domain": "updates.example.test",
+      "url.path": "/Update-Server/Deutz/scripts/GetContentListWildcard.php",
+      "url.query": "lang=de"
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "script host posts to a public server",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "diag1",
+      "process.name": "wscript.exe",
+      "process.executable": "C:\\Windows\\SysWOW64\\wscript.exe",
+      "destination.ip": "203.0.113.40",
+      "destination.port": 443
+     }
+    ]
+   },
+   {
+    "name": "script host looks up a domain",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "diag1",
+      "process.name": "wscript.exe",
+      "process.executable": "C:\\Windows\\SysWOW64\\wscript.exe",
+      "dns.question.name": "collector.example.test"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "logon script reaches an internal server",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "diag1",
+      "process.name": "wscript.exe",
+      "process.executable": "C:\\Windows\\SysWOW64\\wscript.exe",
+      "destination.ip": "10.0.0.8",
+      "destination.port": 443
+     }
+    ]
+   },
+   {
+    "name": "browser goes online",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "diag1",
+      "process.name": "msedge.exe",
+      "process.executable": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "destination.ip": "203.0.113.40",
+      "destination.port": 443
+     }
+    ]
+   }
+  ]
+ },
+ "H7": {
+  "hit": [
+   {
+    "name": "DLL helper by hash",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.*",
+      "host.name": "diag1",
+      "file.path": "C:\\ProgramData\\zz9911probe\\zzd64.dll",
+      "file.hash.sha256": "0e178997831f78d6765ca7b4605e5902e7ffd5a23acae315513f52595eaa1470"
+     }
+    ]
+   },
+   {
+    "name": "lookup of the collector domain",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "source.ip": "10.20.0.15",
+      "dns.question.name": "@refang:deutz-diagnose[.]de"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "a similar domain",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "source.ip": "10.20.0.15",
+      "dns.question.name": "@refang:diagnose[.]de"
+     }
+    ]
+   }
+  ]
+ }
+}

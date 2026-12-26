@@ -1,0 +1,22 @@
+title: ASP.NET ViewState Verification Failure
+id: 96eb90de-94d9-4efa-9664-2d3241aeab58
+status: experimental
+description: Detects ASP.NET event 1316 from the Application log. PLUME CASTLE stole machine keys to forge ViewState payloads, and failed attempts leave event 1316 with event code 4009.
+references:
+  - https://cloud.google.com/blog/topics/threat-intelligence/from-edge-appliances-to-fileless-windows-residency-plume-castle-deploys-flashhill-bootkit-and-coldstart-memory-only-framework/
+author: Muhammad Abdullah
+date: 2026-12-10
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  product: windows
+  service: application
+detection:
+  selection:
+    EventID: 1316
+    Provider_Name|startswith: 'ASP.NET'
+  condition: selection
+falsepositives:
+  - Forms login failures and expired sessions also use event 1316. Check the event code in the message
+level: low

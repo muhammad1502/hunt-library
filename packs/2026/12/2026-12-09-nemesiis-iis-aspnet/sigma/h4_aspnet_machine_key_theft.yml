@@ -1,0 +1,37 @@
+title: ASP.NET Machine Key Or Cloud Credential Theft From The Command Line
+id: 3625d958-04d5-47e1-ae78-bc2cb3dfe0a1
+status: experimental
+description: Detects command lines that read ASP.NET machine keys through the configuration API or search files for machine keys, or that call the cloud metadata address, as seen after NemesIIS exploitation.
+references:
+  - https://www.elastic.co/security-labs/threat-command/nemesiis-post-exploitation-hunting-iis
+  - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+author: Muhammad Abdullah
+date: 2026-12-09
+tags:
+  - attack.credential-access
+  - attack.t1552.001
+  - attack.t1552.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_api:
+    CommandLine|contains:
+      - 'ValidationKeyInternal'
+      - 'DecryptionKeyInternal'
+  selection_search_tool:
+    Image|endswith:
+      - '\findstr.exe'
+      - '\find.exe'
+  selection_search_term:
+    CommandLine|contains:
+      - 'machineKey'
+      - 'validationKey'
+      - 'decryptionKey'
+  selection_metadata:
+    CommandLine|contains: '169.254.169.254'
+  condition: selection_api or selection_metadata or (selection_search_tool and selection_search_term)
+falsepositives:
+  - Administrators checking machine key settings during a planned key rotation
+  - Cloud agents that read instance metadata, which should be excluded by image
+level: high

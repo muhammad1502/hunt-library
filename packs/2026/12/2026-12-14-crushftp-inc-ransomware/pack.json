@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-14-crushftp-inc-ransomware",
+  "title": "CrushFTP exploit leads to data theft with Restic and INC ransomware",
+  "date": "2026-12-14",
+  "severity": "high",
+  "severity_reason": "A known exploited CrushFTP flaw gave admin access without a login and ended in domain-wide INC ransomware after data theft.",
+  "summary": "An INC ransomware actor exploited CVE-2025-54309 in CrushFTP, ran SimpleHelp through it, stole credentials, moved over RDP with Pass-the-Hash, copied data to Wasabi with a renamed Restic and encrypted servers.",
+  "cves": ["CVE-2025-54309", "CVE-2020-1472"],
+  "malware": ["INC ransomware", "SimpleHelp", "AnyDesk", "Mimikatz", "DonPAPI", "Restic"],
+  "actors": [],
+  "attack": ["T1190", "T1219", "T1046", "T1003.001", "T1003.003", "T1555.003", "T1550.002", "T1021.001", "T1112", "T1036.005", "T1053.005", "T1567.002", "T1070.004", "T1136.001", "T1210", "T1486"],
+  "sources": [
+    {"title": "CrushFTP Exploit Leads to Data Exfiltration and INC Ransomware", "publisher": "The DFIR Report", "url": "https://thedfirreport.com/2026/12/14/crushftp-exploit-leads-to-data-exfiltration-and-inc-ransomware/", "published": "2026-12-14", "tier": "primary"},
+    {"title": "CompromiseJuly2025", "publisher": "CrushFTP", "url": "https://www.crushftp.com/crush11wiki/Wiki.jsp?page=CompromiseJuly2025", "published": "undated", "tier": "primary"},
+    {"title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog", "publisher": "CISA", "url": "https://www.cisa.gov/news-events/alerts/2025/07/22/cisa-adds-four-known-exploited-vulnerabilities-catalog", "published": "2025-07-22", "tier": "primary"}
+  ],
+  "platforms": ["Windows", "Network"],
+  "tags": ["exploited-vulnerability", "file-transfer", "ransomware", "remote-access-tools", "data-exfiltration", "active-directory"]
+}

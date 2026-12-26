@@ -1,0 +1,109 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "hidden content switching policy keyed on a custom header", "events": [
+        {"_index": "logs-citrix_adc.log-*", "host.name": "ns-edge-1", "user.name": "nsroot", "message": "CMD_EXECUTED User nsroot - Command \"add cs policy auth_daas_vpnpro -rule \\\"HTTP.REQ.HEADER(\\\"Sec-Fetch-VpnAuth\\\").EQ(\\\"x\\\")\\\"\" - Status \"Success\""}]},
+      {"name": "authentication policy that skips MFA on a header", "events": [
+        {"_index": "logs-citrix_adc.log-*", "host.name": "ns-edge-1", "user.name": "nsroot", "message": "CMD_EXECUTED User nsroot - Command \"add authentication Policy auth_daas_mfavpn -rule \\\"HTTP.REQ.HEADER(\\\"Sec-Fetch-Vpnmfa\\\").EQ(\\\"x\\\")\\\" -action auth_srv_LDAP_1\" - Status \"Success\""}]}
+    ],
+    "miss": [
+      {"name": "normal policy on the request path", "events": [
+        {"_index": "logs-citrix_adc.log-*", "host.name": "ns-edge-1", "user.name": "admin", "message": "CMD_EXECUTED User admin - Command \"add cs policy cs_storefront -rule \\\"HTTP.REQ.URL.PATH.STARTSWITH(\\\"/Citrix/\\\")\\\"\" - Status \"Success\""},
+        {"_index": "logs-citrix_adc.log-*", "host.name": "ns-edge-1", "user.name": "admin", "message": "CMD_EXECUTED User admin - Command \"show cs policy\" - Status \"Success\""}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "signature check disabled and shell copied", "events": [
+        {"_index": "logs-fim.event-*", "host.name": "ns-edge-1", "event.action": "created", "file.path": "/flash/nsconfig/.sigchk.disabled", "file.name": ".sigchk.disabled"},
+        {"_index": "logs-fim.event-*", "host.name": "ns-edge-1", "event.action": "created", "file.path": "/var/python/bin/pyrs", "file.name": "pyrs"}]},
+      {"name": "web shell in the logon folder", "events": [
+        {"_index": "logs-fim.event-*", "host.name": "ns-edge-2", "event.action": "created", "file.path": "/var/netscaler/logon/LogonPoint/Logon.htm", "file.name": "Logon.htm"}]}
+    ],
+    "miss": [
+      {"name": "normal logon page and config save", "events": [
+        {"_index": "logs-fim.event-*", "host.name": "ns-edge-1", "event.action": "updated", "file.path": "/var/netscaler/logon/LogonPoint/index.html", "file.name": "index.html"},
+        {"_index": "logs-fim.event-*", "host.name": "ns-edge-1", "event.action": "updated", "file.path": "/flash/nsconfig/ns.conf", "file.name": "ns.conf"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "PHP web shell hit, 401 reply", "events": [
+        {"_index": "logs-apache.access-*", "source.ip": "198.51.100.7", "http.request.method": "POST", "url.path": "/vpn/mtmedia.html", "http.response.status_code": 401}]},
+      {"name": "WINDHILL handshake to a theme page", "events": [
+        {"_index": "logs-network_traffic.http-*", "source.ip": "198.51.100.8", "http.request.method": "POST", "url.path": "/logon/themes/Custom1/tmindex.html", "http.response.status_code": 202}]}
+    ],
+    "miss": [
+      {"name": "users load the gateway logon page", "events": [
+        {"_index": "logs-apache.access-*", "source.ip": "203.0.113.5", "http.request.method": "GET", "url.path": "/logon/LogonPoint/index.html", "http.response.status_code": 200},
+        {"_index": "logs-apache.access-*", "source.ip": "203.0.113.5", "http.request.method": "GET", "url.path": "/logon/themes/Default/css/base.css", "http.response.status_code": 200},
+        {"_index": "logs-apache.access-*", "source.ip": "203.0.113.5", "http.request.method": "GET", "url.path": "/vpn/index.html", "http.response.status_code": 200}]}
+    ]
+  },
+  "H4": {
+    "hit": [
+      {"name": "anonymous POST to AddGallery.aspx", "events": [
+        {"_index": "logs-iis.access-*", "host.name": "sp01", "source.ip": "198.51.100.9", "http.request.method": "POST", "url.path": "/_layouts/15/AddGallery.aspx", "http.response.status_code": 200}]},
+      {"name": "POST to ToolPane.aspx", "events": [
+        {"_index": "logs-iis.access-*", "host.name": "sp01", "source.ip": "198.51.100.9", "http.request.method": "POST", "url.path": "/_layouts/15/ToolPane.aspx", "url.query": "DisplayMode=Edit", "http.response.status_code": 200}]}
+    ],
+    "miss": [
+      {"name": "users browse layouts pages", "events": [
+        {"_index": "logs-iis.access-*", "host.name": "sp01", "source.ip": "10.1.1.5", "user.name": "corp\\alex", "http.request.method": "GET", "url.path": "/_layouts/15/AddGallery.aspx", "http.response.status_code": 200},
+        {"_index": "logs-iis.access-*", "host.name": "sp01", "source.ip": "10.1.1.5", "user.name": "corp\\alex", "http.request.method": "POST", "url.path": "/_layouts/15/start.aspx", "http.response.status_code": 200}]}
+    ]
+  },
+  "H5": {
+    "hit": [
+      {"name": "forged ViewState rejected", "events": [
+        {"_index": "logs-windows.forwarded-*", "winlog.channel": "Application", "host.name": "sp01", "event.provider": "ASP.NET 4.0.30319.0", "event.code": "1316", "winlog.provider_name": "ASP.NET 4.0.30319.0", "message": "Viewstate verification failed. Reason: The viewstate supplied failed integrity check. Event code: 4009"}]}
+    ],
+    "miss": [
+      {"name": "other ASP.NET events", "events": [
+        {"_index": "logs-windows.forwarded-*", "winlog.channel": "Application", "host.name": "sp01", "event.provider": "ASP.NET 4.0.30319.0", "event.code": "1309", "winlog.provider_name": "ASP.NET 4.0.30319.0", "message": "An unhandled exception has occurred. Event code: 3005"}]},
+      {"name": "forms login failure under the same event ID", "esql_only": true, "events": [
+        {"_index": "logs-windows.forwarded-*", "winlog.channel": "Application", "host.name": "sp01", "event.provider": "ASP.NET 4.0.30319.0", "event.code": "1316", "winlog.provider_name": "ASP.NET 4.0.30319.0", "message": "Forms authentication failed for the request. Event code: 4005"}]}
+    ]
+  },
+  "H6": {
+    "hit": [
+      {"name": "PEATWIRE style sign-out assembly", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "sp01", "process.name": "w3wp.exe", "process.executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe", "file.name": "App_Web_signout.aspx.cdcab7d2.dll", "file.path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\Temporary ASP.NET Files\\root\\5a7f\\1b2c\\App_Web_signout.aspx.cdcab7d2.dll"}]},
+      {"name": "global.asax assembly copied in over SMB", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "web02", "process.name": "System", "process.executable": "System", "file.name": "App_global.asax.x1y2z3.dll", "file.path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\Temporary ASP.NET Files\\root\\9d1e\\77aa\\App_global.asax.x1y2z3.dll"}]},
+      {"name": "archive staged as a log in ProgramData", "esql_only": true, "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "sp01", "process.name": "w3wp.exe", "process.executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe", "file.name": "a81.logs", "file.path": "C:\\ProgramData\\a81.logs"}]}
+    ],
+    "miss": [
+      {"name": "normal page compile", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "web02", "process.name": "csc.exe", "process.executable": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe", "file.name": "App_global.asax.abc123.dll", "file.path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\Temporary ASP.NET Files\\root\\9d1e\\77aa\\App_global.asax.abc123.dll"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "web02", "process.name": "System", "process.executable": "System", "file.name": "u_ex261201.log", "file.path": "C:\\inetpub\\logs\\LogFiles\\W3SVC1\\u_ex261201.log"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "web02", "process.name": "MsMpEng.exe", "process.executable": "C:\\ProgramData\\Microsoft\\Windows Defender\\MsMpEng.exe", "file.name": "mplog.log", "file.path": "C:\\ProgramData\\mplog.log"}]}
+    ]
+  },
+  "H7": {
+    "hit": [
+      {"name": "IIS worker opens WinRM to a domain controller", "events": [
+        {"_index": "logs-endpoint.events.network-*", "host.name": "sp01", "process.name": "w3wp.exe", "process.executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe", "network.direction": "egress", "destination.ip": "10.0.0.5", "destination.port": 5985}]},
+      {"name": "WinRM host opens SMB onward", "events": [
+        {"_index": "logs-windows.sysmon_operational-*", "host.name": "jump01", "process.name": "wsmprovhost.exe", "process.executable": "C:\\Windows\\System32\\wsmprovhost.exe", "destination.ip": "10.0.0.20", "destination.port": 445}]}
+    ],
+    "miss": [
+      {"name": "IIS worker talks to SQL, WinRM service listens", "events": [
+        {"_index": "logs-endpoint.events.network-*", "host.name": "sp01", "process.name": "w3wp.exe", "process.executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe", "network.direction": "egress", "destination.ip": "10.0.0.30", "destination.port": 1433},
+        {"_index": "logs-endpoint.events.network-*", "host.name": "jump01", "process.name": "svchost.exe", "process.executable": "C:\\Windows\\System32\\svchost.exe", "network.direction": "egress", "destination.ip": "10.0.0.5", "destination.port": 5985}]}
+    ]
+  },
+  "H8": {
+    "hit": [
+      {"name": "request from a listed address", "events": [
+        {"_index": "logs-citrix_adc.log-*", "host.name": "ns-edge-1", "source.ip": "@refang:104.175.8[.]179", "destination.ip": "203.0.113.10"}]},
+      {"name": "connection to a listed address", "events": [
+        {"_index": "logs-panw.panos-*", "source.ip": "10.0.0.8", "destination.ip": "@refang:50.246.30[.]1"}]}
+    ],
+    "miss": [
+      {"name": "a nearby address", "events": [
+        {"_index": "logs-panw.panos-*", "source.ip": "10.0.0.8", "destination.ip": "@refang:50.246.30[.]10"}]}
+    ]
+  }
+}

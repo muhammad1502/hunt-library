@@ -1,0 +1,23 @@
+title: Scripted POST To CrushFTP WebInterface Function Endpoint
+id: f62750d9-d214-4902-85b1-789c916a2c5a
+status: experimental
+description: Detects a POST to the CrushFTP WebInterface function endpoint from a Python HTTP client. In an INC ransomware intrusion, bursts of these requests exploited CVE-2025-54309 to create an admin account.
+references:
+  - https://thedfirreport.com/2026/12/14/crushftp-exploit-leads-to-data-exfiltration-and-inc-ransomware/
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cve.2025-54309
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: 'POST'
+    cs-uri-stem|startswith: '/WebInterface/function'
+    cs-user-agent|contains: 'python'
+  condition: selection
+falsepositives:
+  - Approved scripts that call the CrushFTP API
+level: medium

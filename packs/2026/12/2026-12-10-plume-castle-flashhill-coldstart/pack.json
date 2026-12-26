@@ -1,0 +1,91 @@
+{
+  "id": "2026-12-10-plume-castle-flashhill-coldstart",
+  "title": "PLUME CASTLE: NetScaler bootkit, SharePoint zero-day and a memory-only framework on IIS",
+  "date": "2026-12-10",
+  "severity": "critical",
+  "severity_reason": "Espionage group with a SharePoint zero-day, a NetScaler bootkit that survives firmware upgrades, and implants that live only in memory.",
+  "summary": "A suspected PRC-nexus espionage group plants a bootkit on NetScaler gateways and runs a memory-only framework inside IIS and WinRM. Hunts cover NetScaler config and files, SharePoint exploit requests, ASP.NET key theft and lateral movement.",
+  "cves": [
+    "CVE-2026-56164"
+  ],
+  "malware": [
+    "FLASHHILL",
+    "SMOKEHILL",
+    "WINDHILL",
+    "COLDSTART",
+    "PEATWIRE",
+    "FLOATWIRE",
+    "PHASEWIRE",
+    "REGEORG.NEO"
+  ],
+  "actors": [
+    "PLUME CASTLE",
+    "UNC6851",
+    "Storm-2562"
+  ],
+  "attack": [
+    "T1190",
+    "T1584.008",
+    "T1090.003",
+    "T1542.003",
+    "T1554",
+    "T1553.006",
+    "T1548.001",
+    "T1505.003",
+    "T1556.004",
+    "T1620",
+    "T1685",
+    "T1003.001",
+    "T1021.006",
+    "T1021.002",
+    "T1649",
+    "T1074.001",
+    "T1070",
+    "T1070.006",
+    "T1041"
+  ],
+  "sources": [
+    {
+      "title": "From Edge Appliances to Fileless Windows Residency: PLUME CASTLE Deploys FLASHHILL Bootkit and COLDSTART Memory-Only Framework",
+      "publisher": "Google Threat Intelligence Group",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/from-edge-appliances-to-fileless-windows-residency-plume-castle-deploys-flashhill-bootkit-and-coldstart-memory-only-framework/",
+      "published": "2026-12-10",
+      "tier": "primary"
+    },
+    {
+      "title": "Microsoft SharePoint Server Elevation of Privilege Vulnerability CVE-2026-56164",
+      "publisher": "Microsoft",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-56164",
+      "published": "2026-07-14",
+      "tier": "primary"
+    },
+    {
+      "title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+      "publisher": "CISA",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/07/14/cisa-adds-four-known-exploited-vulnerabilities-catalog",
+      "published": "2026-07-14",
+      "tier": "primary"
+    },
+    {
+      "title": "Steps to Take if NetScaler ADC is Suspected to be Compromised (CTX694799)",
+      "publisher": "Citrix",
+      "url": "https://support.citrix.com/external/article/CTX694799/steps-to-take-if-netscaler-adc-is-suspec.html",
+      "published": "undated",
+      "tier": "documentation"
+    }
+  ],
+  "platforms": [
+    "Windows",
+    "Network"
+  ],
+  "tags": [
+    "exploited-vulnerability",
+    "espionage",
+    "edge-device",
+    "bootkit",
+    "web-shell",
+    "fileless",
+    "sharepoint",
+    "netscaler"
+  ]
+}

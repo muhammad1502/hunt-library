@@ -1,0 +1,20 @@
+// H1: Burst of scripted POST requests to the CrushFTP web interface
+http.request.method : "POST" and url.path : /WebInterface/function* and user_agent.original : *python*
+
+// H2: Program started by the CrushFTP service
+(process.parent.executable : *CrushFTP* or process.parent.command_line : *CrushFTP*) and not process.name : (java.exe or javaw.exe or java or conhost.exe)
+
+// H3: Remote access and scanning tools from the intrusion
+process.executable : *PerfLogs* or process.parent.name : "magick.exe" or process.name : ("windowslauncher.exe" or "netscan.exe" or "AnyDesk.exe")
+
+// H4: Credential theft and Pass-the-Hash command lines
+process.command_line : (*sekurlsa* or *lsadump* or *token*elevate* or *esentutl*Login*Data* or *DisableRestrictedAdmin* or *restrictedadmin* or *DonPAPI*)
+
+// H5: Registry changes that allow Pass-the-Hash over RDP or hide SimpleHelp
+(registry.path : *DisableRestrictedAdmin and registry.data.strings : (0 or *0x00000000*)) or (registry.path : (*Uninstall*SystemComponent or *Uninstall*URLUpdateInfo) and process.name : (powershell.exe or pwsh.exe or reg.exe))
+
+// H6: Renamed Restic sending data to cloud storage
+process.command_line : (*backup*--files-from* or *schtasks*Recovery*Diagnostics*) and not process.name : "restic.exe"
+
+// H7: INC ransom notes and encrypted files
+file.name : "INC-README.txt"

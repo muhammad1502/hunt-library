@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-22-storm-3429-ivanti-graph",
+  "title": "Storm-3429 signs in with stolen Ivanti integration secrets to map tenants and search Microsoft 365 mail",
+  "date": "2026-12-22",
+  "severity": "high",
+  "severity_reason": "Active automated campaign across many tenants that needs no user sign-in or MFA and reads mailboxes for passwords.",
+  "summary": "Storm-3429 uses client secrets that organizations stored in Ivanti ITSM to sign in as their own Entra ID apps, map the tenant through Microsoft Graph, search mail for credentials and add new app secrets. Hunts cover Entra ID, Graph, Exchange and Azure logs.",
+  "cves": [],
+  "malware": [],
+  "actors": ["Storm-3429"],
+  "attack": ["T1199", "T1078.004", "T1098.001", "T1552.008", "T1555.006", "T1087.004", "T1069.003", "T1580", "T1114.002", "T1119", "T1651"],
+  "sources": [
+    {"title": "Storm-3429 uses AOFs and targets Ivanti integration credentials for Microsoft Graph reconnaissance and mailbox access", "publisher": "Microsoft Threat Intelligence", "url": "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/", "published": "2026-12-22", "tier": "primary"},
+    {"title": "Access Microsoft Graph activity logs", "publisher": "Microsoft", "url": "https://learn.microsoft.com/en-us/graph/microsoft-graph-activity-logs-overview", "published": "undated", "tier": "documentation"},
+    {"title": "Azure integration: Graph activity logs ingest pipeline", "publisher": "Elastic", "url": "https://github.com/elastic/integrations/blob/main/packages/azure/data_stream/graphactivitylogs/elasticsearch/ingest_pipeline/default.yml", "published": "undated", "tier": "documentation"},
+    {"title": "Azure integration: sign-in logs ingest pipeline", "publisher": "Elastic", "url": "https://github.com/elastic/integrations/blob/main/packages/azure/data_stream/signinlogs/elasticsearch/ingest_pipeline/default.yml", "published": "undated", "tier": "documentation"}
+  ],
+  "platforms": ["Entra ID", "Microsoft 365", "Azure"],
+  "tags": ["identity", "service-principal", "supply-chain", "saas", "email-collection", "cloud-credentials"]
+}

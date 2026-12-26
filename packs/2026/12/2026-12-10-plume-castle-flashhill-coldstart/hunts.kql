@@ -1,0 +1,20 @@
+// H1: NetScaler policy that routes on a custom header
+message : "Sec-Fetch-VpnAuth" or message : "Sec-Fetch-Vpnmfa"
+
+// H2: FLASHHILL, SMOKEHILL and WINDHILL files on a NetScaler
+file.path : ("/flash/nsconfig/.sigchk.disabled" or "/var/python/bin/sh" or "/var/python/bin/pyrs" or "/var/netscaler/logon/LogonPoint/Logon.htm" or "/var/netscaler/gui/vpn/mtmedia.html" or "/flash/boot/loader.bak") or file.name : "mod_auth_main.so"
+
+// H3: Requests for the NetScaler web shell and WINDHILL pages
+url.path : (*/LogonPoint/Logon.htm or */vpn/mtmedia.html) or (url.path : */logon/themes/*/tmindex.html and http.request.method : "POST")
+
+// H4: POST to the SharePoint pages used for CVE-2026-56164
+http.request.method : "POST" and url.path : (*/_layouts/15/AddGallery.aspx or */_layouts/15/addgallery.aspx or */_layouts/15/ToolPane.aspx or */_layouts/15/toolpane.aspx)
+
+// H5: ViewState verification failures on IIS and SharePoint
+event.code : "1316" and message : "4009"
+
+// H6: Rogue ASP.NET assemblies, staged archives and edited IIS logs
+file.name : App_Web_signout.aspx.*.dll or (file.name : App_global.asax.*.dll and not process.name : (csc.exe or vbc.exe or w3wp.exe))
+
+// H7: IIS or WinRM host process opening SMB, RPC or WinRM
+process.name : (w3wp.exe or wsmprovhost.exe) and destination.port : (135 or 445 or 5985 or 5986)

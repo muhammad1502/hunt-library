@@ -1,0 +1,113 @@
+// H1: Burst of scripted POST requests to the CrushFTP web interface
+FROM logs-suricata.eve-*, logs-network_traffic.http-*, logs-nginx.access-*, logs-apache.access-*
+| WHERE @timestamp > NOW() - 60 days AND http.request.method == "POST"
+| EVAL path = TO_LOWER(url.path), agent = TO_LOWER(user_agent.original)
+| WHERE path LIKE "/webinterface/function*"
+| EVAL scripted = CASE(agent RLIKE """.*(python|curl|go-http-client|okhttp|libwww).*""", 1, 0)
+| STATS posts = COUNT(*), scripted = SUM(scripted), agents = VALUES(user_agent.original), ports = VALUES(destination.port),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, minute = BUCKET(@timestamp, 1 minute)
+| WHERE NOT CIDR_MATCH(source.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+| WHERE posts >= 30 OR scripted >= 2
+| SORT posts DESC
+
+// H2: Program started by the CrushFTP service
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL parent = TO_LOWER(CONCAT(COALESCE(process.parent.executable, ""), " ", COALESCE(process.parent.command_line, ""))),
+       name = TO_LOWER(process.name)
+| WHERE parent LIKE "*crushftp*" AND NOT name IN ("java.exe", "javaw.exe", "java", "conhost.exe")
+| STATS starts = COUNT(*), commands = VALUES(process.command_line), hashes = VALUES(process.hash.sha256),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name, process.executable
+| SORT first_seen
+
+// H3: Remote access and scanning tools from the intrusion
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), exe = TO_LOWER(process.executable), parent = TO_LOWER(process.parent.name),
+       original = TO_LOWER(process.pe.original_file_name)
+| EVAL signal = CASE(
+    exe RLIKE """c:\\perflogs\\.*""", "program run from C:\\PerfLogs",
+    parent == "magick.exe", "child of magick.exe",
+    name == "windowslauncher.exe", "SimpleHelp client",
+    name == "netscan.exe" OR original == "netscan.exe", "SoftPerfect Network Scanner",
+    name == "anydesk.exe" OR original == "anydesk.exe", "AnyDesk",
+    null)
+| WHERE signal IS NOT NULL
+| STATS starts = COUNT(*), signals = VALUES(signal), paths = VALUES(process.executable), parents = VALUES(process.parent.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H4: Credential theft and Pass-the-Hash command lines
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line), name = TO_LOWER(process.name), parent = TO_LOWER(process.parent.name)
+| EVAL signal = CASE(
+    cmd RLIKE """.*(sekurlsa::|lsadump::|token::elevate|privilege::debug).*""", "Mimikatz module",
+    cmd LIKE "*esentutl*" AND cmd LIKE "*login data*", "browser login database copied",
+    cmd LIKE "*ntds.dit*" AND cmd RLIKE """.*(copy|esentutl|robocopy|xcopy).*""", "NTDS.dit copied",
+    cmd LIKE "*disablerestrictedadmin*", "Restricted Admin setting changed from a command",
+    name == "mstsc.exe" AND cmd LIKE "*/restrictedadmin*", "RDP in Restricted Admin mode",
+    cmd LIKE "*donpapi*", "DonPAPI",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line), parents = VALUES(process.parent.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H5: Registry changes that allow Pass-the-Hash over RDP or hide SimpleHelp
+FROM logs-endpoint.events.registry-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(registry.path), data = TO_LOWER(MV_CONCAT(registry.data.strings, " ")), writer = TO_LOWER(process.name)
+| EVAL signal = CASE(
+    path RLIKE """.*\\control\\lsa\\disablerestrictedadmin""" AND data IN ("0", "0x00000000", "dword (0x00000000)"), "Restricted Admin turned on",
+    path RLIKE """.*\\uninstall\\.*\\systemcomponent""" AND writer IN ("powershell.exe", "pwsh.exe", "reg.exe", "regedit.exe"), "uninstall entry hidden by a script",
+    path RLIKE """.*\\uninstall\\.*\\urlupdateinfo""" AND writer IN ("powershell.exe", "pwsh.exe", "reg.exe", "regedit.exe"), "update URL rewritten by a script",
+    null)
+| WHERE signal IS NOT NULL
+| STATS changes = COUNT(*), signals = VALUES(signal), keys = VALUES(registry.path), values = VALUES(data),
+        writers = VALUES(process.executable), first_seen = MIN(@timestamp) BY host.name
+| SORT first_seen
+
+// H6: Renamed Restic sending data to cloud storage
+FROM logs-endpoint.events.process-*, logs-endpoint.events.file-*, logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line), name = TO_LOWER(COALESCE(process.name, "")), path = TO_LOWER(file.path),
+       query = REPLACE(TO_LOWER(dns.question.name), """\.com$""", "[.]com")
+| EVAL signal = CASE(
+    cmd RLIKE """.* backup .*--files-from.*""" AND name != "restic.exe", "backup with a file list by a renamed binary",
+    path LIKE "*restic-temp-pack*" AND name != "restic.exe", "Restic temporary pack by a renamed binary",
+    cmd LIKE "*schtasks*/create*recovery diagnostics*", "Recovery Diagnostics task created",
+    cmd LIKE "*ping*wasabisys*", "connectivity check to Wasabi",
+    query LIKE "*wasabisys[.]com" AND NOT name IN ("chrome.exe", "msedge.exe", "firefox.exe"), "Wasabi lookup by a program",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), programs = VALUES(process.executable), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H7: INC ransom notes and encrypted files
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path)
+| EVAL note = CASE(path RLIKE """.*\\inc-readme\.txt""", 1, 0), encrypted = CASE(path LIKE "*.inc", 1, 0)
+| WHERE note + encrypted > 0
+| STATS notes = SUM(note), encrypted = SUM(encrypted), writers = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, window = BUCKET(@timestamp, 10 minutes)
+| WHERE notes >= 1 OR encrypted >= 100
+| SORT first_seen
+
+// H8: Published indicators
+FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-suricata.eve-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       sha256 = TO_LOWER(COALESCE(process.hash.sha256, file.hash.sha256)),
+       sha1 = TO_LOWER(COALESCE(process.hash.sha1, file.hash.sha1)),
+       md5 = TO_LOWER(COALESCE(process.hash.md5, file.hash.md5))
+| WHERE src IN ("185.196.8[.]195", "91.199.163[.]108", "86.54.42[.]126", "146.70.41[.]131", "45.227.254[.]134", "63.247.183[.]113")
+  OR dst IN ("185.196.8[.]195", "91.199.163[.]108", "86.54.42[.]126", "146.70.41[.]131", "45.227.254[.]134", "63.247.183[.]113")
+  OR sha256 == "71ffcdf3d2720589acae0334a01429bfc4e71c30c453564f31be1d7c59146589"
+  OR sha1 == "026e560754cbd71c9c11c20ea9c5998af40c0b80"
+  OR md5 IN ("bbba4243dd0bb8a3f8dc2bad5deae804", "a90e6fa01a309d6dc5dfc37b3ef5edfe")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, src, dst, sha256, md5
+| SORT first_seen

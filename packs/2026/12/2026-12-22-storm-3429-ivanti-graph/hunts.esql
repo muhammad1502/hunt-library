@@ -1,0 +1,115 @@
+// H1: Ivanti integration signs in from a scripted client or a new address
+FROM logs-azure.signinlogs-*
+| WHERE @timestamp > NOW() - 60 days AND service.name IS NOT NULL AND user.name IS NULL
+| EVAL app = TO_LOWER(COALESCE(azure.signinlogs.properties.app_display_name, service.name)),
+       agent = TO_LOWER(user_agent.original)
+| WHERE app LIKE "*ivanti*"
+| EVAL scripted = CASE(agent RLIKE """.*(python-requests|python-urllib|curl/).*""", 1, 0),
+       ok = CASE(event.outcome == "success", 1, 0)
+| STATS sign_ins = COUNT(*), successes = SUM(ok), scripted_sign_ins = SUM(scripted),
+        agents = VALUES(user_agent.original), countries = VALUES(source.geo.country_name),
+        networks = VALUES(source.as.organization.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY app, source.ip
+| EVAL new_address = first_seen > NOW() - 14 days
+| WHERE scripted_sign_ins > 0 OR new_address
+| SORT first_seen DESC
+
+// H2: Failed app sign-ins to several applications from one address
+FROM logs-azure.signinlogs-*
+| WHERE @timestamp > NOW() - 60 days AND service.name IS NOT NULL AND user.name IS NULL
+  AND event.outcome == "failure" AND source.ip IS NOT NULL
+| STATS failures = COUNT(*), apps = COUNT_DISTINCT(service.name), app_names = VALUES(service.name),
+        agents = VALUES(user_agent.original), countries = VALUES(source.geo.country_name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, day = BUCKET(@timestamp, 1 day)
+| WHERE apps >= 3
+| SORT apps DESC, failures DESC
+
+// H3: One application maps the tenant through Microsoft Graph
+FROM logs-azure.graphactivitylogs-*
+| WHERE @timestamp > NOW() - 60 days AND http.request.method == "GET" AND service.id IS NOT NULL
+| EVAL path = TO_LOWER(url.path)
+| EVAL root = REPLACE(path, """^/(v1\.0|beta)/([a-z0-9]+).*$""", "$2")
+| EVAL area = CASE(
+    root IN ("organization", "domains"), "tenant",
+    root == "users", "users",
+    root IN ("groups", "directoryobjects"), "groups",
+    root IN ("directoryroles", "directoryroletemplates", "rolemanagement"), "roles",
+    root IN ("applications", "serviceprincipals", "oauth2permissiongrants"), "apps",
+    root IN ("devices", "devicemanagement", "deviceappmanagement"), "devices",
+    null)
+| WHERE area IS NOT NULL
+| STATS requests = COUNT(*), areas = COUNT_DISTINCT(area), area_list = VALUES(area),
+        failed = SUM(CASE(http.response.status_code >= 400, 1, 0)), sample_paths = VALUES(path),
+        agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp) BY service.id, source.ip, window = BUCKET(@timestamp, 1 hour)
+| WHERE areas >= 4
+| SORT areas DESC, requests DESC
+
+// H4: Mailbox searched for credentials, then messages fetched by ID
+FROM logs-azure.graphactivitylogs-*
+| WHERE @timestamp > NOW() - 60 days AND http.request.method == "GET"
+  AND http.response.status_code >= 200 AND http.response.status_code < 300
+| EVAL path = TO_LOWER(url.path), query = TO_LOWER(url.query)
+| WHERE path RLIKE """.*/users/[^/]+/(mailfolders/[^/]+/)?messages(/[^/]+)?"""
+| EVAL credential_search = CASE(query RLIKE """.*search=.*(password|passwd|secret|vpn|sql|connection.{0,3}string|api.{0,3}key|credential).*""", 1, 0),
+       fetch = CASE(path RLIKE """.*/messages/[^/]+""", 1, 0),
+       mailbox = REPLACE(path, """^.*/users/([^/]+)/.*$""", "$1")
+| STATS credential_searches = SUM(credential_search), messages_fetched = SUM(fetch),
+        mailboxes = COUNT_DISTINCT(mailbox), mailbox_list = VALUES(mailbox),
+        searches = VALUES(CASE(credential_search == 1, url.query, null)), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY service.id, source.ip
+| WHERE credential_searches > 0
+| SORT credential_searches DESC, messages_fetched DESC
+
+// H5: Application adds a secret or certificate to an application
+FROM logs-azure.auditlogs-*
+| WHERE @timestamp > NOW() - 60 days
+  AND (azure.auditlogs.operation_name == "Add service principal credentials"
+    OR azure.auditlogs.operation_name LIKE "Update application*Certificates and secrets management*")
+  AND azure.auditlogs.properties.initiated_by.user.userPrincipalName IS NULL
+| STATS changes = COUNT(*), succeeded = SUM(CASE(event.outcome == "success", 1, 0)),
+        operations = VALUES(azure.auditlogs.operation_name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, day = BUCKET(@timestamp, 1 day)
+| SORT first_seen DESC
+
+// H6: Mail items read from an address that signs in as an application
+FROM logs-azure.signinlogs-*, logs-o365.audit-*
+| WHERE @timestamp > NOW() - 60 days AND source.ip IS NOT NULL
+| EVAL app_sign_in = CASE(service.name IS NOT NULL AND user.name IS NULL AND event.outcome == "success", 1, 0),
+       mail_read = CASE(event.action == "MailItemsAccessed", 1, 0)
+| WHERE app_sign_in + mail_read > 0
+| STATS app_sign_ins = SUM(app_sign_in), mail_reads = SUM(mail_read),
+        apps = VALUES(service.name), audit_users = VALUES(CASE(mail_read == 1, user.id, null)),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| WHERE app_sign_ins > 0 AND mail_reads > 0
+| SORT mail_reads DESC
+
+// H7: Storage keys, AKS admin credentials or Key Vault listing from one address
+FROM logs-azure.activitylogs-*, logs-azure.platformlogs-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL op = TO_UPPER(event.action)
+| EVAL step = CASE(
+    op LIKE "*/STORAGEACCOUNTS/LISTKEYS/*", "storage account keys",
+    op LIKE "*/MANAGEDCLUSTERS/LISTCLUSTERADMINCREDENTIAL/*", "AKS admin credentials",
+    op LIKE "*/VIRTUALMACHINES/RUNCOMMAND/*", "VM run command",
+    op IN ("SECRETLIST", "KEYLIST", "CERTIFICATELIST"), "Key Vault listing",
+    null)
+| WHERE step IS NOT NULL
+| STATS events = COUNT(*), steps = COUNT_DISTINCT(step), step_list = VALUES(step), callers = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, day = BUCKET(@timestamp, 1 day)
+| WHERE steps >= 2
+| SORT steps DESC, first_seen
+
+// H8: Published indicators
+FROM logs-azure.signinlogs-*, logs-azure.graphactivitylogs-*, logs-azure.auditlogs-*, logs-azure.activitylogs-*, logs-azure.platformlogs-*, logs-o365.audit-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL address = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1")
+| WHERE address IN (
+    "43.162.217[.]241", "43.162.133[.]89", "119.28.10[.]96", "101.32.76[.]2", "43.132.115[.]221",
+    "43.132.131[.]52", "43.162.132[.]81", "101.32.72[.]225", "43.132.193[.]105", "43.154.207[.]124",
+    "129.226.120[.]225", "43.135.41[.]35", "43.135.19[.]148", "43.129.162[.]44", "43.135.87[.]132",
+    "43.135.15[.]21", "43.132.198[.]185", "43.132.192[.]10", "101.32.202[.]214", "124.156.107[.]54",
+    "43.159.193[.]195", "150.109.104[.]46", "101.32.207[.]229", "129.226.67[.]248")
+| STATS events = COUNT(*), datasets = VALUES(event.dataset), apps = VALUES(service.name), actions = VALUES(event.action),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY address
+| SORT first_seen

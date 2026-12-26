@@ -1,0 +1,40 @@
+title: Web Shell Or Ransomware Staging File On An IIS Server
+id: caaadf98-d3de-4f03-9109-6088007622de
+status: experimental
+description: Detects an ASPX or ASHX file written under inetpub by the IIS worker, a command shell, PowerShell or certutil, a keyed web shell name, or the MSBuild project file used to deliver Sorry ransomware after NemesIIS exploitation.
+references:
+  - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+  - https://www.elastic.co/security-labs/threat-command/nemesiis-post-exploitation-hunting-iis
+  - https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/
+author: Muhammad Abdullah
+date: 2026-12-09
+tags:
+  - attack.persistence
+  - attack.t1505.003
+  - attack.t1127.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection_page:
+    TargetFilename|contains: '\inetpub\'
+    TargetFilename|endswith:
+      - '.aspx'
+      - '.ashx'
+    Image|endswith:
+      - '\w3wp.exe'
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\certutil.exe'
+  selection_name:
+    TargetFilename|contains:
+      - '\_vti_'
+      - '\settings_prod_'
+    TargetFilename|endswith: '.aspx'
+  selection_staging:
+    TargetFilename|contains: '\ProgramData\DeviceHealth_'
+    TargetFilename|endswith: '\project.xml'
+  condition: 1 of selection_*
+falsepositives:
+  - Applications that generate pages at run time
+level: high

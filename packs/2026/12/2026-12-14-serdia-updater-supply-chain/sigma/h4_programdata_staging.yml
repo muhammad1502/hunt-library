@@ -1,0 +1,24 @@
+title: SerDia Supply Chain Staging Folder
+id: fb26019f-80cd-4275-9952-0d54071c9de0
+status: experimental
+description: Detects files written to the staging folders used by the credential stealer delivered through the SerDia updater.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+  - https://fieldeffect.com/blog/credential-stealing-vbs-malware-deutz
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.collection
+  - attack.t1074.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|contains:
+      - '\ProgramData\zz9911'
+      - '\zz_$COMPUTERNAME_$USERNAME\'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

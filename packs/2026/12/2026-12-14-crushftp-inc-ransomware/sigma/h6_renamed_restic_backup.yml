@@ -1,0 +1,31 @@
+title: Restic Style Backup Or Recovery Diagnostics Task Used For Exfiltration
+id: f8e4bcc8-dae6-4b44-ba20-fe0d395efeb7
+status: experimental
+description: Detects a backup command with a file list run by a binary not named restic.exe, or the Recovery Diagnostics scheduled task, both seen when an INC ransomware actor copied data to Wasabi storage.
+references:
+  - https://thedfirreport.com/2026/12/14/crushftp-exploit-leads-to-data-exfiltration-and-inc-ransomware/
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.exfiltration
+  - attack.t1567.002
+  - attack.execution
+  - attack.t1053.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_backup:
+    CommandLine|contains|all:
+      - ' backup '
+      - '--files-from'
+  filter_restic:
+    Image|endswith: '\restic.exe'
+  selection_task:
+    CommandLine|contains|all:
+      - 'schtasks'
+      - 'Recovery Diagnostics'
+  condition: (selection_backup and not filter_restic) or selection_task
+falsepositives:
+  - Backup jobs that run a renamed Restic binary on purpose
+level: high

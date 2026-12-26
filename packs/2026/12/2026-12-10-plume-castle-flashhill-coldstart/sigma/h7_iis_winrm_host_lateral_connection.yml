@@ -1,0 +1,29 @@
+title: IIS Or WinRM Host Process Connects To SMB, RPC Or WinRM
+id: 5104a95c-f7e6-439c-9dc8-999043fbaedf
+status: experimental
+description: Detects w3wp.exe or wsmprovhost.exe opening connections to SMB, RPC or WinRM ports. COLDSTART runs inside these processes and moves laterally from them.
+references:
+  - https://cloud.google.com/blog/topics/threat-intelligence/from-edge-appliances-to-fileless-windows-residency-plume-castle-deploys-flashhill-bootkit-and-coldstart-memory-only-framework/
+author: Muhammad Abdullah
+date: 2026-12-10
+tags:
+  - attack.lateral-movement
+  - attack.t1021.006
+  - attack.t1021.002
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  selection:
+    Image|endswith:
+      - '\w3wp.exe'
+      - '\wsmprovhost.exe'
+    DestinationPort:
+      - 135
+      - 445
+      - 5985
+      - 5986
+  condition: selection
+falsepositives:
+  - Web applications that read files from a share through w3wp.exe
+level: medium

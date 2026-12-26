@@ -1,0 +1,104 @@
+// H1: NetScaler policy that routes on a custom header
+FROM logs-citrix_adc.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL msg = TO_LOWER(message)
+| WHERE msg RLIKE """.*add (cs|authentication) policy .*""" AND msg LIKE "*http.req.header(*"
+| EVAL known_header = CASE(msg RLIKE """.*sec-fetch-vpn(auth|mfa).*""", 1, 0)
+| KEEP @timestamp, host.name, user.name, known_header, message
+| SORT known_header DESC, @timestamp
+
+// H2: FLASHHILL, SMOKEHILL and WINDHILL files on a NetScaler
+FROM logs-endpoint.events.file-*, logs-fim.event-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path)
+| EVAL signal = CASE(
+    path == "/flash/nsconfig/.sigchk.disabled", "signature check turned off",
+    path IN ("/var/python/bin/sh", "/var/python/bin/pyrs"), "shell copied under /var/python",
+    path IN ("/var/netscaler/logon/logonpoint/logon.htm", "/var/netscaler/gui/vpn/mtmedia.html"), "web shell file name",
+    path == "/flash/boot/loader.bak", "bootloader backup made during an upgrade",
+    path == "/flash/boot/loader", "bootloader changed",
+    path LIKE "*/mod_auth_main.so", "WINDHILL Apache module",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(file.path),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H3: Requests for the NetScaler web shell and WINDHILL pages
+FROM logs-apache.access-*, logs-nginx.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path)
+| EVAL signal = CASE(
+    path LIKE "*/logonpoint/logon.htm", "web shell name, older variant",
+    path LIKE "*/vpn/mtmedia.html", "web shell name, newer variant",
+    path RLIKE """.*/logon/themes/[^/]+/tmindex\.html""" AND http.request.method == "POST", "POST to a theme page",
+    path LIKE "*/logon/themes/*" AND http.response.status_code == 202, "202 reply from a theme path",
+    null)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), signals = VALUES(signal), paths = VALUES(url.path), methods = VALUES(http.request.method),
+        statuses = VALUES(http.response.status_code), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| SORT first_seen
+
+// H4: POST to the SharePoint pages used for CVE-2026-56164
+FROM logs-iis.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days AND http.request.method == "POST"
+| EVAL path = TO_LOWER(url.path)
+| EVAL page = CASE(path LIKE "*/_layouts/15/addgallery.aspx", "AddGallery.aspx",
+                   path LIKE "*/_layouts/15/toolpane.aspx", "ToolPane.aspx", null),
+       anonymous = CASE(user.name IS NULL OR user.name == "-", 1, 0)
+| WHERE page IS NOT NULL
+| STATS requests = COUNT(*), pages = VALUES(page), anonymous = MAX(anonymous), queries = VALUES(url.query),
+        statuses = VALUES(http.response.status_code), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, host.name
+| SORT anonymous DESC, first_seen
+
+// H5: ViewState verification failures on IIS and SharePoint
+FROM logs-system.application-*, logs-windows.forwarded-*
+| WHERE @timestamp > NOW() - 60 days AND event.code == "1316"
+| WHERE TO_LOWER(message) LIKE "*4009*"
+| STATS failures = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    BY host.name, event.provider, day = BUCKET(@timestamp, 1 day)
+| SORT first_seen
+
+// H6: Rogue ASP.NET assemblies, staged archives and edited IIS logs
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path), proc = TO_LOWER(process.name)
+| EVAL signal = CASE(
+    path RLIKE """.*\\temporary asp\.net files\\.*\\app_web_signout\.aspx\.[^\\]+\.dll""", "compiled SignOut.aspx assembly",
+    path RLIKE """.*\\temporary asp\.net files\\.*\\(app_global\.asax|app_web_)[^\\]*\.dll""" AND NOT proc IN ("csc.exe", "vbc.exe", "w3wp.exe"), "assembly placed by a process that does not compile pages",
+    path RLIKE """.*\\global\.asax""", "Global.asax changed",
+    path RLIKE """c:\\programdata\\[^\\]+\.logs?""" AND proc IN ("w3wp.exe", "wsmprovhost.exe"), "web or WinRM host wrote a .log file to ProgramData",
+    path RLIKE """.*\\inetpub\\logs\\logfiles\\.*""" AND NOT proc IN ("system", "http.sys"), "IIS log changed by a process",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(file.path), writers = VALUES(process.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H7: IIS or WinRM host process opening SMB, RPC or WinRM
+FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+  AND TO_LOWER(process.name) IN ("w3wp.exe", "wsmprovhost.exe")
+  AND destination.port IN (135, 445, 5985, 5986)
+  AND (network.direction IS NULL OR network.direction IN ("egress", "outbound"))
+  AND NOT CIDR_MATCH(destination.ip, "127.0.0.0/8", "::1/128")
+| STATS connections = COUNT(*), targets = COUNT_DISTINCT(destination.ip), target_list = VALUES(destination.ip),
+        ports = VALUES(destination.port), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, process.name
+| SORT targets DESC
+
+// H8: Published indicators
+FROM logs-endpoint.events.network-*, logs-iis.access-*, logs-apache.access-*, logs-citrix_adc.log-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1")
+| WHERE src IN ("104.175.8[.]179", "104.190.218[.]248", "104.195.140[.]74", "104.33.27[.]217", "104.34.182[.]166", "108.204.95[.]81",
+    "134.215.20[.]85", "136.25.55[.]216", "136.30.3[.]71", "141.134.17[.]224", "142.196.99[.]19", "149.75.160[.]10",
+    "162.221.31[.]13", "2.249.119[.]198", "204.57.248[.]246", "24.113.137[.]50", "50.246.30[.]1", "76.132.44[.]17")
+  OR dst IN ("104.175.8[.]179", "104.190.218[.]248", "104.195.140[.]74", "104.33.27[.]217", "104.34.182[.]166", "108.204.95[.]81",
+    "134.215.20[.]85", "136.25.55[.]216", "136.30.3[.]71", "141.134.17[.]224", "142.196.99[.]19", "149.75.160[.]10",
+    "162.221.31[.]13", "2.249.119[.]198", "204.57.248[.]246", "24.113.137[.]50", "50.246.30[.]1", "76.132.44[.]17")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, src, dst
+| SORT first_seen

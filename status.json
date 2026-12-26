@@ -1,10 +1,21 @@
 {
   "schedule_active": false,
-  "last_run": "2026-12-25T20:24:26Z",
-  "last_success": "2026-12-25T20:24:26Z",
-  "packs_written": [],
+  "last_run": "2026-12-26T02:43:13Z",
+  "last_success": "2026-12-26T02:43:13Z",
+  "packs_written": [
+    "2026-12-09-nemesiis-iis-aspnet",
+    "2026-12-10-plume-castle-flashhill-coldstart",
+    "2026-12-14-crushftp-inc-ransomware",
+    "2026-12-14-serdia-updater-supply-chain",
+    "2026-12-22-storm-3429-ivanti-graph"
+  ],
   "errors": [],
   "pack_ids": [
+    "2026-12-09-nemesiis-iis-aspnet",
+    "2026-12-10-plume-castle-flashhill-coldstart",
+    "2026-12-14-crushftp-inc-ransomware",
+    "2026-12-14-serdia-updater-supply-chain",
+    "2026-12-22-storm-3429-ivanti-graph",
     "2026-12-25-com-identity-extortion-m365",
     "2026-12-25-mitel-micollab-awv",
     "2026-12-25-suomirat-kongtuke-clickfix"

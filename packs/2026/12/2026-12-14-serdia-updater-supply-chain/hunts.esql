@@ -1,0 +1,129 @@
+// H1: SerDia updater writes code to a startup or staging folder
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path), writer = TO_LOWER(process.name)
+| EVAL code = CASE(path RLIKE """.*\.(vbs|vbe|js|jse|wsf|ps1|bat|cmd|exe|dll|lnk|hta)""", 1, 0),
+       startup = CASE(path RLIKE """.*\\programdata\\microsoft\\windows\\start menu\\programs\\startup\\.*""", 1, 0),
+       gpo_startup = CASE(path RLIKE """.*\\windows\\(system32|syswow64)\\grouppolicy\\machine\\scripts\\startup\\.*""", 1, 0),
+       zz_name = CASE(path RLIKE """.*\\zz[0-9]{3,}[^\\]*""", 1, 0)
+| EVAL signal = CASE(
+    writer == "deutzupdatetool.exe" AND code == 1 AND startup + gpo_startup > 0, "SerDia updater wrote code to a startup folder",
+    writer == "deutzupdatetool.exe" AND path RLIKE """.*\\programdata\\zz[0-9]{3,}.*""", "SerDia updater wrote to a zz-numbered ProgramData folder",
+    code == 1 AND gpo_startup == 1 AND NOT writer IN ("mmc.exe", "svchost.exe"), "code written to the machine startup scripts folder",
+    code == 1 AND startup == 1 AND zz_name == 1, "zz-numbered file in the all-users Startup folder",
+    code == 1 AND startup == 1 AND writer IN ("wscript.exe", "cscript.exe", "powershell.exe", "pwsh.exe", "cmd.exe", "rundll32.exe"), "script host wrote to the all-users Startup folder",
+    null)
+| WHERE signal IS NOT NULL
+| STATS files = COUNT_DISTINCT(path), signals = VALUES(signal), paths = VALUES(file.path), writers = VALUES(process.name),
+        hashes = VALUES(file.hash.sha256), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H2: Startup payloads, hidden PowerShell and DLL helpers
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), parent = TO_LOWER(process.parent.name), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    parent == "deutzupdatetool.exe" AND name IN ("wscript.exe", "cscript.exe", "powershell.exe", "pwsh.exe", "cmd.exe", "rundll32.exe", "mshta.exe"), "SerDia updater started a script host or shell",
+    name IN ("wscript.exe", "cscript.exe") AND cmd RLIKE """.*\\zz[0-9]{3,}[^\\]*\.(vbs|vbe|js|wsf).*""", "zz-numbered script run by Windows Script Host",
+    name IN ("powershell.exe", "pwsh.exe") AND (parent IN ("wscript.exe", "cscript.exe") OR parent RLIKE """zz[0-9]{3,}.*\.exe""")
+      AND cmd RLIKE """.*-w(indowstyle)? +h.*""" AND cmd RLIKE """.*-(ep|ex|executionpolicy) +bypass.*""", "hidden PowerShell with policy bypass from a script host or launcher",
+    name == "rundll32.exe" AND (parent IN ("wscript.exe", "cscript.exe") OR cmd RLIKE """.*\\programdata\\zz[0-9]{3,}.*\.dll.*"""), "rundll32 helper started by a script or from a zz folder",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H3: Credential discovery commands from Windows Script Host
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND TO_LOWER(process.parent.name) IN ("wscript.exe", "cscript.exe")
+| EVAL cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    cmd RLIKE """.*reg(\.exe)? +query.*(simontatham|putty|winscp|terminal server client).*""", "remote access settings read from the registry",
+    cmd RLIKE """.*cmdkey(\.exe)? +/list.*""", "stored Windows credentials listed",
+    cmd RLIKE """.*findstr.*(login data|cookies|web data|local state).*""", "browser credential files searched",
+    cmd RLIKE """.*reg(\.exe)? +save +hklm\\(sam|system|security).*""", "registry hive saved",
+    cmd RLIKE """.*netsh.*wlan.*key *= *clear.*""", "Wi-Fi keys shown in clear text",
+    cmd RLIKE """.*(whoami|ipconfig|systeminfo).*""", "host discovery",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), credential_signals = SUM(CASE(signal == "host discovery", 0, 1)), signals = VALUES(signal),
+        commands = VALUES(process.command_line), first_seen = MIN(@timestamp) BY host.name, user.name
+| WHERE credential_signals > 0
+| SORT first_seen
+
+// H4: Credential files and markers staged under ProgramData
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path), name = TO_LOWER(file.name), writer = TO_LOWER(process.name)
+| EVAL script_writer = CASE(writer IN ("wscript.exe", "cscript.exe", "powershell.exe", "pwsh.exe", "rundll32.exe"), 1, 0),
+       programdata = CASE(path RLIKE """.*\\programdata\\.*""", 1, 0)
+| EVAL signal = CASE(
+    path RLIKE """.*\\programdata\\zz[0-9]{3,}[a-z_]*\\.*""", "file in a zz-numbered ProgramData folder",
+    path RLIKE """.*\\zz_\$computername_\$username.*""", "literal staging folder name from the beacon bug",
+    script_writer == 1 AND programdata == 1 AND name IN ("login data", "cookies", "web data", "local state", "key4.db", "logins.json", "id_rsa", "id_ed25519", ".git-credentials", "consolehost_history.txt", "unattend.xml", "global.config.xmc", "local.config.xmc"), "credential file copied into ProgramData by a script host",
+    script_writer == 1 AND programdata == 1 AND name RLIKE """(keys|done[0-9]+|zzd_ran|sys|bk_.+)\.txt""", "collection output or marker file",
+    null)
+| WHERE signal IS NOT NULL
+| STATS files = COUNT_DISTINCT(path), signals = VALUES(signal), names = VALUES(file.name), writers = VALUES(process.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H5: Chunked uploads to a zz-numbered collector path
+FROM logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path), query = TO_LOWER(url.query)
+| EVAL signal = CASE(
+    path RLIKE """.*/zz[0-9]+b/(b|c|g)\.php""", "zz-numbered collector or beacon page",
+    path RLIKE """.*/zz[0-9]+b/p\.ps1""", "zz-numbered PowerShell download",
+    query RLIKE """.*h=[^&]*_p[0-9]+&t=[vf][0-9]+.*""", "chunked upload parameters",
+    null)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), posts = SUM(CASE(http.request.method == "POST", 1, 0)), bytes_sent = SUM(http.request.bytes),
+        signals = VALUES(signal), paths = VALUES(url.path), sites = VALUES(url.domain),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| SORT requests DESC
+
+// H6: Script hosts and DLL helpers that reach the internet
+FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), cmd = TO_LOWER(process.command_line)
+| WHERE name IN ("wscript.exe", "cscript.exe") OR (name == "rundll32.exe" AND cmd RLIKE """.*\\programdata\\.*""")
+| EVAL public_web = CASE(destination.port IN (80, 443) AND NOT CIDR_MATCH(destination.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"), 1, 0)
+| WHERE public_web == 1 OR dns.question.name IS NOT NULL
+| STATS events = COUNT(*), lookups = VALUES(dns.question.name), destinations = VALUES(destination.ip),
+        commands = VALUES(process.command_line), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, process.name
+| SORT first_seen
+
+// H7: Published indicators
+FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*, logs-squid.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, url.domain, destination.domain)), """\.([a-z]+)$""", "[.]$1"),
+       path = TO_LOWER(url.path),
+       sha256 = COALESCE(dll.hash.sha256, process.hash.sha256, file.hash.sha256)
+| WHERE path RLIKE """.*/zz99(11|77)b/.*"""
+  OR domain == "deutz-diagnose[.]de"
+  OR sha256 IN (
+    "b09ff6356f3c540ab735e25eeae925b02e5ca8acc0e63ac80ab709d6f886d3fb",
+    "0e178997831f78d6765ca7b4605e5902e7ffd5a23acae315513f52595eaa1470",
+    "07b5af87bb962b204ee92a750e8afce32b7763d22f9d69d2121130c5798c8505",
+    "030e9c477dfd2f834e856023af6bd1d7f8485202d1d28fa17ca3ddc3151a9d51",
+    "b722a866140a2886bf7b4d6e4568d23d73c734146d2501fa38821b587bf5becd",
+    "2ef8fead7ea21cd22005c4f952f633c6cc54eac2c972420c8cf89190fc675606",
+    "fe7ec093fbfe3d4e5524e90a65d5cb3fe1b0ea0b74a4b3366a116275ad33eedf",
+    "7759df9d7d413610bbc214962fa700ebd6dc614b77920d5582da0890488de905",
+    "9809cdc14163c2de4ed9135aa7846d4a8dcd163ffc8a7289c5e438176069722b",
+    "c0ce01e3a25603c92bfff3f4f55cd9900a44c8041e3e6679f90709624698d389",
+    "9585ccea8cdd4782e9a54e549a7b484f5cf9f4e87bf65f9a9e66bf9834481d38",
+    "65faa114fc52ef8ebd0c789f93747e867ec035355cadb6144bbe05c472876715",
+    "228a45ba3d3deab12a808e55b7d2d0d09963e822c7ff8babcfc01c8b15dd9f47",
+    "ada106ec13d0225673257fee6691bf2a0250c154453ea42a31d823bdde07b42b",
+    "682fc7554ee24aa375bf3acf358f47dfb81149c291b6c10cdd328153297353ea",
+    "32bc2918b72ffed2c0f9e21680fbeecac3e309185d0a3e7aeed8b0020e7483b3",
+    "847945ee0357ba428a66f3f6d39caa42ae1d326a657998335fd4488de341febf",
+    "83523ecf05d88e5c61ddd9851e70a0a01c81dfd7f4094adc6dbfa53d7ccdb436",
+    "1710288e724fb86719aad4cb9ff17c844151e20bc5acc3c73ad24aa42e530478")
+| EVAL updater = CASE(TO_LOWER(process.name) == "deutzupdatetool.exe", 1, 0)
+| STATS events = COUNT(*), updater_events = SUM(updater), processes = VALUES(process.name), paths = VALUES(path),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip, domain, sha256
+| SORT updater_events, first_seen

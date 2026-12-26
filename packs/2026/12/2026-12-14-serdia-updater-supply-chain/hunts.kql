@@ -1,0 +1,17 @@
+// H1: SerDia updater writes code to a startup or staging folder
+process.name : "DeutzUpdateTool.exe" and file.path : (*Start*Menu*Programs*Startup* or *GroupPolicy*Machine*Scripts*Startup* or *ProgramData*zz*)
+
+// H2: Startup payloads, hidden PowerShell and DLL helpers
+process.parent.name : "DeutzUpdateTool.exe" or (process.name : "rundll32.exe" and process.command_line : *ProgramData*zz*.dll*) or (process.name : "powershell.exe" and process.parent.name : ("wscript.exe" or "cscript.exe") and process.command_line : *Hidden* and process.command_line : *Bypass*)
+
+// H3: Credential discovery commands from Windows Script Host
+process.parent.name : ("wscript.exe" or "cscript.exe") and process.command_line : (*SimonTatham* or *WinSCP* or *cmdkey*list* or *findstr*Login*Data* or *findstr*Cookies* or *key=clear*)
+
+// H4: Credential files and markers staged under ProgramData
+file.path : (*ProgramData*zz9911* or *zz_$COMPUTERNAME_$USERNAME*)
+
+// H5: Chunked uploads to a zz-numbered collector path
+url.path : (/zz*b/c.php or /zz*b/b.php or /zz*b/g.php or /zz*b/p.ps1)
+
+// H6: Script hosts and DLL helpers that reach the internet
+process.name : ("wscript.exe" or "cscript.exe") and (dns.question.name : * or (destination.port : (80 or 443) and not destination.ip : ("10.0.0.0/8" or "172.16.0.0/12" or "192.168.0.0/16")))

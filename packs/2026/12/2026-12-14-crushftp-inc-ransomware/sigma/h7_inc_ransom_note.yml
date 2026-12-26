@@ -1,0 +1,21 @@
+title: INC Ransomware Ransom Note Created
+id: 189d8677-996d-4af2-875d-43c28f585e33
+status: experimental
+description: Detects creation of INC-README.txt, the ransom note INC ransomware leaves in encrypted folders.
+references:
+  - https://thedfirreport.com/2026/12/14/crushftp-exploit-leads-to-data-exfiltration-and-inc-ransomware/
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.impact
+  - attack.t1486
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith: '\INC-README.txt'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: critical

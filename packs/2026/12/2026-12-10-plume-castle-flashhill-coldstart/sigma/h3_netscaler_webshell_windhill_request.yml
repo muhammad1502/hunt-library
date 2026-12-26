@@ -1,0 +1,26 @@
+title: Request For PLUME CASTLE NetScaler Web Shell Or WINDHILL Page
+id: a19f9668-704c-40c9-9aa4-fc7cf7bc62e8
+status: experimental
+description: Detects requests for the PHP web shell file names that FLASHHILL drops on NetScaler gateways, and POST requests to a theme tmindex.html page as used by the WINDHILL Apache backdoor.
+references:
+  - https://cloud.google.com/blog/topics/threat-intelligence/from-edge-appliances-to-fileless-windows-residency-plume-castle-deploys-flashhill-bootkit-and-coldstart-memory-only-framework/
+author: Muhammad Abdullah
+date: 2026-12-10
+tags:
+  - attack.persistence
+  - attack.t1505.003
+logsource:
+  category: webserver
+detection:
+  selection_shell:
+    cs-uri-stem|endswith:
+      - '/LogonPoint/Logon.htm'
+      - '/vpn/mtmedia.html'
+  selection_theme:
+    cs-method: 'POST'
+    cs-uri-stem|contains: '/logon/themes/'
+    cs-uri-stem|endswith: '/tmindex.html'
+  condition: 1 of selection_*
+falsepositives:
+  - A custom gateway theme that really uses these file names
+level: high

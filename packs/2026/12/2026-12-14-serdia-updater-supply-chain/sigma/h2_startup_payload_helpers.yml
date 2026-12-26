@@ -1,0 +1,41 @@
+title: SerDia Supply Chain Payload Execution
+id: 39d62428-fbed-40fa-a501-afef0276432d
+status: experimental
+description: Detects the SerDia updater starting a script host or shell, hidden PowerShell with policy bypass started by Windows Script Host, and rundll32 loading a DLL from a zz-numbered ProgramData folder.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.execution
+  - attack.t1059.005
+  - attack.t1059.001
+  - attack.t1218.011
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_updater_child:
+    ParentImage|endswith: '\DeutzUpdateTool.exe'
+    Image|endswith:
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\powershell.exe'
+      - '\cmd.exe'
+      - '\rundll32.exe'
+      - '\mshta.exe'
+  selection_hidden_ps:
+    ParentImage|endswith:
+      - '\wscript.exe'
+      - '\cscript.exe'
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains|all:
+      - 'Hidden'
+      - 'Bypass'
+  selection_dll:
+    Image|endswith: '\rundll32.exe'
+    CommandLine|contains: '\ProgramData\zz'
+  condition: 1 of selection_*
+falsepositives:
+  - Logon scripts that start hidden PowerShell with a policy bypass
+level: high

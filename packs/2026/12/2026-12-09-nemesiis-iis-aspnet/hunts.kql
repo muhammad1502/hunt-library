@@ -1,0 +1,17 @@
+// H1: NemesIIS exploit request in IIS logs
+url.path : */.../*aspnet_webadmin*default.aspx* or url.original : */.../*aspnet_webadmin*default.aspx* or user_agent.original : nemesiis*
+
+// H2: iis2bleed short-name 404 next to a partial response
+http.response.status_code : 404 and url.path : (*WEB~1.CON* or *web~1.con* or *Web~1.con*)
+
+// H3: What the IIS worker started
+process.parent.name : "w3wp.exe" and (process.name : ("MSBuild.exe" or "certutil.exe" or "mshta.exe" or "sqlps.exe" or "whoami.exe") or process.command_line : (*NEMESIIS* or *NemesIIS* or *ENDNMSS* or *RCE\:*))
+
+// H4: Machine key, secret and cloud credential theft
+process.command_line : (*ValidationKeyInternal* or *DecryptionKeyInternal* or *machineKey* or *validationKey* or *decryptionKey* or *AutoGenKey* or *169.254.169.254*)
+
+// H5: Web shells and staging files on IIS servers
+file.name : (_vti_*.aspx or settings_prod_*.aspx or "s.b64" or "winsvc.exe" or "winhost.exe") or file.path : *DeviceHealth_*project.xml or (file.extension : ("aspx" or "ashx") and process.name : ("w3wp.exe" or "certutil.exe" or "cmd.exe" or "powershell.exe"))
+
+// H6: Follow-on tooling and persistence
+process.command_line : (*GodPotato* or *SweetPotato* or *EfsPotato* or *PrintSpoofer* or *WinHostUpdate* or *WinComponent* or *MinerMonitorAgent* or *DeviceHealth_*project.xml*) or process.name : "iisexpress_worker.exe"

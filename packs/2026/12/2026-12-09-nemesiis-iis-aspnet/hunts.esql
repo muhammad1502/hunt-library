@@ -1,0 +1,148 @@
+// H1: NemesIIS exploit request in IIS logs
+FROM logs-iis.access-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL u = TO_LOWER(CONCAT(COALESCE(url.original, url.path, ""), "?", COALESCE(url.query, ""))),
+       agent = TO_LOWER(COALESCE(user_agent.original, ""))
+| EVAL traversal = CASE(u RLIKE """.*(/\.\.\.){3,}.*""", 1, 0),
+       carrier = CASE(u RLIKE """.*winsxs.*aspnet_webadmin.*default\.aspx.*""", 1, 0),
+       cookieless = CASE(u RLIKE """.*/\(x\([^)]*\)\).*""", 1, 0),
+       breakout = CASE(u RLIKE """.*([“”＂]|%e2%80%9[cd]|%ef%bc%82)(,|%2c)[0-9]+\).*""", 1, 0),
+       vb_code = CASE(u RLIKE """.*(shared[+ ]sub[+ ]new|\#const[+ ]p=1|sub[+ ]r\(__ctrl\)|httpcontext\.current).*""", 1, 0),
+       read_back = CASE(u RLIKE """.*/o_[a-z0-9]{6}\.txt.*""", 1, 0),
+       poc_agent = CASE(agent LIKE "nemesiis*", 1, 0)
+| EVAL score = traversal + carrier + cookieless + breakout + vb_code + read_back
+| WHERE score >= 2 OR poc_agent == 1
+| STATS requests = COUNT(*), top_score = MAX(score), poc_agents = SUM(poc_agent),
+        statuses = VALUES(http.response.status_code), agents = VALUES(user_agent.original),
+        sample_paths = VALUES(url.path), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, host.name
+| SORT top_score DESC, requests DESC
+
+// H2: iis2bleed short-name 404 next to a partial response
+FROM logs-iis.access-*
+| WHERE @timestamp > NOW() - 60 days AND http.response.status_code IN (404, 206)
+| EVAL path = TO_LOWER(url.path)
+| EVAL short_name = CASE(http.response.status_code == 404 AND path RLIKE """.*/[a-z0-9_\-]{1,6}\~[0-9]+(\.[a-z0-9]{1,3})?""", 1, 0),
+       partial = CASE(http.response.status_code == 206, 1, 0)
+| WHERE short_name + partial > 0
+| STATS short_name_404s = SUM(short_name), partial_206s = SUM(partial), paths = VALUES(path),
+        versions = VALUES(http.version), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    BY source.ip, host.name, window = BUCKET(@timestamp, 5 minutes)
+| WHERE short_name_404s > 0 AND partial_206s > 0
+| SORT first_seen
+
+// H3: What the IIS worker started
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND TO_LOWER(process.parent.name) == "w3wp.exe"
+| EVAL name = TO_LOWER(process.name), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    cmd RLIKE """.*(nemesiis|endnmss|__nem_|artex-p5-).*""", "NemesIIS or ARTEX marker",
+    cmd RLIKE """.*\\windows\\temp\\o_[a-z0-9]{6}\.txt.*""" OR cmd RLIKE """.*> ?%temp%\\o +2> ?%temp%\\e.*""", "output saved for read-back",
+    cmd RLIKE """.*(set /a +[0-9]+ ?[-+] ?[0-9]+|echo rce:).*""", "arithmetic or echo check",
+    name == "msbuild.exe", "MSBuild started by IIS",
+    name IN ("certutil.exe", "mshta.exe", "bitsadmin.exe", "sqlps.exe") OR cmd RLIKE """.*(downloadfile|downloadstring|invoke-webrequest|iwr |irm |curl(\.exe)? ).*""", "download tool",
+    name IN ("whoami.exe", "hostname.exe", "systeminfo.exe", "ipconfig.exe", "nltest.exe", "tasklist.exe") OR cmd RLIKE """.*(whoami|systeminfo|ipconfig|nltest|net1? (user|localgroup)).*""", "discovery",
+    name IN ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "rundll32.exe"), "shell or script host",
+    null),
+       compile = CASE(name IN ("vbc.exe", "csc.exe"), 1, 0)
+| WHERE signal IS NOT NULL OR compile == 1
+| STATS events = COUNT(*), compiles = SUM(compile), signals = VALUES(signal), children = VALUES(name),
+        commands = VALUES(process.command_line), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| WHERE signals IS NOT NULL
+| SORT first_seen
+
+// H4: Machine key, secret and cloud credential theft
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    cmd RLIKE """.*(validationkeyinternal|decryptionkeyinternal|machinekeysection|system\.web/machinekey).*""", "machine key read through the config API",
+    cmd RLIKE """.*(findstr|find|select-string).*(machinekey|validationkey|decryptionkey).*""", "search for machine keys",
+    cmd RLIKE """.*reg(\.exe)? +query.*\\microsoft\\asp\.net.*""", "ASP.NET key store read from the registry",
+    cmd RLIKE """.*(findstr|select-string).*(aws_secret_access_key|aws_access_key_id|connectionstring|database_url).*""", "search for secrets in files",
+    cmd RLIKE """.*169\.254\.169\.254.*""", "cloud metadata request",
+    cmd RLIKE """.*reg(\.exe)? +save +hklm\\(sam|security).*""", "SAM or SECURITY hive saved",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.name), users = VALUES(user.name), first_seen = MIN(@timestamp) BY host.name
+| SORT first_seen
+
+// H5: Web shells and staging files on IIS servers
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND file.path IS NOT NULL
+| EVAL path = TO_LOWER(file.path), writer = TO_LOWER(process.name)
+| EVAL signal = CASE(
+    path RLIKE """.*\\(_vti_[0-9a-f]{6}|settings_prod_[^\\]*)\.aspx""", "web shell name seen in this campaign",
+    path RLIKE """.*\.(aspx|ashx|asmx|asp|php)""" AND writer IN ("w3wp.exe", "cmd.exe", "powershell.exe", "certutil.exe"), "server page written by IIS or a shell",
+    path RLIKE """.*\\programdata\\devicehealth_[0-9a-f]{10}\\(project|task)\.xml""", "Sorry ransomware staging",
+    path RLIKE """.*\\programdata\\(winhost\\.*|winsvc\.exe|minermonitor\\.*)""", "payload folder seen in this campaign",
+    path RLIKE """.*\\windows\\temp\\(s\.b64|o_[a-z0-9]{6}\.txt)""", "staging or command output file",
+    null)
+| WHERE signal IS NOT NULL
+| STATS files = COUNT_DISTINCT(path), signals = VALUES(signal), paths = VALUES(file.path),
+        writers = VALUES(process.name), first_seen = MIN(@timestamp) BY host.name
+| SORT first_seen
+
+// H6: Follow-on tooling and persistence
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    name == "msbuild.exe" AND cmd RLIKE """.*\\programdata\\devicehealth_[0-9a-f]{10}\\project\.xml.*""", "Sorry ransomware MSBuild project",
+    cmd RLIKE """.*(godpotato|sweetpotato|efspotato|printspoofer|potato-oneclick).*""", "potato privilege escalation",
+    cmd RLIKE """.*schtasks.*/create.*(winhostupdate|winhostboot|wincomponent|winwatchdog|minermonitoragent|microsoftedgeupdatetask[0-9a-f]{4}([^a-z].*)?|devicehealth\\d[0-9a-f]{10}).*""", "scheduled task name seen in this campaign",
+    cmd RLIKE """.*wmic.*process +call +create.*""", "process started through WMI",
+    cmd RLIKE """.*add-mppreference.*-exclusion(path|process).*""", "Defender exclusion added",
+    cmd RLIKE """.*net1? +user +[^ ]+ +[^ ]+ +/add.*""", "local account created",
+    cmd RLIKE """.*(xmrig|stratum\+|--donate-level|moneroocean|nanopool).*""" OR name == "iisexpress_worker.exe", "cryptominer",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.name), first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H7: Published indicators
+FROM logs-endpoint.events.*, logs-iis.access-*, logs-windows.sysmon_operational-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, destination.domain, url.domain)), """\.([a-z]+)$""", "[.]$1"),
+       sha256 = TO_LOWER(COALESCE(process.hash.sha256, file.hash.sha256))
+| EVAL ip = MV_APPEND(COALESCE(src, ""), COALESCE(dst, ""))
+| MV_EXPAND ip
+| WHERE ip IN (
+    "51.158.203[.]95", "143.246.211[.]95", "165.227.148[.]134", "185.177.72[.]45", "162.55.129[.]241", "168.144.137[.]247",
+    "198.211.104[.]54", "180.71.194[.]241", "182.255.88[.]100", "177.231.251[.]14", "132.243.175[.]158", "130.12.182[.]25",
+    "45.39.198[.]18", "186.240.199[.]73", "69.48.229[.]90", "144.208.127[.]163", "162.35.108[.]23", "2.57.122[.]129",
+    "149.104.111[.]71", "149.104.111[.]81", "149.104.83[.]63", "39.109.109[.]18", "115.231.176[.]128", "45.86.68[.]64",
+    "91.92.43[.]233", "179.43.175[.]22", "9.247.136[.]111", "151.243.18[.]14", "129.226.91[.]205", "38.102.85[.]181")
+  OR domain IN (
+    "localaiphotoshop[.]com", "near-copper-alligator.myfilebase[.]com", "ai4education[.]me", "microsoftupdateonline[.]com",
+    "nemesis-relay.infraestrutura-dab.workers[.]dev", "c05.45-39-198-18.sslip[.]io", "kaquanhao.oss-cn-hongkong.aliyuncs[.]com",
+    "td-pool-01.f1push-eino.workers[.]dev", "i.jiancai008[.]com", "ftp.jiancai008[.]com", "i.zhzy999[.]net", "x.trustx[.]cc")
+  OR sha256 IN (
+    "b97191ad4bdd5a681304d037e1d09870dca0a82a7c35f98cdc69b3b53c770410",
+    "42f6ad2519861fa5a4b95ec8bebc6f37c600c6f68acccb1410e0becf990603c7",
+    "874821f875cd379afcc8a041aeae03233b1ca38e70ce813f1695253ba9ba3235",
+    "d5046cdc58e9defb778d7c2eda85fcabf03d50dfd8f9cefb3b1f5b03fe1718ec",
+    "d68da6f6700869d5bae41a9df9eb88ae2c6d58fa3ca57f527e7d3ee9e8f83bc8",
+    "2f87b0754e7e7dae88e753e29a890d65f0c3edcb6fe688fc97fd8237afb71495",
+    "69c51deecd92d7b1be6436d8fd81c49a6e6a6e4298210cf1dd13331647eb63b1",
+    "359da271d6edf327c626a7048780f8eaa30f4df0564da5d905686b8b4afe4d64",
+    "9f43186ff13c5ff299c1b52b7ba1bfb82f7a48c7cd9620c9d66a58b99a565363",
+    "c172cb49d6d903249d222772f912abe5b8f0334d402eb0a7f8011ad4c949a7fe",
+    "252e15d1ecbe64f51a634a0ce8903021c7c46ac0cae695f6dd86f298da064541",
+    "2d21e9a8eb5c3ce00c1e24486c2553aedc05797c79b63dd7be259a5f1aa063ef",
+    "74e4899e69fefb32e1655dc637601fbd5b9902cc8e302d437e872017d8ddff09",
+    "8f88e784da8eb0a402c5f4ff9acd384803ed9b6de124f859ffb34863d486c1e4",
+    "b67e9477a0abebe0d9eafdb295c6f085dd8f003f368c138e5529f9e3e728ec6a",
+    "dffb8d9dabf39a4c7acde03b7874cd697293aaa0526be7363fe3c68e1e72b764",
+    "958313a5d79f9746dfc993f86b27f14a5b1afde8828c4ce6b1a250317eb2a93e",
+    "7ae476e5512cfc5a1b8e43047ffd4e9d04b0e5d4ba80db5e1c0f3c99f655ebfe",
+    "99d8cac47b4375cc521d625fdbb3ef80dd735fb0b698c79b5d43dac1fb974820",
+    "1e2d3265e4b6eb47f79a5b0aa7c81e809aece78f302b328054dce44be4e11e96",
+    "1a7e72ba208a6bf250530ff5b7796fda7aa23fb7db9ddcde0f894675b48529c0",
+    "3759c83512fb5e5012177285393a5ddcc3b221ca426373da997d5dd7dc029adb")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, ip, domain, sha256
+| SORT first_seen

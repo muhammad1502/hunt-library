@@ -1,0 +1,105 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "Ivanti email app signs in with python-requests", "events": [
+        {"_index": "logs-azure.signinlogs-*", "@timestamp": -60, "service.name": "Ivanti ITSM Email", "azure.signinlogs.properties.app_display_name": "Ivanti ITSM Email", "event.outcome": "success", "source.ip": "198.51.100.20", "user_agent.original": "python-requests/2.31.0", "source.geo.country_name": "Hong Kong"}]}
+    ],
+    "miss": [
+      {"name": "integration from its usual address", "events": [
+        {"_index": "logs-azure.signinlogs-*", "@timestamp": -50000, "service.name": "Ivanti ITSM Email", "azure.signinlogs.properties.app_display_name": "Ivanti ITSM Email", "event.outcome": "success", "source.ip": "203.0.113.5", "user_agent.original": "Microsoft.Identity.Client/4.0"},
+        {"_index": "logs-azure.signinlogs-*", "@timestamp": -60, "service.name": "Ivanti ITSM Email", "azure.signinlogs.properties.app_display_name": "Ivanti ITSM Email", "event.outcome": "success", "source.ip": "203.0.113.5", "user_agent.original": "Microsoft.Identity.Client/4.0"}]},
+      {"name": "staff sign in to Ivanti with a browser", "events": [
+        {"_index": "logs-azure.signinlogs-*", "@timestamp": -60, "user.name": "ana@example.test", "azure.signinlogs.properties.user_principal_name": "ana@example.test", "azure.signinlogs.properties.app_display_name": "Ivanti", "event.outcome": "success", "source.ip": "198.51.100.21", "user_agent.original": "curl/7.88.1"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "old secrets tried against four apps", "events": [
+        {"_index": "logs-azure.signinlogs-*", "_repeat": 4, "@timestamp": -120, "service.name": "Ivanti app {n}", "event.outcome": "failure", "source.ip": "198.51.100.22", "user_agent.original": "python-requests/2.31.0"}]}
+    ],
+    "miss": [
+      {"name": "one integration with an expired secret", "events": [
+        {"_index": "logs-azure.signinlogs-*", "_repeat": 30, "@timestamp": -120, "service.name": "Backup Connector", "event.outcome": "failure", "source.ip": "203.0.113.6"}]},
+      {"name": "users mistype passwords", "events": [
+        {"_index": "logs-azure.signinlogs-*", "_repeat": 5, "@timestamp": -120, "user.name": "user{n}@example.test", "azure.signinlogs.properties.app_display_name": "Office 365", "event.outcome": "failure", "source.ip": "203.0.113.7"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "app reads users, roles, apps and devices", "events": [
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -30, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/users"},
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -29, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/directoryRoles"},
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -28, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/servicePrincipals"},
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -27, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/beta/deviceManagement/managedDevices"}]}
+    ],
+    "miss": [
+      {"name": "directory sync reads users and groups", "events": [
+        {"_index": "logs-azure.graphactivitylogs-*", "_repeat": 20, "@timestamp": -30, "service.id": "sp-2", "source.ip": "203.0.113.8", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/users/delta"},
+        {"_index": "logs-azure.graphactivitylogs-*", "_repeat": 20, "@timestamp": -30, "service.id": "sp-2", "source.ip": "203.0.113.8", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/groups/delta"},
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -30, "service.id": "sp-2", "source.ip": "203.0.113.8", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/organization"}]}
+    ]
+  },
+  "H4": {
+    "hit": [
+      {"name": "credential search then message fetch", "events": [
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -20, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/users/helpdesk@example.test/messages", "url.query": "$search=%22password%22%20OR%20%22secret%22%20OR%20vpn&$select=subject,from,bodyPreview"},
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -19, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/users/helpdesk@example.test/messages/AAMkAGI2"}]}
+    ],
+    "miss": [
+      {"name": "ticketing app reads new mail", "events": [
+        {"_index": "logs-azure.graphactivitylogs-*", "_repeat": 10, "@timestamp": -20, "service.id": "sp-2", "source.ip": "203.0.113.8", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/users/helpdesk@example.test/mailFolders/inbox/messages", "url.query": "$filter=isRead%20eq%20false&$top=50"},
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -20, "service.id": "sp-2", "source.ip": "203.0.113.8", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/users/helpdesk@example.test/messages", "url.query": "$search=%22invoice%22"}]}
+    ]
+  },
+  "H5": {
+    "hit": [
+      {"name": "app adds a client secret to another app", "events": [
+        {"_index": "logs-azure.auditlogs-*", "@timestamp": -40, "azure.auditlogs.operation_name": "Update application \u2013 Certificates and secrets management ", "event.outcome": "success"}]},
+      {"name": "app adds service principal credentials", "events": [
+        {"_index": "logs-azure.auditlogs-*", "@timestamp": -40, "azure.auditlogs.operation_name": "Add service principal credentials", "event.outcome": "success"}]}
+    ],
+    "miss": [
+      {"name": "admin rotates a secret in the portal", "esql_only": true, "events": [
+        {"_index": "logs-azure.auditlogs-*", "@timestamp": -40, "azure.auditlogs.operation_name": "Update application \u2013 Certificates and secrets management ", "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "admin@example.test", "event.outcome": "success"}]},
+      {"name": "app updates a group", "events": [
+        {"_index": "logs-azure.auditlogs-*", "@timestamp": -40, "azure.auditlogs.operation_name": "Update group", "event.outcome": "success"}]}
+    ]
+  },
+  "H6": {
+    "hit": [
+      {"name": "app sign-in and mail reads from one address", "events": [
+        {"_index": "logs-azure.signinlogs-*", "@timestamp": -60, "service.name": "Ivanti ITSM Email", "event.outcome": "success", "source.ip": "198.51.100.24"},
+        {"_index": "logs-o365.audit-*", "@timestamp": -55, "event.action": "MailItemsAccessed", "user.id": "helpdesk@example.test", "source.ip": "198.51.100.24"}]}
+    ],
+    "miss": [
+      {"name": "user reads mail, app signs in elsewhere", "events": [
+        {"_index": "logs-azure.signinlogs-*", "@timestamp": -60, "service.name": "Ivanti ITSM Email", "event.outcome": "success", "source.ip": "203.0.113.9"},
+        {"_index": "logs-o365.audit-*", "@timestamp": -55, "event.action": "MailItemsAccessed", "user.id": "ana@example.test", "source.ip": "203.0.113.10"}]}
+    ]
+  },
+  "H7": {
+    "hit": [
+      {"name": "storage keys and AKS credentials from one address", "events": [
+        {"_index": "logs-azure.activitylogs-*", "@timestamp": -30, "event.action": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", "event.outcome": "success", "source.ip": "198.51.100.25"},
+        {"_index": "logs-azure.activitylogs-*", "@timestamp": -25, "event.action": "MICROSOFT.CONTAINERSERVICE/MANAGEDCLUSTERS/LISTCLUSTERADMINCREDENTIAL/ACTION", "event.outcome": "success", "source.ip": "198.51.100.25"},
+        {"_index": "logs-azure.platformlogs-*", "@timestamp": -20, "event.action": "SecretList", "source.ip": "198.51.100.25"}]}
+    ],
+    "miss": [
+      {"name": "admin opens storage keys in the portal", "esql_only": true, "events": [
+        {"_index": "logs-azure.activitylogs-*", "_repeat": 5, "@timestamp": -30, "event.action": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", "event.outcome": "success", "source.ip": "203.0.113.11"},
+        {"_index": "logs-azure.activitylogs-*", "@timestamp": -30, "event.action": "MICROSOFT.STORAGE/STORAGEACCOUNTS/READ", "event.outcome": "success", "source.ip": "203.0.113.11"}]}
+    ]
+  },
+  "H8": {
+    "hit": [
+      {"name": "service principal sign-in from a listed address", "events": [
+        {"_index": "logs-azure.signinlogs-*", "service.name": "Ivanti Entra ID Connector", "event.outcome": "success", "source.ip": "@refang:43.162.217[.]241"}]},
+      {"name": "Graph request from a listed address", "events": [
+        {"_index": "logs-azure.graphactivitylogs-*", "service.id": "sp-1", "url.path": "/v1.0/users", "source.ip": "@refang:129.226.67[.]248"}]}
+    ],
+    "miss": [
+      {"name": "a nearby address", "events": [
+        {"_index": "logs-azure.signinlogs-*", "service.name": "Ivanti Entra ID Connector", "event.outcome": "success", "source.ip": "@refang:43.162.217[.]24"}]}
+    ]
+  }
+}
