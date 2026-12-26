@@ -1,0 +1,27 @@
+title: BLINDINGCAN Configuration Stored As A Code Page File
+id: 7006674f-a6b2-4d7c-94a0-398ea95d9ce0
+status: experimental
+description: Detects the five fake code page files in which the rewritten BLINDINGCAN backdoor keeps its configuration and service names.
+references:
+  - https://www.gendigital.com/blog/insights/research/lazarus-blindingcan-attack-chain
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.t1036.005
+  - attack.persistence
+  - attack.t1543.003
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith:
+      - '\C_27098.NLS'
+      - '\C_27099.NLS'
+      - '\C_27100.NLS'
+      - '\C_27101.NLS'
+      - '\C_27102.NLS'
+  condition: selection
+falsepositives:
+  - None known. Compare with a clean machine that runs the same Windows version
+level: high

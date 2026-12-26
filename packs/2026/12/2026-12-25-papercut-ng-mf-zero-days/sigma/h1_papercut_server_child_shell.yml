@@ -1,0 +1,37 @@
+title: PaperCut Application Server Starts A Shell Or Discovery Tool
+id: 12730846-0491-4fb7-a294-a2324eacb18b
+status: experimental
+description: Detects the PaperCut NG/MF Application Server process starting a command shell or a tool used for discovery and credential theft, as seen after exploitation in August 2026.
+references:
+  - https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/
+  - https://www.huntress.com/blog/papercut-actively-exploited
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059.003
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    ParentImage|endswith: '\pc-app.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\whoami.exe'
+      - '\tasklist.exe'
+      - '\nltest.exe'
+      - '\quser.exe'
+      - '\net.exe'
+      - '\reg.exe'
+      - '\certutil.exe'
+      - '\curl.exe'
+      - '\rundll32.exe'
+  condition: selection
+falsepositives:
+  - Custom programs or scripts that an administrator connected to PaperCut
+level: high

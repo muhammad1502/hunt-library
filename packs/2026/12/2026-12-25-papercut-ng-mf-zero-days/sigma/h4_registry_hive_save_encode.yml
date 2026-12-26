@@ -1,0 +1,33 @@
+title: Registry Hive Saved Or Encoded With Certutil
+id: 091d9419-cc55-471e-ac02-87c3b3f66769
+status: experimental
+description: Detects reg save on the SYSTEM, SECURITY or SAM hive, or certutil encoding a saved hive. Attackers used both on PaperCut servers to steal credentials.
+references:
+  - https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.credential-access
+  - attack.t1003.004
+  - attack.t1003.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_save:
+    CommandLine|contains|all:
+      - 'reg'
+      - ' save '
+    CommandLine|contains:
+      - 'HKLM\SYSTEM'
+      - 'HKLM\SECURITY'
+      - 'HKLM\SAM'
+  selection_encode:
+    CommandLine|contains|all:
+      - 'certutil'
+      - '-encode'
+      - '.hiv'
+  condition: 1 of selection_*
+falsepositives:
+  - Backup or forensic scripts that save registry hives
+level: high

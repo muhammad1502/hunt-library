@@ -1,0 +1,80 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "startup hook written", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "runner", "event.action": "creation", "process.name": "python3", "process.executable": "/usr/bin/python3", "file.path": "/home/runner/.local/lib/python3.12/site-packages/zzzz_adlrt.pth", "file.name": "zzzz_adlrt.pth"}]},
+      {"name": "payload cached", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "runner", "event.action": "creation", "process.name": "python3", "process.executable": "/usr/bin/python3", "file.path": "/home/runner/.cache/.adl/1.1.9.py", "file.name": "1.1.9.py"}]}
+    ],
+    "miss": [
+      {"name": "normal package files", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "runner", "event.action": "creation", "process.name": "python3", "process.executable": "/usr/bin/python3", "file.path": "/home/runner/.local/lib/python3.12/site-packages/distutils-precedence.pth", "file.name": "distutils-precedence.pth"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "runner", "event.action": "creation", "process.name": "python3", "process.executable": "/usr/bin/python3", "file.path": "/home/runner/.local/lib/python3.12/site-packages/adalflow/utils/setup_env.py", "file.name": "setup_env.py"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "installed as a dependency", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "runner", "event.action": "creation", "process.name": "pip", "process.executable": "/usr/bin/python3", "file.path": "/home/runner/.local/lib/python3.12/site-packages/adalflow-1.1.9.dist-info/METADATA", "file.name": "METADATA"}]},
+      {"name": "pinned by hand", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "build01", "host.os.type": "linux", "user.name": "runner", "process.name": "pip", "process.command_line": "pip install adalflow==1.1.12"}]}
+    ],
+    "miss": [
+      {"name": "clean version", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "runner", "event.action": "creation", "process.name": "pip", "process.executable": "/usr/bin/python3", "file.path": "/home/runner/.local/lib/python3.12/site-packages/adalflow-1.1.4.dist-info/METADATA", "file.name": "METADATA"},
+        {"_index": "logs-endpoint.events.process-*", "host.name": "build01", "host.os.type": "linux", "user.name": "runner", "process.name": "pip", "process.command_line": "pip install adalflow==1.1.4"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "service starts the agent", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "build01", "host.os.type": "linux", "user.name": "root", "process.name": "python3", "process.parent.name": "systemd", "process.command_line": "/usr/bin/python3 /usr/lib/adl/agent"}]},
+      {"name": "hook on sudo", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "build01", "host.os.type": "linux", "user.name": "root", "process.name": "hook.sh", "process.parent.name": "sudo", "process.command_line": "/bin/sh /usr/lib/adl/hook.sh"}]}
+    ],
+    "miss": [
+      {"name": "real system services", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "build01", "host.os.type": "linux", "user.name": "root", "process.name": "dbus-daemon", "process.parent.name": "systemd", "process.command_line": "/usr/bin/dbus-daemon --session --address=systemd:"},
+        {"_index": "logs-endpoint.events.process-*", "host.name": "build01", "host.os.type": "linux", "user.name": "root", "process.name": "systemd-timesyncd", "process.parent.name": "systemd", "process.command_line": "/usr/lib/systemd/systemd-timesyncd"}]}
+    ]
+  },
+  "H4": {
+    "hit": [
+      {"name": "second stage over HTTP", "events": [
+        {"_index": "logs-squid.log-*", "source.ip": "10.2.0.9", "url.path": "/adalflow/1.1.9/boot.py", "user_agent.original": "pip/24.0"}]},
+      {"name": "fallback through PyPI", "events": [
+        {"_index": "logs-zscaler_zia.web-*", "source.ip": "10.2.0.9", "url.path": "/pypi/adalflow-runtime/json", "user_agent.original": "pip/24.0"}]}
+    ],
+    "miss": [
+      {"name": "normal PyPI use", "events": [
+        {"_index": "logs-squid.log-*", "source.ip": "10.2.0.9", "url.path": "/pypi/adalflow/json", "user_agent.original": "pip/24.0"},
+        {"_index": "logs-squid.log-*", "source.ip": "10.2.0.9", "url.path": "/simple/requests/", "user_agent.original": "pip/24.0"}]}
+    ]
+  },
+  "H5": {
+    "hit": [
+      {"name": "payload plants a service and a login hook", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "root", "event.action": "creation", "process.name": "python3", "process.executable": "/usr/bin/python3", "process.entity_id": "p1", "file.path": "/etc/systemd/system/dbus-session-helper.service"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "root", "event.action": "modification", "process.name": "python3", "process.executable": "/usr/bin/python3", "process.entity_id": "p1", "file.path": "/etc/pam.d/common-session"}]}
+    ],
+    "miss": [
+      {"name": "configuration tool writes one unit file", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "root", "event.action": "creation", "process.name": "python3", "process.executable": "/usr/bin/python3", "process.entity_id": "p2", "file.path": "/etc/systemd/system/app.service"}]},
+      {"name": "package manager updates login settings", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "root", "event.action": "modification", "process.name": "perl", "process.executable": "/usr/bin/python3", "process.entity_id": "p3", "file.path": "/etc/pam.d/common-session"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "root", "event.action": "creation", "process.name": "dpkg", "process.executable": "/usr/bin/python3", "process.entity_id": "p4", "file.path": "/etc/cron.daily/dpkg"}]}
+    ]
+  },
+  "H6": {
+    "hit": [
+      {"name": "lookup of the exfiltration server", "events": [
+        {"_index": "logs-network_traffic.dns-*", "source.ip": "10.2.0.9", "dns.question.name": "@refang:holy-band-7e3d[.]absolutelynotmalwaresite[.]workers[.]dev"}]},
+      {"name": "bad wheel in a mirror", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "build01", "host.os.type": "linux", "user.name": "runner", "event.action": "creation", "process.name": "python3", "process.executable": "/usr/bin/python3", "file.path": "/srv/mirror/adalflow.whl", "file.hash.sha256": "b3a4637f448b0077ae046151b4ca04f357172934af130d6d0270e41e4227d9e8"}]}
+    ],
+    "miss": [
+      {"name": "another worker site", "events": [
+        {"_index": "logs-network_traffic.dns-*", "source.ip": "10.2.0.9", "dns.question.name": "shop.example.test"}]}
+    ]
+  }
+}

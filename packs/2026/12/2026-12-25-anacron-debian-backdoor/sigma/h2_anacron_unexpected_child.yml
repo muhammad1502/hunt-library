@@ -1,0 +1,29 @@
+title: Anacron Starts A Command Other Than Run-Parts
+id: af916305-8a69-4aa8-a8c1-24c8f9c5e0a7
+status: experimental
+description: Detects anacron starting a shell command that is not a run-parts job or a mail program. The backdoor in anacron 2.3-46 to 2.3-53 (CVE-2026-159651) runs its payload as such a command, as root.
+references:
+  - https://www.openwall.com/lists/oss-security/2026/12/24/12
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.privilege-escalation
+  - attack.t1068
+  - attack.initial-access
+  - attack.t1195.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    ParentImage|endswith: '/anacron'
+  filter_self:
+    Image|endswith: '/anacron'
+  filter_jobs:
+    CommandLine|contains:
+      - 'run-parts'
+      - 'sendmail'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Jobs that an administrator added to /etc/anacrontab
+level: medium

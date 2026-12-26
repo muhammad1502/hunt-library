@@ -1,0 +1,26 @@
+title: BLINDINGCAN Service Registration
+id: 9f76e2d9-f536-4fd0-a9cf-f3fcbb4acac1
+status: experimental
+description: Detects the service display name that the rewritten BLINDINGCAN backdoor uses, or a service DLL registered under the WmdmPmSp name.
+references:
+  - https://www.gendigital.com/blog/insights/research/lazarus-blindingcan-attack-chain
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.persistence
+  - attack.t1543.003
+  - attack.t1036.004
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection_name:
+    TargetObject|contains: '\Services\'
+    TargetObject|endswith: '\DisplayName'
+    Details: 'Microsoft Diagnostics Toolset'
+  selection_service:
+    TargetObject|endswith: '\Services\WmdmPmSp\Parameters\ServiceDll'
+  condition: 1 of selection_*
+falsepositives:
+  - Very old Windows versions that still have a real WmdmPmSp service
+level: high

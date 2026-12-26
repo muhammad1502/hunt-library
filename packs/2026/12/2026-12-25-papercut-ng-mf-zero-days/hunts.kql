@@ -1,0 +1,14 @@
+// H1: PaperCut server process starts a shell or discovery tool
+process.parent.name : ("pc-app.exe" or "pc-app") and process.name : ("cmd.exe" or "powershell.exe" or "pwsh.exe" or "whoami.exe" or "tasklist.exe" or "nltest.exe" or "quser.exe" or "net.exe" or "reg.exe" or "certutil.exe" or "curl.exe" or "rundll32.exe" or "sh" or "bash" or "dash" or "curl" or "wget")
+
+// H2: Attacker files in the PaperCut server folder, or server.log deleted
+file.path : (*PaperCut*server*lib*.class or *PaperCut*server*data*content*.cmd or *PaperCut*server*data*content*.out or *PaperCut*server*custom*web*pcp_*.txt or *PaperCut*server*lib-ext*) or (event.action : "deletion" and file.path : *PaperCut*server*logs*server.log)
+
+// H3: Remote access tool or tunnel set up on a server
+process.executable : (*ProgramData*JWrapper-Remote* or *ProgramData*AnyDesk.exe or *ProgramData*ligolo-agent.exe or *ProgramData*LegitSvc* or *ProgramData*ace.exe) or process.command_line : *Invoke-WebRequest*-OutFile*ProgramData*.exe*
+
+// H4: Registry hives saved and encoded for theft
+process.command_line : (*reg*save*HKLM*SYSTEM* or *reg*save*HKLM*SECURITY* or *reg*save*HKLM*SAM* or *certutil*-encode*.hiv*)
+
+// H5: PaperCut server talks to a new internet address
+process.name : ("pc-app.exe" or "pc-app") and destination.ip : * and not destination.ip : ("10.0.0.0/8" or "172.16.0.0/12" or "192.168.0.0/16" or "127.0.0.0/8" or "169.254.0.0/16" or "fe80::/10" or "fc00::/7" or "::1")

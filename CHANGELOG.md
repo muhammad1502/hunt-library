@@ -5,8 +5,12 @@ One line per published pack, newest first. Built by tools/release.py.
 ## 2026-12-25
 
 - [SUOMIRAT, a Rust backdoor with a worm module, spread by KongTuke ClickFix lures](packs/2026/12/2026-12-25-suomirat-kongtuke-clickfix/README.md) (high)
+- [PaperCut NG/MF servers attacked again through flaws with no fix yet](packs/2026/12/2026-12-25-papercut-ng-mf-zero-days/README.md) (critical)
 - [Mitel MiCollab attacks that turn a phone server into a path to Active Directory](packs/2026/12/2026-12-25-mitel-micollab-awv/README.md) (critical)
 - [Extortion crews tied to The Com move from one stolen identity into Microsoft 365](packs/2026/12/2026-12-25-com-identity-extortion-m365/README.md) (high)
+- [Lazarus brings a rewritten BLINDINGCAN backdoor that lives in a Windows service](packs/2026/12/2026-12-25-blindingcan-lazarus-service-stager/README.md) (high)
+- [Backdoor in the Debian anacron package that runs a hidden payload as root](packs/2026/12/2026-12-25-anacron-debian-backdoor/README.md) (medium)
+- [AdalFlow releases on PyPI that steal credentials when imported](packs/2026/12/2026-12-25-adalflow-pypi-credential-stealer/README.md) (high)
 
 ## 2026-12-22
 

@@ -1,0 +1,19 @@
+type,value,context,source,first_seen
+ipv4,45.142.193[.]132,Ran the September campaign and hosted its tools,https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+ipv4,45.158.196[.]75,Second host used to run the campaign,https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+url,hxxp://45.142.193[.]132:8089/agent5.exe,Download address of the Ligolo agent,https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+url-path,/Gg7Rp/ace.exe,Path on the file sharing site sendit[.]sh. Program downloaded shortly before SimpleHelp was installed,https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/,
+md5,528cd4e69ecfa5191adbcf6ef28667bf,"lsa_read.exe, reads LSA secrets",https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+md5,ce870a91e8d27e8f663f0687abc60b04,"save_hives.exe, dumps registry hives",https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+md5,a6437ac3d6798090a218520985d36a3f,"collect_custom.exe, collects data",https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+md5,fc92dfafa7aa741c5f2b9cbcf75d1d19,"lsa_collect_small.exe, collects the LSA boot key",https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+md5,974decb9ff4c8f9ccb0937c96d513347,"certipy.exe, a public tool for attacks on AD certificate services",https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+file-path,C:\ProgramData\ace.exe,Program run shortly before the SimpleHelp service appeared,https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/,
+file-path,C:\ProgramData\JWrapper-Remote Access\JWAppsSharedConfig\restricted\SimpleService.exe,SimpleHelp agent that runs as the service Remote Access Service,https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/,
+file-path,C:\ProgramData\ligolo-agent.exe,Ligolo tunnel agent,https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+file-path,C:\ProgramData\LegitSvc\legit-svc.exe,Ligolo tunnel agent under another name,https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+file-path,C:\Windows\Temp\pc-security.hiv,Saved SECURITY hive,https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+file-path,C:\Windows\Temp\pc-system.hiv,Saved SYSTEM hive,https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+file-path,C:\ProgramData\pc-sys-reg.hiv,"Saved SYSTEM hive, other folder",https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf,
+file-name,Udydn.class,Java payload in server/lib. The five letters change,https://www.huntress.com/blog/papercut-actively-exploited,2026-08-26
+file-name,Moo97.class,Second copy of the Java payload,https://www.huntress.com/blog/papercut-actively-exploited,2026-08-26

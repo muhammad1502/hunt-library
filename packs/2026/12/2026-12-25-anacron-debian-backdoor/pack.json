@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-25-anacron-debian-backdoor",
+  "title": "Backdoor in the Debian anacron package that runs a hidden payload as root",
+  "date": "2026-12-25",
+  "severity": "medium",
+  "severity_reason": "Root code execution shipped by default in Ubuntu 26.10 Desktop, but it needs local access and a payload only its author has.",
+  "summary": "A change to the Debian anacron package in December 2025 lets one secret 4 KB payload run as root. Hunts find affected hosts, the trigger file and jobs that anacron should not start.",
+  "cves": ["CVE-2026-159651"],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1195.002", "T1027", "T1480", "T1068", "T1059.004", "T1564"],
+  "sources": [
+    {"title": "backdoor in upstream anacron since Dec 2025", "publisher": "Google Security on oss-security", "url": "https://www.openwall.com/lists/oss-security/2026/12/24/12", "published": "2026-12-24", "tier": "primary"},
+    {"title": "Re: backdoor in upstream anacron since Dec 2025 (trigger file details)", "publisher": "Apiiro on oss-security", "url": "https://www.openwall.com/lists/oss-security/2026/12/24/24", "published": "2026-12-24", "tier": "primary"},
+    {"title": "Re: backdoor in upstream anacron since Dec 2025 (Debian fix)", "publisher": "Debian Security Team on oss-security", "url": "https://www.openwall.com/lists/oss-security/2026/12/24/20", "published": "2026-12-24", "tier": "primary"},
+    {"title": "CVE-2026-159651", "publisher": "Ubuntu", "url": "https://ubuntu.com/security/CVE-2026-159651", "published": "2026-12-25", "tier": "primary"},
+    {"title": "CVE-2026-159651: Frequently asked questions about the anacron supply chain backdoor", "publisher": "Tenable", "url": "https://www.tenable.com/blog/cve-2026-159651-frequently-asked-questions-about-the-anacron-supply-chain-backdoor", "published": "2026-12-25", "tier": "news"}
+  ],
+  "platforms": ["Linux"],
+  "tags": ["supply-chain", "linux", "backdoor", "privilege-escalation"]
+}

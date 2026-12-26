@@ -1,0 +1,14 @@
+// H1: Files left by the AdalFlow payload
+file.name : ("zzzz_adlrt.pth" or "_adlrt.py" or "dbus-session-helper.service" or "dbus-session-helper" or adl_windows-*.exe) or file.path : (*/.adl/* or /usr/lib/adl/* or */adalflow/utils/_bootstrap.py or */adalflow/utils/_compat.py)
+
+// H2: A bad AdalFlow version installed
+file.path : (*adalflow-1.1.5* or *adalflow-1.1.6* or *adalflow-1.1.7* or *adalflow-1.1.8* or *adalflow-1.1.9* or *adalflow-1.1.10* or *adalflow-1.1.11* or *adalflow-1.1.12* or *adalflow-1.1.13* or *adalflow_runtime-* or *adalflow_common-*) or process.command_line : (*adalflow*==1.1.5* or *adalflow*==1.1.6* or *adalflow*==1.1.7* or *adalflow*==1.1.8* or *adalflow*==1.1.9* or *adalflow*==1.1.10* or *adalflow*==1.1.11* or *adalflow*==1.1.12* or *adalflow*==1.1.13* or *adalflow-runtime* or *adalflow-common*)
+
+// H3: Fake D-Bus helper service and its agent
+host.os.type : "linux" and process.command_line : (*/usr/lib/adl/agent* or */adl/hook.sh* or *dbus-session-helper*)
+
+// H4: Loader and exfiltration requests
+url.path : (/adalflow/*/boot.py or /pkg/*/boot.py or /adalflow/*/agent or /adalflow/*/hook.sh or /pypi/adalflow-runtime/json or /pypi/adalflow-common/json or /bin/*/windows-*.exe)
+
+// H5: One Python process writes to several Linux startup locations
+host.os.type : "linux" and process.name : python* and file.path : /etc/pam.d/* and not event.action : "deletion"

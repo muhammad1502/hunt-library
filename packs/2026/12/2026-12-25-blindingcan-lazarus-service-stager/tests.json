@@ -1,0 +1,74 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "service DLL and display name registered", "events": [
+        {"_index": "logs-endpoint.events.registry-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "modification", "process.name": "svchost.exe", "registry.path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WmdmPmSp\\Parameters\\ServiceDll", "registry.data.strings": ["C:\\Windows\\system32\\WmdmPmSpex.dll"]},
+        {"_index": "logs-endpoint.events.registry-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "modification", "process.name": "svchost.exe", "registry.path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WmdmPmSp\\DisplayName", "registry.data.strings": ["Microsoft Diagnostics Toolset"]}]},
+      {"name": "another unused name", "esql_only": true, "events": [
+        {"_index": "logs-endpoint.events.registry-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "modification", "process.name": "svchost.exe", "registry.path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Ntmssvc\\Parameters\\ServiceDll", "registry.data.strings": ["C:\\Windows\\system32\\Ntmssvcex.dll"]}]}
+    ],
+    "miss": [
+      {"name": "normal services", "events": [
+        {"_index": "logs-endpoint.events.registry-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "modification", "process.name": "svchost.exe", "registry.path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Themes\\Parameters\\ServiceDll", "registry.data.strings": ["%SystemRoot%\\system32\\themeservice.dll"]},
+        {"_index": "logs-endpoint.events.registry-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "modification", "process.name": "svchost.exe", "registry.path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack\\DisplayName", "registry.data.strings": ["Connected User Experiences and Telemetry"]}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "configuration saved", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "creation", "process.name": "svchost.exe", "process.executable": "C:\\Windows\\System32\\svchost.exe", "file.path": "C:\\Windows\\System32\\C_27098.NLS", "file.name": "C_27098.NLS"}]}
+    ],
+    "miss": [
+      {"name": "real code page file", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "creation", "process.name": "TiWorker.exe", "process.executable": "C:\\Windows\\System32\\svchost.exe", "file.path": "C:\\Windows\\System32\\C_28591.NLS", "file.name": "C_28591.NLS"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "loader next to a Microsoft program", "events": [
+        {"_index": "logs-endpoint.events.library-*", "host.name": "ws1", "host.os.type": "windows", "user.name": "ana", "process.name": "wkspbroker.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\OpenAI\\wkspbroker.exe", "dll.name": "wininet.dll", "dll.path": "C:\\Users\\ana\\AppData\\Local\\OpenAI\\wininet.dll", "file.path": "C:\\Users\\ana\\AppData\\Local\\OpenAI\\wininet.dll"}]}
+    ],
+    "miss": [
+      {"name": "programs in their normal place", "events": [
+        {"_index": "logs-endpoint.events.library-*", "host.name": "ws1", "host.os.type": "windows", "user.name": "ana", "process.name": "wkspbroker.exe", "process.executable": "C:\\Windows\\System32\\wkspbroker.exe", "dll.name": "wininet.dll", "dll.path": "C:\\Windows\\System32\\wininet.dll", "file.path": "C:\\Windows\\System32\\wininet.dll"},
+        {"_index": "logs-endpoint.events.process-*", "host.name": "ws1", "host.os.type": "windows", "user.name": "ana", "process.name": "AppVShNotify.exe", "process.executable": "C:\\Program Files\\Common Files\\microsoft shared\\ClickToRun\\AppVShNotify.exe"}]}
+    ]
+  },
+  "H4": {
+    "hit": [
+      {"name": "keystroke log", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "creation", "process.name": "svchost.exe", "process.executable": "C:\\Windows\\System32\\svchost.exe", "file.path": "C:\\Users\\ana\\Videos\\ThumbCaches.db", "file.name": "ThumbCaches.db", "user.name": "ana"}]},
+      {"name": "browser key saved", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "creation", "process.name": "chrome.exe", "process.executable": "C:\\Windows\\System32\\svchost.exe", "file.path": "C:\\Users\\ana\\AppData\\Local\\Temp\\abk_chrome.txt", "file.name": "abk_chrome.txt", "user.name": "ana"}]}
+    ],
+    "miss": [
+      {"name": "real caches", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "creation", "process.name": "explorer.exe", "process.executable": "C:\\Windows\\System32\\svchost.exe", "file.path": "C:\\Users\\ana\\AppData\\Local\\Microsoft\\Windows\\Explorer\\thumbcache_256.db", "file.name": "thumbcache_256.db", "user.name": "ana"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "creation", "process.name": "explorer.exe", "process.executable": "C:\\Windows\\System32\\svchost.exe", "file.path": "C:\\Users\\ana\\AppData\\Local\\IconCache.db", "file.name": "IconCache.db", "user.name": "ana"}]}
+    ]
+  },
+  "H5": {
+    "hit": [
+      {"name": "random package added", "events": [
+        {"_index": "logs-endpoint.events.registry-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "modification", "process.name": "svchost.exe", "registry.path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\Security Packages", "registry.data.strings": ["kerberos", "msv1_0", "schannel", "qhxwz"]}]}
+    ],
+    "miss": [
+      {"name": "built-in packages only", "esql_only": true, "events": [
+        {"_index": "logs-endpoint.events.registry-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "modification", "process.name": "lsass.exe", "registry.path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\Security Packages", "registry.data.strings": ["kerberos", "msv1_0", "schannel", "wdigest", "tspkg", "pku2u"]}]},
+      {"name": "another LSA value", "events": [
+        {"_index": "logs-endpoint.events.registry-*", "host.name": "ws1", "host.os.type": "windows", "event.action": "modification", "process.name": "lsass.exe", "registry.path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\LimitBlankPasswordUse", "registry.data.strings": ["1"]}]}
+    ]
+  },
+  "H6": {
+    "hit": [
+      {"name": "lookup of a command server", "events": [
+        {"_index": "logs-network_traffic.dns-*", "source.ip": "10.1.1.5", "dns.question.name": "@refang:coolinfo[.]online"}]},
+      {"name": "loader by hash", "events": [
+        {"_index": "logs-endpoint.events.*-*", "host.name": "ws1", "dll.hash.sha256": "b0589ba662ed62472e8f27a72ee2b7ef0ec093a484b389687f14bf314a6227b4"}]}
+    ],
+    "miss": [
+      {"name": "a similar name", "events": [
+        {"_index": "logs-network_traffic.dns-*", "source.ip": "10.1.1.5", "dns.question.name": "notcoolinfo.example.test"}]}
+    ]
+  }
+}

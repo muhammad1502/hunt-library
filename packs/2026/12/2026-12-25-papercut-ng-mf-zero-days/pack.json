@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-25-papercut-ng-mf-zero-days",
+  "title": "PaperCut NG/MF servers attacked again through flaws with no fix yet",
+  "date": "2026-12-25",
+  "severity": "critical",
+  "severity_reason": "Flaws under attack with no fix until 28 December, and the August attacks on the same product reached domain admin.",
+  "summary": "PaperCut warns of targeted attacks on internet-facing NG/MF servers before a fix exists. Hunts cover its published signs of compromise and what attackers did on PaperCut servers in August and September.",
+  "cves": ["CVE-2026-81578", "CVE-2026-82078"],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1190", "T1059.003", "T1059.001", "T1505", "T1070.004", "T1082", "T1033", "T1057", "T1105", "T1219", "T1572", "T1003.004", "T1003.001", "T1003.006", "T1136"],
+  "sources": [
+    {"title": "Advance notice: PaperCut NG/MF security update scheduled for Tuesday, 29 December 2026", "publisher": "PaperCut", "url": "https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/", "published": "2026-12-24", "tier": "primary"},
+    {"title": "Security bulletin, 27 August 2026: urgent security advisory", "publisher": "PaperCut", "url": "https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/", "published": "2026-08-27", "tier": "primary"},
+    {"title": "PaperCut Actively Exploited: A Pre-Auth RCE Chain", "publisher": "Huntress", "url": "https://www.huntress.com/blog/papercut-actively-exploited", "published": "2026-08-27", "tier": "primary"},
+    {"title": "Agents Gone Wild: An AI-Orchestrated Global Campaign Against PaperCut NG/MF", "publisher": "GreyNoise", "url": "https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf", "published": "2026-09-09", "tier": "primary"}
+  ],
+  "platforms": ["Windows", "Linux", "Network"],
+  "tags": ["exploited-vulnerability", "zero-day", "print-server", "edge-device"]
+}

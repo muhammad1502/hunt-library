@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-25-adalflow-pypi-credential-stealer",
+  "title": "AdalFlow releases on PyPI that steal credentials when imported",
+  "date": "2026-12-25",
+  "severity": "high",
+  "severity_reason": "Nine poisoned releases steal cloud, Git and SSH credentials on import, and the persistence survives uninstalling the package.",
+  "summary": "Nine malicious AdalFlow versions on PyPI download a credential stealer on import. Hunts cover the install, the Python startup hook, the root persistence on Linux and the download traffic.",
+  "cves": [],
+  "malware": ["AdalFlow"],
+  "actors": [],
+  "attack": ["T1195.001", "T1059.006", "T1546.018", "T1543.002", "T1053.003", "T1556.003", "T1036.004", "T1070.006", "T1552.001", "T1552.005", "T1555.003", "T1102", "T1008", "T1105", "T1041"],
+  "sources": [
+    {"title": "AdalFlow Compromised on PyPI: Versions 1.1.5 to 1.1.13 Ship a Credential Stealer That Runs on Import", "publisher": "StepSecurity", "url": "https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack", "published": "2026-12-24", "tier": "primary"},
+    {"title": "site: Site-specific configuration hook", "publisher": "Python Software Foundation", "url": "https://docs.python.org/3/library/site.html", "published": "undated", "tier": "documentation"}
+  ],
+  "platforms": ["Linux", "macOS", "Windows", "Containers"],
+  "tags": ["supply-chain", "pypi", "credential-theft", "developer-tools", "ci-cd"]
+}

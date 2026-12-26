@@ -1,0 +1,34 @@
+// H1: Hosts with an affected anacron package
+FROM logs-system_audit.package-*
+| WHERE @timestamp > NOW() - 60 days AND package.name == "anacron"
+| EVAL affected = CASE(package.version RLIKE """2\.3-(4[6-9]|5[0-3])(ubuntu1)?""", 1, 0)
+| EVAL affected_time = CASE(affected == 1, @timestamp, null), other_time = CASE(affected == 0, @timestamp, null)
+| STATS versions = VALUES(package.version), last_affected = MAX(affected_time), last_other = MAX(other_time) BY host.name
+| WHERE last_affected IS NOT NULL AND (last_other IS NULL OR last_affected > last_other)
+| SORT host.name
+
+// H2: Anacron starts something that is not a scheduled job
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux" AND process.parent.name == "anacron"
+| EVAL cmd = TO_LOWER(process.command_line)
+| WHERE process.name != "anacron" AND NOT cmd RLIKE """.*(run-parts|sendmail).*"""
+| STATS events = COUNT(*), hosts = COUNT_DISTINCT(host.name), host_list = VALUES(host.name), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY process.command_line
+| SORT hosts, first_seen
+
+// H3: Another program creates anacron temporary files
+FROM logs-endpoint.events.file-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux"
+  AND file.path RLIKE """/tmp/anacron-[a-zA-Z0-9]{7}"""
+  AND process.name != "anacron"
+| STATS files = COUNT_DISTINCT(file.path), events = COUNT(*), actions = VALUES(event.action), samples = VALUES(file.path),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name, process.executable
+| SORT files DESC, first_seen
+
+// H4: The payload hash
+FROM logs-endpoint.events.*, logs-fim.event-*
+| WHERE @timestamp > NOW() - 365 days
+| EVAL sha256 = COALESCE(file.hash.sha256, process.hash.sha256)
+| WHERE sha256 == "d7f2db3b224f3a5fe4365534d3c64bbf893f5329beabd698d3c65fb93964d01d"
+| STATS events = COUNT(*), files = VALUES(file.path), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen

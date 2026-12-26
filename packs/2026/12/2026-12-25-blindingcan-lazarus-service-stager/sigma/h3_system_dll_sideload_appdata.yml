@@ -1,0 +1,25 @@
+title: System DLL Loaded From A User Profile Folder
+id: 3ef6969b-3069-4211-a073-9bdfadcda39f
+status: experimental
+description: Detects wininet.dll, sspicli.dll or wtsapi32.dll loaded from AppData. Lazarus placed fake copies next to signed Microsoft programs to run its loaders.
+references:
+  - https://www.gendigital.com/blog/insights/research/lazarus-blindingcan-attack-chain
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.stealth
+  - attack.t1574.001
+logsource:
+  product: windows
+  category: image_load
+detection:
+  selection:
+    ImageLoaded|contains: '\AppData\'
+    ImageLoaded|endswith:
+      - '\wininet.dll'
+      - '\sspicli.dll'
+      - '\wtsapi32.dll'
+  condition: selection
+falsepositives:
+  - Badly packaged software that ships its own copy of a system DLL
+level: high

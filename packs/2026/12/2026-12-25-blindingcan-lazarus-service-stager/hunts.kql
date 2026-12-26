@@ -1,0 +1,14 @@
+// H1: New service in the netsvcs group with a matching ex.dll
+registry.data.strings : "Microsoft Diagnostics Toolset" or registry.path : *Services*WmdmPmSp*ServiceDll
+
+// H2: Fake code-page files that hold the configuration
+file.name : ("C_27098.NLS" or "C_27099.NLS" or "C_27100.NLS" or "C_27101.NLS" or "C_27102.NLS")
+
+// H3: Signed Microsoft program side-loads a DLL from AppData
+dll.path : (*AppData*wininet.dll or *AppData*sspicli.dll or *AppData*WTSAPI32.dll) or process.executable : (*AppData*wkspbroker.exe or *AppData*AppVShNotify.exe or *AppData*BdeUISrv.exe)
+
+// H4: Keylogger logs and browser key files
+file.name : ("ThumbCaches.db" or "ClipCaches.db" or "abk_chrome.txt" or "abk_edge.txt" or "IconCaches.ini") or file.path : (*AppData*Local*Intel*npu.dll or *AppData*Local*Intel*NPU*mscoree.dll)
+
+// H5: New LSA security package
+registry.path : *Control*Lsa*Security* and registry.path : *Packages and registry.data.strings : *

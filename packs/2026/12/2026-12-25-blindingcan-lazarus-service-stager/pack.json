@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-25-blindingcan-lazarus-service-stager",
+  "title": "Lazarus brings a rewritten BLINDINGCAN backdoor that lives in a Windows service",
+  "date": "2026-12-25",
+  "severity": "high",
+  "severity_reason": "A quiet Lazarus backdoor used to steal keystrokes and browser passwords, with related loaders on three machines.",
+  "summary": "Lazarus runs a rewritten BLINDINGCAN backdoor inside svchost.exe and side-loads tools through signed Microsoft programs. Hunts cover the service, its fake code-page files, the side-loading and the stolen data files.",
+  "cves": [],
+  "malware": ["BLINDINGCAN", "ChromElevator"],
+  "actors": ["Lazarus Group"],
+  "attack": ["T1543.003", "T1547.005", "T1036.004", "T1036.005", "T1574.001", "T1055.001", "T1134.004", "T1056.001", "T1115", "T1555.003", "T1539", "T1070.006", "T1071.001", "T1573.002"],
+  "sources": [
+    {"title": "An almost complete Lazarus attack chain: new Sideloading, rewritten BLINDINGCAN, & Plugins", "publisher": "Gen Threat Labs", "url": "https://www.gendigital.com/blog/insights/research/lazarus-blindingcan-attack-chain", "published": "2026-12-23", "tier": "primary"}
+  ],
+  "platforms": ["Windows"],
+  "tags": ["espionage", "backdoor", "dll-side-loading", "credential-theft"]
+}

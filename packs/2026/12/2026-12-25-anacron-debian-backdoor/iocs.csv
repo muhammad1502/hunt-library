@@ -1,0 +1,3 @@
+type,value,context,source,first_seen
+sha256,d7f2db3b224f3a5fe4365534d3c64bbf893f5329beabd698d3c65fb93964d01d,Hash of the unknown payload that the backdoor accepts,https://www.openwall.com/lists/oss-security/2026/12/24/12,
+file-path,/tmp/anacron-XXXXXXX,Trigger file. The seven X stand for random letters and digits,https://www.openwall.com/lists/oss-security/2026/12/24/12,

@@ -1,0 +1,30 @@
+title: BLINDINGCAN Keylogger Or Browser Key File
+id: d43c31f6-cb76-4dbb-be98-eaf69b011498
+status: experimental
+description: Detects files written by the keylogger and the browser key tool that Lazarus deployed through BLINDINGCAN.
+references:
+  - https://www.gendigital.com/blog/insights/research/lazarus-blindingcan-attack-chain
+author: Muhammad Abdullah
+date: 2026-12-25
+tags:
+  - attack.collection
+  - attack.t1056.001
+  - attack.credential-access
+  - attack.t1555.003
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith:
+      - '\ThumbCaches.db'
+      - '\ClipCaches.db'
+      - '\ProgramData\IconCaches.ini'
+      - '\abk_chrome.txt'
+      - '\abk_edge.txt'
+      - '\AppData\Local\Intel\npu.dll'
+      - '\AppData\Local\Intel\NPU\mscoree.dll'
+  condition: selection
+falsepositives:
+  - None known. Real Windows thumbnail caches are named thumbcache_ with a number
+level: high

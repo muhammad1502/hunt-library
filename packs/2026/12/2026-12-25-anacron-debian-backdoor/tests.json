@@ -1,0 +1,55 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "Ubuntu 26.10 as shipped", "events": [
+        {"_index": "logs-system_audit.package-*", "host.name": "lab-ubuntu", "package.name": "anacron", "package.version": "2.3-50ubuntu1"}]},
+      {"name": "Debian testing not updated", "events": [
+        {"_index": "logs-system_audit.package-*", "host.name": "lab-debian", "package.name": "anacron", "package.version": "2.3-53"}]}
+    ],
+    "miss": [
+      {"name": "fixed and older versions", "events": [
+        {"_index": "logs-system_audit.package-*", "host.name": "h0", "package.name": "anacron", "package.version": "2.3-53.1"},
+        {"_index": "logs-system_audit.package-*", "host.name": "h1", "package.name": "anacron", "package.version": "2.3-50ubuntu1.1"},
+        {"_index": "logs-system_audit.package-*", "host.name": "h2", "package.name": "anacron", "package.version": "2.3-53.1ubuntu1"},
+        {"_index": "logs-system_audit.package-*", "host.name": "h3", "package.name": "anacron", "package.version": "2.3-43"},
+        {"_index": "logs-system_audit.package-*", "host.name": "h4", "package.name": "anacron", "package.version": "2.3-45ubuntu1"}]},
+      {"name": "host updated since", "esql_only": true, "events": [
+        {"_index": "logs-system_audit.package-*", "host.name": "lab-debian", "package.name": "anacron", "package.version": "2.3-53", "@timestamp": -3000},
+        {"_index": "logs-system_audit.package-*", "host.name": "lab-debian", "package.name": "anacron", "package.version": "2.3-53.1", "@timestamp": -30}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "unknown command run once", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "lab-ubuntu", "user.name": "root", "process.parent.name": "anacron", "process.parent.executable": "/usr/sbin/anacron", "process.name": "sh", "process.executable": "/usr/bin/dash", "process.command_line": "/bin/sh -c id > /tmp/backdoor"}]}
+    ],
+    "miss": [
+      {"name": "daily jobs and mail", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "lab-ubuntu", "user.name": "root", "process.parent.name": "anacron", "process.parent.executable": "/usr/sbin/anacron", "process.name": "sh", "process.executable": "/usr/bin/dash", "process.command_line": "/bin/sh -c run-parts --report /etc/cron.daily"},
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "lab-ubuntu", "user.name": "root", "process.parent.name": "anacron", "process.parent.executable": "/usr/sbin/anacron", "process.name": "sendmail", "process.executable": "/usr/sbin/sendmail", "process.command_line": "/usr/sbin/sendmail -FAnacron root"},
+        {"_index": "logs-endpoint.events.process-*", "host.os.type": "linux", "host.name": "lab-ubuntu", "user.name": "root", "process.parent.name": "anacron", "process.parent.executable": "/usr/sbin/anacron", "process.name": "anacron", "process.executable": "/usr/sbin/anacron", "process.command_line": "/usr/sbin/anacron -d -q -s"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "script sprays trigger files", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.os.type": "linux", "host.name": "lab-ubuntu", "user.name": "ana", "event.action": "creation", "process.name": "python3", "process.executable": "/usr/bin/python3", "file.path": "/tmp/anacron-AbCd1x{n}", "_repeat": 9}]}
+    ],
+    "miss": [
+      {"name": "anacron writes its own file", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.os.type": "linux", "host.name": "lab-ubuntu", "user.name": "root", "event.action": "creation", "process.name": "anacron", "process.executable": "/usr/sbin/anacron", "file.path": "/tmp/anacron-Zk3mQ9a"}]},
+      {"name": "unrelated temporary file", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.os.type": "linux", "host.name": "lab-ubuntu", "user.name": "ana", "event.action": "creation", "process.name": "vim", "process.executable": "/usr/bin/vim", "file.path": "/tmp/notes-anacron.txt"}]}
+    ]
+  },
+  "H4": {
+    "hit": [
+      {"name": "payload staged", "events": [
+        {"_index": "logs-fim.event-*", "host.name": "lab-ubuntu", "user.name": "ana", "file.path": "/tmp/x", "file.hash.sha256": "d7f2db3b224f3a5fe4365534d3c64bbf893f5329beabd698d3c65fb93964d01d"}]}
+    ],
+    "miss": [
+      {"name": "another file", "events": [
+        {"_index": "logs-fim.event-*", "host.name": "lab-ubuntu", "user.name": "ana", "file.path": "/tmp/x", "file.hash.sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}]}
+    ]
+  }
+}
