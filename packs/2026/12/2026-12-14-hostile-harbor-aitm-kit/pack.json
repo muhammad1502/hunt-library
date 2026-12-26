@@ -1,0 +1,48 @@
+{
+  "id": "2026-12-14-hostile-harbor-aitm-kit",
+  "title": "Hostile Harbor phishing kit adds its own authenticator seconds after a Microsoft 365 sign-in",
+  "date": "2026-12-14",
+  "severity": "high",
+  "severity_reason": "Active phishing kit tied to more than 2,890 stolen logins, with automated MFA persistence that survives a password reset.",
+  "summary": "An adversary-in-the-middle kit relays Microsoft 365 sign-ins through residential proxies, registers a code-only authenticator within seconds and hides mail with dot-named inbox rules. Hunts cover Entra ID, Microsoft 365 and proxy logs.",
+  "cves": [],
+  "malware": [
+    "Hostile Harbor",
+    "RedLogin"
+  ],
+  "actors": [],
+  "attack": [
+    "T1566.002",
+    "T1608.005",
+    "T1557",
+    "T1090.002",
+    "T1078.004",
+    "T1098.005",
+    "T1550.004",
+    "T1564.008"
+  ],
+  "sources": [
+    {
+      "title": "Hostile Harbor Phishing Kit Launches a Scripted Account Takeover in Seconds", "publisher": "Huntress", "url": "https://www.huntress.com/blog/hostile-harbor-phishing-kit", "published": "2026-12-14", "tier": "primary"
+    },
+    {
+      "title": "RedLogin", "publisher": "Push Security", "url": "https://pushsecurity.com/threat-intelligence/redlogin", "published": "2026-08-22", "tier": "primary"
+    },
+    {
+      "title": "OAuth redirection abuse enables phishing and malware delivery", "publisher": "Microsoft", "url": "https://www.microsoft.com/en-us/security/blog/2026/03/02/oauth-redirection-abuse-enables-phishing-malware-delivery/", "published": "2026-03-02", "tier": "primary"
+    }
+  ],
+  "platforms": [
+    "Microsoft 365",
+    "Entra ID",
+    "Network"
+  ],
+  "tags": [
+    "identity",
+    "phishing",
+    "aitm",
+    "mfa",
+    "session-theft",
+    "business-email-compromise"
+  ]
+}

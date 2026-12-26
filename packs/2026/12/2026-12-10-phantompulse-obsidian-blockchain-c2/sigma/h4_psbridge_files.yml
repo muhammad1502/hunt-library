@@ -1,0 +1,24 @@
+title: PHANTOMPULSE PSBridge Helper Or Output File In Temp
+id: e9ab1dd1-1554-4464-ba19-9a2d68c8a727
+status: experimental
+description: Detects the PSBridge helper DLL or its output file in the Temp folder. PHANTOMPULSE writes psb_ files with a hex name to run PowerShell inside its own process without powershell.exe.
+references:
+  - https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell
+author: Muhammad Abdullah
+date: 2026-12-10
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|contains: '\Temp\psb_'
+    TargetFilename|endswith:
+      - '.dll'
+      - '.out'
+  condition: selection
+falsepositives:
+  - Unknown. Other software could use the same short prefix, so check the writing process.
+level: high

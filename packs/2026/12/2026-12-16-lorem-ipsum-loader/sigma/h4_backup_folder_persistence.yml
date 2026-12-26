@@ -1,0 +1,35 @@
+title: Lorem Ipsum Backup Vendor Folder Hidden or Scheduled
+id: e0ca7e84-48aa-471b-93bb-b7fbc2990efd
+status: experimental
+description: Detects attrib hiding a folder in ProgramData and scheduled tasks named after the backup products the Lorem Ipsum operator imitated.
+references:
+  - https://www.huntress.com/blog/terminalfix-lure-hands-on-keyboard-intrusion
+author: Muhammad Abdullah
+date: 2026-12-16
+tags:
+  - attack.persistence
+  - attack.t1053.005
+  - attack.t1564.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_attrib:
+    Image|endswith: '\attrib.exe'
+    CommandLine|contains|all:
+      - '+h'
+      - '+s'
+      - '\ProgramData\'
+  selection_task:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  selection_task_name:
+    CommandLine|contains:
+      - 'ArcserveUDP'
+      - 'VeritasAltaRecoveryVault'
+      - 'CommvaultCompleteBackup'
+      - 'AzureRecoveryServices'
+  condition: selection_attrib or (selection_task and selection_task_name)
+falsepositives:
+  - Real installs of these backup products, which use their own installer
+level: medium

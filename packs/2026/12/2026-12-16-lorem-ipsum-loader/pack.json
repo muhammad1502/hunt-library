@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-16-lorem-ipsum-loader",
+  "title": "Lorem Ipsum loader: a signed program, a patched DLL and commands hidden in bitmaps",
+  "date": "2026-12-16",
+  "severity": "high",
+  "severity_reason": "Loader kit linked to a ransomware group, with stolen credentials, a tunnel into the network and lateral movement in two hours.",
+  "summary": "A ClickFix lure installs a signed program that loads a patched DLL. The loader takes commands from bitmap images and the operator steals registry hives. Hunts cover the sideloading, the bitmap channel, persistence and follow-up.",
+  "cves": [],
+  "malware": ["Lorem Ipsum"],
+  "actors": ["Rapid Brigantine", "Vanilla Tempest", "Vice Society"],
+  "attack": ["T1204.004", "T1059.001", "T1574.001", "T1036.001", "T1027.013", "T1102.001", "T1001.002", "T1071.001", "T1041", "T1547.001", "T1053.005", "T1564.001", "T1087.002", "T1482", "T1113", "T1003.002", "T1567", "T1572", "T1550.002", "T1021.006", "T1070.003", "T1685"],
+  "sources": [
+    {"title": "Verified, Part 2: Inside the Lorem Ipsum Loader", "publisher": "Huntress", "url": "https://www.huntress.com/blog/inside-lorem-ipsum-loader", "published": "2026-12-16", "tier": "primary"},
+    {"title": "Verified, Part 1: A TerminalFix Lure to Hands-on-Keyboard Intrusion", "publisher": "Huntress", "url": "https://www.huntress.com/blog/terminalfix-lure-hands-on-keyboard-intrusion", "published": "2026-12-15", "tier": "primary"},
+    {"title": "TerminalFix and Lorem Ipsum Loader enable covert tunneling", "publisher": "Sophos", "url": "https://www.sophos.com/en-us/blog/terminalfix-and-lorem-ipsum-loader-enable-covert-tunneling", "published": "2026-09-30", "tier": "primary"},
+    {"title": "TerminalFix campaign deploys a reverse tunnel through multistage intrusion", "publisher": "Microsoft", "url": "https://www.microsoft.com/en-us/security/blog/2026/08/28/terminalfix-campaign-deploys-reverse-tunnel-through-multistage-intrusion/", "published": "2026-08-28", "tier": "primary"}
+  ],
+  "platforms": ["Windows", "Network"],
+  "tags": ["clickfix", "loader", "dll-sideloading", "steganography", "pre-ransomware"]
+}

@@ -1,0 +1,34 @@
+title: Entra ID User Sign-In From A Scripting Client Or Tool User Agent
+id: b7552ab5-f6a8-49e8-8eb4-cd6fe08b89c6
+status: experimental
+description: Detects a user sign-in whose user agent is a scripting library, the ROADtools device registration client or a headless browser. A device code phishing campaign redeemed stolen tokens with python-requests and registered rogue devices with ROADtools.
+references:
+  - https://www.huntress.com/blog/device-code-phishing-m365-registrations
+author: Muhammad Abdullah
+date: 2026-12-03
+tags:
+  - attack.lateral-movement
+  - attack.t1550.001
+  - attack.persistence
+  - attack.t1098.005
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  selection_user:
+    azure.signinlogs.properties.user_principal_name|exists: true
+  selection_agent:
+    - user_agent.original|startswith:
+        - 'python-requests'
+        - 'python-httpx'
+        - 'axios'
+        - 'node-fetch'
+        - 'undici'
+        - 'Dsreg/'
+    - user_agent.original: 'node'
+    - user_agent.original|contains: 'HeadlessChrome'
+  condition: all of selection_*
+falsepositives:
+  - Scripts and tools that run with a user account, such as reporting or migration jobs
+  - Penetration tests
+level: medium

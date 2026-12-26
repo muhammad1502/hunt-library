@@ -1,0 +1,8 @@
+// H1: Authentication Broker sign-in followed by a scripted sign-in for the same account
+azure.signinlogs.properties.user_principal_name : * and event.outcome : "success" and user_agent.original : (python-requests* or python-httpx* or axios* or node-fetch* or undici* or node)
+
+// H2: Device registered within an hour of a broker or scripted sign-in
+azure.auditlogs.operation_name : ("Register device" or "Add device")
+
+// H4: User sign-ins from scripting clients and tool user agents
+azure.signinlogs.properties.user_principal_name : * and user_agent.original : (python-requests* or python-httpx* or axios* or node-fetch* or undici* or node or Dsreg* or *HeadlessChrome*)

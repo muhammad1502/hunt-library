@@ -1,0 +1,97 @@
+// H1: Obsidian starts a shell or writes Shell Commands plugin settings
+FROM logs-endpoint.events.process-*, logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL parent = TO_LOWER(process.parent.name), name = TO_LOWER(process.name),
+       cmd = TO_LOWER(process.command_line), path = TO_LOWER(file.path)
+| EVAL signal = CASE(
+    parent IN ("obsidian.exe", "obsidian")
+      AND name IN ("powershell.exe", "pwsh.exe", "cmd.exe", "wscript.exe", "cscript.exe", "mshta.exe", "curl.exe", "osascript", "sh", "bash", "zsh", "curl"),
+      "Obsidian started a shell",
+    name IN ("obsidian.exe", "obsidian") AND path RLIKE """.*[/\\]\.obsidian[/\\]plugins[/\\]obsidian-shellcommands[/\\].*""",
+      "Shell Commands plugin file written",
+    null)
+| WHERE signal IS NOT NULL
+| EVAL download_or_encoded = CASE(cmd RLIKE """.*(iwr|invoke-webrequest|invoke-expression|iex|start-bitstransfer|-enc|frombase64string|base64|curl).*""", 1, 0)
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line), files = VALUES(file.path),
+        download_or_encoded = MAX(download_or_encoded), first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT download_or_encoded DESC, first_seen
+
+// H2: Blockscout lookups from a process that is not a browser
+FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND dns.question.name IS NOT NULL
+| EVAL query = TO_LOWER(dns.question.name), name = TO_LOWER(process.name)
+| WHERE query RLIKE """(eth|base|optimism)\.blockscout\.com"""
+  AND NOT name IN ("chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "iexplore.exe", "vivaldi.exe",
+                   "google chrome", "google chrome helper", "firefox", "safari", "com.apple.webkit.networking", "microsoft edge", "brave browser")
+| STATS lookups = COUNT(*), chains = COUNT_DISTINCT(query), domains = VALUES(query),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, process.executable
+| SORT chains DESC, lookups DESC
+
+// H3: One wallet looked up on several Blockscout chains
+FROM logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL site = TO_LOWER(url.domain), target = TO_LOWER(CONCAT(COALESCE(url.path, ""), "?", COALESCE(url.query, "")))
+| WHERE site RLIKE """(eth|base|optimism)\.blockscout\.com"""
+  AND target RLIKE """.*(/api/v2/addresses/0x[0-9a-f]{40}/transactions|address=0x[0-9a-f]{40}).*"""
+| EVAL wallet = REPLACE(target, """.*(?:/addresses/|address=)(0x[0-9a-f]{40}).*""", "$1")
+| STATS requests = COUNT(*), chains = COUNT_DISTINCT(site), sites = VALUES(site), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, wallet
+| EVAL known_wallet = CASE(wallet IN ("0xb18eca22c43a34021d885c63340e81f4d5a6a68e", "0xc117688c530b660e15085bf3a2b664117d8672aa"), 1, 0)
+| WHERE chains >= 2 OR known_wallet == 1
+| SORT known_wallet DESC, chains DESC, requests DESC
+
+// H4: PSBridge files or the PowerShell engine inside another process
+FROM logs-endpoint.events.library-*, logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), path = TO_LOWER(COALESCE(dll.path, file.path)), lib = TO_LOWER(COALESCE(dll.name, file.name))
+| EVAL signal = CASE(
+    path RLIKE """.*\\temp\\psb_[0-9a-f]+\.dll""", "PSBridge helper DLL in Temp",
+    path RLIKE """.*\\temp\\psb_[0-9a-f]+\.out""", "PSBridge output file in Temp",
+    (event.category == "library" OR event.code == "7") AND lib RLIKE """system\.management\.automation(\.ni)?\.dll"""
+      AND NOT name IN ("powershell.exe", "pwsh.exe", "powershell_ise.exe", "wsmprovhost.exe"),
+      "PowerShell engine loaded by another program",
+    null)
+| WHERE signal IS NOT NULL
+| EVAL psbridge = CASE(signal LIKE "PSBridge*", 1, 0)
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(path), psbridge = MAX(psbridge),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, process.executable
+| SORT psbridge DESC, first_seen
+
+// H5: Scheduled task persistence that runs a stub DLL through rundll32
+FROM logs-endpoint.events.process-*, logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), parent = TO_LOWER(process.parent.name),
+       cmd = TO_LOWER(process.command_line), path = TO_LOWER(file.path)
+| EVAL signal = CASE(
+    name == "rundll32.exe" AND cmd RLIKE """.*svcagent\.dll.*dllregisterserver.*""", "rundll32 runs svcagent.dll",
+    path RLIKE """.*\\(assetmon\\svcagent|temp\\svcagent)\.dll""", "stub DLL written",
+    path RLIKE """.*\\system32\\tasks\\(microsoft\\windows\\netframework\\)?dotnetsvc(update|core|user|elevate)task""", "task named like PHANTOMPULSE persistence",
+    name == "rundll32.exe" AND parent == "svchost.exe"
+      AND cmd RLIKE """.*\\(programdata|appdata\\roaming|appdata\\local\\temp)\\.*\.dll.*,dllregisterserver.*""",
+      "scheduled rundll32 calls DllRegisterServer from a user-writable folder",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line), files = VALUES(file.path),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H6: Published indicators
+FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-panw.panos-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, url.domain, destination.domain)), """\.""", "[.]"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       path = TO_LOWER(url.path),
+       sha256 = COALESCE(dll.hash.sha256, process.hash.sha256, file.hash.sha256)
+| WHERE domain IN ("fddddee32[.]com", "sergifdhs[.]com", "panel[.]fefea22134[.]net", "0x666[.]info", "thoroughly-publisher-troy-clara[.]trycloudflare[.]com")
+  OR domain LIKE "*[.]fddddee32[.]com" OR domain LIKE "*[.]sergifdhs[.]com"
+  OR dst == "195.3.222[.]251"
+  OR (path == "/v1/updates/check" AND url.query == "build=payloads")
+  OR path RLIKE """/(eb0340fb/dfc0af|344bbc164/09300d5ac/.*|1542a992e/f8662a5/.*|3061d18a/7f83cd9|9f74664/cf60243e/.*)"""
+  OR sha256 IN (
+    "2ba84f218b65b2f15a8514c0b2ac530f490576d3f083139bf4267c150facf002",
+    "1d9f89f590f68f12126c1196ed5520c1bf40eb2631392497a55d109e3cec32ed",
+    "6dcf6401113111e7b4991efbcbb1735f5abe84a7ea2b866ccda10daf80f86820",
+    "70bbb38b70fd836d66e8166ec27be9aa8535b3876596fc80c45e3de4ce327980",
+    "33dacf9f854f636216e5062ca252df8e5bed652efd78b86512f5b868b11ee70f")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, domain, dst, path, sha256
+| SORT first_seen

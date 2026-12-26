@@ -1,0 +1,28 @@
+title: Lorem Ipsum Bitmap Command or Delivery Path
+id: c538f08f-6ed8-43d1-97c9-44b20e223a06
+status: experimental
+description: Detects web requests for the bitmap tasking and upload paths and the delivery panel paths used by the Lorem Ipsum loader.
+references:
+  - https://www.huntress.com/blog/inside-lorem-ipsum-loader
+author: Muhammad Abdullah
+date: 2026-12-16
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+  - attack.t1001.002
+logsource:
+  category: proxy
+detection:
+  selection_bitmap:
+    cs-uri-stem|startswith: '/photo/'
+    cs-uri-stem|endswith: '.bmp'
+  selection_paths:
+    cs-uri-stem|startswith:
+      - '/photo/upload/office/'
+      - '/get_verify'
+      - '/first_allow_host'
+      - '/debug_info'
+  condition: 1 of selection_*
+falsepositives:
+  - Sites that really serve bitmap photos under /photo/
+level: medium

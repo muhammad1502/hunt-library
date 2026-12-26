@@ -1,0 +1,14 @@
+// H1: Obsidian starts a shell or writes Shell Commands plugin settings
+(process.parent.name : ("Obsidian.exe" or "Obsidian") and process.name : ("powershell.exe" or "pwsh.exe" or "cmd.exe" or "mshta.exe" or "osascript" or "sh" or "bash" or "zsh")) or (process.name : ("Obsidian.exe" or "Obsidian") and file.path : *obsidian-shellcommands*)
+
+// H2: Blockscout lookups from a process that is not a browser
+dns.question.name : (eth.blockscout* or base.blockscout* or optimism.blockscout*) and not process.name : ("chrome.exe" or "msedge.exe" or "firefox.exe" or "brave.exe" or "opera.exe" or "Google Chrome Helper" or "firefox" or "Safari" or "com.apple.WebKit.Networking")
+
+// H3: One wallet looked up on several Blockscout chains
+url.domain : *blockscout* and (url.path : */api/v2/addresses/*/transactions* or url.query : *action=txlist*)
+
+// H4: PSBridge files or the PowerShell engine inside another process
+file.name : psb_*.dll or file.name : psb_*.out or dll.name : psb_*.dll
+
+// H5: Scheduled task persistence that runs a stub DLL through rundll32
+(process.name : "rundll32.exe" and process.command_line : *svcagent.dll*DllRegisterServer*) or file.path : (*AssetMon*svcagent.dll or *DotNetSvcUpdateTask or *DotNetSvcCoreTask or *DotNetSvcUserTask or *DotNetSvcElevateTask)

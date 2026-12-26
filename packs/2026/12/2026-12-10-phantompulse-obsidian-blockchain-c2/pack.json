@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-10-phantompulse-obsidian-blockchain-c2",
+  "title": "PHANTOMPULSE: Obsidian plugin delivery, blockchain C2 and PowerShell without powershell.exe",
+  "date": "2026-12-10",
+  "severity": "high",
+  "severity_reason": "Active backdoor aimed at finance and crypto staff, with C2 that survives takedowns and PowerShell that hides in its own process.",
+  "summary": "A shared Obsidian vault runs a plugin that installs the PHANTOMPULSE backdoor. The new build reads its C2 from Blockscout and runs PowerShell in process. Hunts cover the plugin, the explorer lookups, the PSBridge files and the scheduled tasks.",
+  "cves": [],
+  "malware": ["PHANTOMPULSE", "PHANTOMPULL", "PSBridge"],
+  "actors": ["REF6598"],
+  "attack": ["T1566.003", "T1204.002", "T1059.001", "T1059.002", "T1105", "T1102.001", "T1071.001", "T1620", "T1497.001", "T1053.005", "T1218.011", "T1543.001", "T1548.002", "T1056.001", "T1113"],
+  "sources": [
+    {"title": "PHANTOMPULSE revisited: a new resolver and persistent PowerShell", "publisher": "Elastic Security Labs", "url": "https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell", "published": "2026-12-10", "tier": "primary"},
+    {"title": "Phantom in the vault: Obsidian abused to deliver PhantomPulse RAT", "publisher": "Elastic Security Labs", "url": "https://www.elastic.co/security-labs/threat-command/phantom-in-the-vault", "published": "2026-04-14", "tier": "primary"},
+    {"title": "PHANTOMPULSE: anatomy of a hijackable blockchain-C2 RAT", "publisher": "Elastic Security Labs", "url": "https://www.elastic.co/security-labs/threat-command/blockchain-c2-phantompulse-rat-sinkhole", "published": "2026-05-22", "tier": "primary"}
+  ],
+  "platforms": ["Windows", "macOS"],
+  "tags": ["backdoor", "blockchain-c2", "social-engineering", "obsidian", "cryptocurrency"]
+}

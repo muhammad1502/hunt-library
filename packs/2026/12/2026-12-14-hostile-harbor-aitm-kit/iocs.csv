@@ -1,0 +1,26 @@
+type,value,context,source,first_seen
+ipv4,159.198.75[.]197,"Earlier kit host that ran the takeover (Namecheap), quiet after 14 November",https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+ipv4,203.161.62[.]196,"Password-stage relay (Namecheap), 9 to 23 November",https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-11-09
+ipv4,104.207.65[.]209,"Password-stage relay (Namecheap), 9 to 23 November. Also hosted a landing page on 2 December",https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-11-09
+ipv4,209.74.64[.]63,"Password-stage relay (Namecheap), 9 to 23 November",https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-11-09
+ipv4,199.192.16[.]96,"Password-stage relay (Namecheap), 9 to 23 November",https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-11-09
+ipv4,203.161.52[.]116,"Password-stage relay (Namecheap), 9 to 23 November",https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-11-09
+ipv4,203.161.44[.]206,"Password-stage relay (Namecheap), 9 to 23 November",https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-11-09
+domain,yjmssdxcsi.jacobsncompany[.]com,Landing page,https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-12-03
+domain,gqitipysyn.xavofflence[.]com,"Landing page, retired 3 December",https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-12-02
+domain,pvfzfufzek.plandekl[.]pl,Landing page,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,thdferjgfq.zimageeditor[.]com,Landing page,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,uvqyzxjggd.prestigewaterestate[.]com,Host that served the page API and resolved to a password relay,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,1cb1532c.doc-expired.pages[.]dev,"Document Expired page shown after the landing host. Shared hosting service, match the full name",https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,deck-luck[.]com,Socket.IO relay backend from 2 December,https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-12-02
+domain,manlivep[.]org,Earlier Socket.IO relay backend. Push names it as the RedLogin command server,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,fenimoraxu[.]com,Earlier landing domain,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,samoaworshipcentre[.]shop,Earlier landing domain,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,knjigovodstvo-actormm[.]com,Earlier landing domain,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,kvmfindr[.]xyz,Earlier landing domain,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,shelngroup[.]com,Lure page,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,grupocapp[.]com,"First-hop lure page, retired 8 December",https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+url-path,/sharedDir,Lure path on grupocapp[.]com,https://www.huntress.com/blog/hostile-harbor-phishing-kit,
+domain,marutizeolite[.]com,"Redirector from the lure app to the kit, likely a compromised site",https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-12-02
+url-path,/css/jsc/load/folder/div/,Redirector path on marutizeolite[.]com followed by a random folder,https://www.huntress.com/blog/hostile-harbor-phishing-kit,2026-12-02
+url-path,/m/sc/,Page API path followed by a random 25-character token. Shared with RedLogin,https://pushsecurity.com/threat-intelligence/redlogin,

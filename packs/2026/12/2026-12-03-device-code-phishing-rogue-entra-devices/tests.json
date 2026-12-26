@@ -1,0 +1,384 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "broker sign-in, then python-requests from a new address",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -90,
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "source.ip": "198.51.100.20",
+      "azure.signinlogs.properties.app_display_name": "Microsoft Authentication Broker",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "failure"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -88,
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "source.ip": "198.51.100.20",
+      "azure.signinlogs.properties.app_display_name": "Microsoft Authentication Broker",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -80,
+      "azure.signinlogs.properties.user_principal_name": "Ana@example.test",
+      "source.ip": "203.0.113.40",
+      "azure.signinlogs.properties.app_display_name": "Device Registration Service",
+      "user_agent.original": "python-requests/2.32.5",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "broker sign-in from a browser only",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -90,
+      "azure.signinlogs.properties.user_principal_name": "ben@example.test",
+      "source.ip": "198.51.100.21",
+      "azure.signinlogs.properties.app_display_name": "Microsoft Authentication Broker",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "azure.signinlogs.properties.user_principal_name": "ben@example.test",
+      "source.ip": "198.51.100.21",
+      "azure.signinlogs.properties.app_display_name": "Office 365 Exchange Online",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "success"
+     }
+    ]
+   },
+   {
+    "name": "approved script runs days after a broker sign-in",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -10000,
+      "azure.signinlogs.properties.user_principal_name": "ops@example.test",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.app_display_name": "Microsoft Authentication Broker",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -30,
+      "azure.signinlogs.properties.user_principal_name": "ops@example.test",
+      "source.ip": "10.1.1.6",
+      "azure.signinlogs.properties.app_display_name": "Microsoft Graph",
+      "user_agent.original": "python-requests/2.31.0",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "scripted sign-in, then a device registration",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -80,
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "source.ip": "203.0.113.40",
+      "azure.signinlogs.properties.app_display_name": "Device Registration Service",
+      "user_agent.original": "python-requests/2.32.5",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -75,
+      "azure.auditlogs.operation_name": "Register device",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ana@example.test",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "new laptop enrolled from a browser sign-in",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -80,
+      "azure.signinlogs.properties.user_principal_name": "ben@example.test",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.app_display_name": "Office 365 Exchange Online",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -75,
+      "azure.auditlogs.operation_name": "Register device",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ben@example.test",
+      "event.outcome": "success"
+     }
+    ]
+   },
+   {
+    "name": "other directory change",
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -70,
+      "azure.auditlogs.operation_name": "Update user",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ben@example.test",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "MH- device with the ROADtools build",
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -60,
+      "azure.auditlogs.operation_name": "Add device",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ana@example.test",
+      "event.outcome": "success",
+      "event.original": "{\"operationName\": \"Add device\", \"category\": \"Device\", \"result\": \"success\", \"targetResources\": [{\"displayName\": \"MH-51FB898341CEA47A\", \"type\": \"Device\", \"modifiedProperties\": [{\"displayName\": \"DisplayName\", \"newValue\": \"[\\\"MH-51FB898341CEA47A\\\"]\"}, {\"displayName\": \"DeviceOSVersion\", \"newValue\": \"[\\\"10.0.19041.928\\\"]\"}, {\"displayName\": \"DeviceTrustType\", \"newValue\": \"[\\\"Workplace\\\"]\"}]}]}"
+     }
+    ]
+   },
+   {
+    "name": "GraphSpy default device name",
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -60,
+      "azure.auditlogs.operation_name": "Add device",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "cat@example.test",
+      "event.outcome": "success",
+      "event.original": "{\"operationName\": \"Add device\", \"category\": \"Device\", \"result\": \"success\", \"targetResources\": [{\"displayName\": \"GraphSpy-Device\", \"type\": \"Device\", \"modifiedProperties\": [{\"displayName\": \"DisplayName\", \"newValue\": \"[\\\"GraphSpy-Device\\\"]\"}, {\"displayName\": \"DeviceOSVersion\", \"newValue\": \"[\\\"10.0.26100\\\"]\"}, {\"displayName\": \"DeviceTrustType\", \"newValue\": \"[\\\"Workplace\\\"]\"}]}]}"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal Windows 11 laptop",
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -60,
+      "azure.auditlogs.operation_name": "Add device",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ben@example.test",
+      "event.outcome": "success",
+      "event.original": "{\"operationName\": \"Add device\", \"category\": \"Device\", \"result\": \"success\", \"targetResources\": [{\"displayName\": \"LAPTOP-7Q2K9WD\", \"type\": \"Device\", \"modifiedProperties\": [{\"displayName\": \"DisplayName\", \"newValue\": \"[\\\"LAPTOP-7Q2K9WD\\\"]\"}, {\"displayName\": \"DeviceOSVersion\", \"newValue\": \"[\\\"10.0.26100.2894\\\"]\"}, {\"displayName\": \"DeviceTrustType\", \"newValue\": \"[\\\"Workplace\\\"]\"}]}]}"
+     }
+    ]
+   },
+   {
+    "name": "normal Windows 10 desktop",
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -60,
+      "azure.auditlogs.operation_name": "Add device",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "dan@example.test",
+      "event.outcome": "success",
+      "event.original": "{\"operationName\": \"Add device\", \"category\": \"Device\", \"result\": \"success\", \"targetResources\": [{\"displayName\": \"DESKTOP-4KQ7T2M\", \"type\": \"Device\", \"modifiedProperties\": [{\"displayName\": \"DisplayName\", \"newValue\": \"[\\\"DESKTOP-4KQ7T2M\\\"]\"}, {\"displayName\": \"DeviceOSVersion\", \"newValue\": \"[\\\"10.0.19045.5247\\\"]\"}, {\"displayName\": \"DeviceTrustType\", \"newValue\": \"[\\\"Workplace\\\"]\"}]}]}"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "python-requests sign-in for a user",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -30,
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "source.ip": "203.0.113.40",
+      "azure.signinlogs.properties.app_display_name": "Device Registration Service",
+      "user_agent.original": "python-requests/2.32.5",
+      "event.outcome": "success"
+     }
+    ]
+   },
+   {
+    "name": "ROADtools registration client",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -30,
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "source.ip": "203.0.113.40",
+      "azure.signinlogs.properties.app_display_name": "Device Registration Service",
+      "user_agent.original": "Dsreg/10.0 (Windows 10.0.19041.928)",
+      "event.outcome": "success"
+     }
+    ]
+   },
+   {
+    "name": "headless Chrome on Linux",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -30,
+      "azure.signinlogs.properties.user_principal_name": "eve@example.test",
+      "source.ip": "203.0.113.41",
+      "azure.signinlogs.properties.app_display_name": "Office 365 Exchange Online",
+      "user_agent.original": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0.6099.71 Safari/537.36",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal Edge sign-in",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -30,
+      "azure.signinlogs.properties.user_principal_name": "ben@example.test",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.app_display_name": "Office 365 Exchange Online",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "success"
+     }
+    ]
+   },
+   {
+    "name": "script that signs in as an application",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -30,
+      "source.ip": "10.1.1.6",
+      "service.name": "backup-app",
+      "user_agent.original": "python-requests/2.31.0",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "device registered from an address seen minutes earlier",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -20000,
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.app_display_name": "Office 365 Exchange Online",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -80,
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "source.ip": "203.0.113.40",
+      "azure.signinlogs.properties.app_display_name": "Device Registration Service",
+      "user_agent.original": "python-requests/2.32.5",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -75,
+      "azure.auditlogs.operation_name": "Register device",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ana@example.test",
+      "event.outcome": "success",
+      "source.ip": "203.0.113.40"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "laptop enrolled from the home address used for weeks",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -20000,
+      "azure.signinlogs.properties.user_principal_name": "ben@example.test",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.app_display_name": "Office 365 Exchange Online",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -80,
+      "azure.signinlogs.properties.user_principal_name": "ben@example.test",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.app_display_name": "Office 365 Exchange Online",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36 Edg/131.0.2903.70",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -75,
+      "azure.auditlogs.operation_name": "Register device",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ben@example.test",
+      "event.outcome": "success",
+      "source.ip": "10.1.1.5"
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "scripted sign-in from a listed address",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "source.ip": "@refang:193.109.193[.]166",
+      "azure.signinlogs.properties.app_display_name": "Device Registration Service",
+      "user_agent.original": "python-requests/2.32.5",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "neighbour address",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "source.ip": "@refang:193.109.193[.]16",
+      "azure.signinlogs.properties.app_display_name": "Device Registration Service",
+      "user_agent.original": "python-requests/2.32.5",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ]
+ }
+}

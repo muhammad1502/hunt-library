@@ -1,0 +1,39 @@
+title: Lorem Ipsum Host Loads a DLL From Its Own Folder
+id: 1169fabb-64c8-4ae8-a4e6-a54609560b3a
+status: experimental
+description: Detects bin.exe loading cpulib.dll outside Program Files, or a Windows host binary loading slc.dll, faultrep.dll, propsys.dll or dui70.dll outside the Windows folder, as in Lorem Ipsum sideloading.
+references:
+  - https://www.huntress.com/blog/inside-lorem-ipsum-loader
+  - https://www.sophos.com/en-us/blog/terminalfix-and-lorem-ipsum-loader-enable-covert-tunneling
+author: Muhammad Abdullah
+date: 2026-12-16
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1574.001
+logsource:
+  product: windows
+  category: image_load
+detection:
+  selection_bin:
+    Image|endswith: '\bin.exe'
+    ImageLoaded|endswith: '\cpulib.dll'
+  filter_bin:
+    ImageLoaded|startswith: 'C:\Program Files'
+  selection_windows:
+    Image|endswith:
+      - '\changepk.exe'
+      - '\werfaultsecure.exe'
+      - '\synchost.exe'
+      - '\lockscreencontentserver.exe'
+    ImageLoaded|endswith:
+      - '\slc.dll'
+      - '\faultrep.dll'
+      - '\propsys.dll'
+      - '\dui70.dll'
+  filter_windows:
+    ImageLoaded|startswith: 'C:\Windows\'
+  condition: (selection_bin and not filter_bin) or (selection_windows and not filter_windows)
+falsepositives:
+  - Portable copies of the anti-spyware product run from a user folder
+level: high

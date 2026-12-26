@@ -1,0 +1,25 @@
+title: Device Registered Or Added In Entra ID
+id: 33381c60-c71f-4ee6-9500-f36e2fae12a5
+status: experimental
+description: Detects a device registration or a new device object in the Entra ID audit log. A device code phishing campaign registered rogue Windows devices on phished accounts to get a Primary Refresh Token that survives a password reset. Correlate with the sign-ins of the same account just before.
+references:
+  - https://www.huntress.com/blog/device-code-phishing-m365-registrations
+  - https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities
+author: Muhammad Abdullah
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1098.005
+logsource:
+  product: azure
+  service: auditlogs
+detection:
+  selection:
+    operationName:
+      - 'Register device'
+      - 'Add device'
+  condition: selection
+falsepositives:
+  - New or rebuilt computers and phones that users enroll or register themselves
+  - Autopilot and other bulk enrollment
+level: low

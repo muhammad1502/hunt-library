@@ -1,0 +1,36 @@
+title: Lorem Ipsum Sideloading Host Started From a Staging Folder
+id: aac04af4-edbc-42d1-af86-ed47a5ec9ae9
+status: experimental
+description: Detects Windows binaries known to host Lorem Ipsum DLLs started from outside the Windows folder, or any program started from the backup vendor folders the operator created in ProgramData.
+references:
+  - https://www.huntress.com/blog/inside-lorem-ipsum-loader
+  - https://www.huntress.com/blog/terminalfix-lure-hands-on-keyboard-intrusion
+  - https://www.sophos.com/en-us/blog/terminalfix-and-lorem-ipsum-loader-enable-covert-tunneling
+author: Muhammad Abdullah
+date: 2026-12-16
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1574.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_host:
+    Image|endswith:
+      - '\changepk.exe'
+      - '\werfaultsecure.exe'
+      - '\synchost.exe'
+      - '\lockscreencontentserver.exe'
+  filter_windows:
+    Image|startswith: 'C:\Windows\'
+  selection_folder:
+    Image|contains:
+      - '\ProgramData\ArcserveUDP\'
+      - '\ProgramData\VeritasAltaRecoveryVault\'
+      - '\ProgramData\CommvaultCompleteBackup\'
+      - '\ProgramData\AzureRecoveryServices\'
+  condition: (selection_host and not filter_windows) or selection_folder
+falsepositives:
+  - Backup software that really installs to one of these folder names
+level: high

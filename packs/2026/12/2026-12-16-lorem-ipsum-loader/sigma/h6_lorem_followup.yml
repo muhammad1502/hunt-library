@@ -1,0 +1,38 @@
+title: Lorem Ipsum Operator Follow-Up Commands
+id: 55e0adf1-0cf8-499e-8bba-e076c41c1c30
+status: experimental
+description: Detects the Python tunnel client, registry hive archiving, the Defender policy change and the headless PowerShell download seen after Lorem Ipsum infections.
+references:
+  - https://www.huntress.com/blog/inside-lorem-ipsum-loader
+  - https://www.huntress.com/blog/terminalfix-lure-hands-on-keyboard-intrusion
+author: Muhammad Abdullah
+date: 2026-12-16
+tags:
+  - attack.command-and-control
+  - attack.t1572
+  - attack.t1003.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_tunnel:
+    CommandLine|contains|all:
+      - 'client.py'
+      - '--server'
+  selection_hives:
+    CommandLine|contains|all:
+      - 'Compress-Archive'
+      - '.hive'
+  selection_defender:
+    CommandLine|contains|all:
+      - 'Windows Defender'
+      - 'DisableAntiSpyware'
+  selection_headless:
+    CommandLine|contains|all:
+      - '--headless'
+      - 'powershell'
+      - 'iwr'
+  condition: 1 of selection_*
+falsepositives:
+  - Administrators who turn off Defender by policy on purpose
+level: high

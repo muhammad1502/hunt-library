@@ -1,0 +1,10 @@
+type,value,context,source,first_seen
+ipv4,181.214.147[.]42,"Datacenter address for scripted sign-ins, first in the rotation (BK Customers)",https://www.huntress.com/blog/device-code-phishing-m365-registrations,
+ipv4,92.62.251[.]249,"Datacenter address for scripted sign-ins, second in the rotation (FREAKHOSTING LTD)",https://www.huntress.com/blog/device-code-phishing-m365-registrations,
+ipv4,37.252.11[.]196,"Datacenter address for scripted sign-ins, third in the rotation (Artnet Sp. z o.o.)",https://www.huntress.com/blog/device-code-phishing-m365-registrations,
+ipv4,146.103.38[.]149,"Datacenter address for scripted sign-ins, fourth in the rotation (BK Customers)",https://www.huntress.com/blog/device-code-phishing-m365-registrations,
+ipv4,193.109.193[.]166,"Datacenter address for scripted sign-ins, in use when the report was written (Datacamp Limited)",https://www.huntress.com/blog/device-code-phishing-m365-registrations,
+user-agent,python-requests/2.32.5,"Scripted sign-ins of the MH- operation. Common library, weak on its own",https://www.huntress.com/blog/device-code-phishing-m365-registrations,
+user-agent,python-requests/2.34.2,"Scripted sign-ins of a second operation that names devices after the user. Weak on its own",https://www.huntress.com/blog/device-code-phishing-m365-registrations,
+user-agent,Dsreg/10.0 (Windows 10.0.19041.928),Default user agent of ROADtools when it registers a device,https://www.huntress.com/blog/device-code-phishing-m365-registrations,
+user-agent,"Mozilla/5.0 (Windows NT 10.0; Win64; x64; WebView/3.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.102 Safari/537.36 Edge/18.19044",User agent listed by Huntress for this activity,https://www.huntress.com/blog/device-code-phishing-m365-registrations,

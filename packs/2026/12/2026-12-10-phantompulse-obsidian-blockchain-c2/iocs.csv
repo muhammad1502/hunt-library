@@ -1,0 +1,21 @@
+type,value,context,source,first_seen
+sha256,2ba84f218b65b2f15a8514c0b2ac530f490576d3f083139bf4267c150facf002,PHANTOMPULSE build with the new resolver and PSBridge,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,
+sha256,1d9f89f590f68f12126c1196ed5520c1bf40eb2631392497a55d109e3cec32ed,PSBridge helper DLL embedded in the implant,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,
+sha256,6dcf6401113111e7b4991efbcbb1735f5abe84a7ea2b866ccda10daf80f86820,Loader that carries the encrypted implant in resource 100,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,
+domain,fddddee32[.]com,Fallback C2 in the new build. Also decoded from the 18 June wallet transaction,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,2026-06-18
+domain,sergifdhs[.]com,C2 decoded from the 28 July wallet transaction,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,2026-07-28
+url-path,/eb0340fb/dfc0af,Heartbeat path in the new build. Likely changes per build,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,
+url-path,/344bbc164/09300d5ac/,Task path in the new build. A machine ID follows,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,
+url-path,/1542a992e/f8662a5/,Screenshot and file upload path in the new build,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,
+url-path,/3061d18a/7f83cd9,Command result path in the new build,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,
+url-path,/9f74664/cf60243e/,Keylog upload path in the new build. A machine ID follows,https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell,
+sha256,70bbb38b70fd836d66e8166ec27be9aa8535b3876596fc80c45e3de4ce327980,"syncobs.exe, the PHANTOMPULL loader",https://www.elastic.co/security-labs/threat-command/phantom-in-the-vault,
+sha256,33dacf9f854f636216e5062ca252df8e5bed652efd78b86512f5b868b11ee70f,Earlier PHANTOMPULSE payload,https://www.elastic.co/security-labs/threat-command/phantom-in-the-vault,
+ipv4,195.3.222[.]251,Staging server for the PowerShell script and the loader,https://www.elastic.co/security-labs/threat-command/phantom-in-the-vault,
+domain,panel[.]fefea22134[.]net,Earlier C2 panel and fallback,https://www.elastic.co/security-labs/threat-command/phantom-in-the-vault,2026-02-19
+domain,thoroughly-publisher-troy-clara[.]trycloudflare[.]com,Earlier C2 on a Cloudflare Tunnel,https://www.elastic.co/security-labs/threat-command/phantom-in-the-vault,2026-02-12
+domain,0x666[.]info,C2 of the macOS AppleScript dropper,https://www.elastic.co/security-labs/threat-command/phantom-in-the-vault,
+url-path,/v1/updates/check?build=payloads,PHANTOMPULL request for the implant,https://www.elastic.co/security-labs/threat-command/phantom-in-the-vault,
+mutex,hVNBUORXNiFLhYYh,PHANTOMPULL second stage mutex,https://www.elastic.co/security-labs/threat-command/phantom-in-the-vault,
+file-path,%ProgramData%\AssetMon\svcagent.dll,Stub DLL that the scheduled tasks run. Earlier build,https://www.elastic.co/security-labs/threat-command/blockchain-c2-phantompulse-rat-sinkhole,
+file-path,\Microsoft\Windows\NetFramework\DotNetSvcCoreTask,Hidden boot task. Earlier build,https://www.elastic.co/security-labs/threat-command/blockchain-c2-phantompulse-rat-sinkhole,

@@ -1,0 +1,627 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "authenticator added 18 seconds after the first kit sign-in",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -59.95,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins"
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -59.7,
+      "event.outcome": "success",
+      "azure.auditlogs.operation_name": "User registered security info",
+      "azure.auditlogs.properties.result_reason": "User registered Authenticator App with Notification and Code",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "Ana@example.test",
+      "azure.auditlogs.properties.initiated_by.user.ipAddress": "198.51.100.7"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "user adds a phone from home",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -20000,
+      "event.outcome": "success",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins"
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -58,
+      "event.outcome": "success",
+      "azure.auditlogs.operation_name": "User registered security info",
+      "azure.auditlogs.properties.result_reason": "User registered Authenticator App with Notification and Code",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "ana@example.test",
+      "azure.auditlogs.properties.initiated_by.user.ipAddress": "10.1.1.5"
+     }
+    ]
+   },
+   {
+    "name": "new laptop, method added after ten minutes",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "203.0.113.9",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins"
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "@timestamp": -50,
+      "event.outcome": "success",
+      "azure.auditlogs.operation_name": "User registered security info",
+      "azure.auditlogs.properties.result_reason": "User registered Authenticator App with Notification and Code",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "bo@example.test",
+      "azure.auditlogs.properties.initiated_by.user.ipAddress": "203.0.113.9"
+     }
+    ]
+   },
+   {
+    "name": "sign-in to mail only",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "203.0.113.9",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "Office 365 Exchange Online"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "one address, three accounts",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -3,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -2,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "Account Controls V2"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -1,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "cy@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "three accounts, three addresses",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -3,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -2,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.8",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -1,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.9",
+      "azure.signinlogs.properties.user_principal_name": "cy@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins"
+     }
+    ]
+   },
+   {
+    "name": "one address, three accounts, other apps",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -3,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -2,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -1,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "cy@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "kit sign-in, then a Hyonix address three minutes later",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.7",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins",
+      "source.as.organization.name": "Example Hosting"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -57,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.20",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome",
+      "source.as.organization.name": "HYONIX"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "home and office in the same hour",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome",
+      "source.as.organization.name": "Example Broadband"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -55,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.30",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome",
+      "source.as.organization.name": "Example Telecom"
+     }
+    ]
+   },
+   {
+    "name": "one cloud desktop address only",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.20",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome",
+      "source.as.organization.name": "Hostinger International Limited"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -58,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.20",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "Outlook",
+      "source.as.organization.name": "Hostinger International Limited"
+     }
+    ]
+   },
+   {
+    "name": "same user on a hosting address the next day",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -3000,
+      "event.outcome": "success",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "cy@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome",
+      "source.as.organization.name": "Example Broadband"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "198.51.100.20",
+      "azure.signinlogs.properties.user_principal_name": "cy@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome",
+      "source.as.organization.name": "NAMECHEAP-NET"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "rule named with two dots",
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "@timestamp": -30,
+      "event.provider": "Exchange",
+      "event.action": "New-InboxRule",
+      "user.id": "ana@example.test",
+      "source.ip": "198.51.100.20",
+      "o365.audit.ObjectId": "ana@example.test\\.."
+     }
+    ]
+   },
+   {
+    "name": "rule named with one dot",
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "@timestamp": -30,
+      "event.provider": "Exchange",
+      "event.action": "New-InboxRule",
+      "user.id": "ana@example.test",
+      "source.ip": "198.51.100.20",
+      "o365.audit.ObjectId": "."
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal rule",
+    "events": [
+     {
+      "_index": "logs-o365.audit-*",
+      "@timestamp": -30,
+      "event.provider": "Exchange",
+      "event.action": "New-InboxRule",
+      "user.id": "ana@example.test",
+      "source.ip": "198.51.100.20",
+      "o365.audit.ObjectId": "ana@example.test\\Invoices"
+     },
+     {
+      "_index": "logs-o365.audit-*",
+      "@timestamp": -30,
+      "event.provider": "Exchange",
+      "event.action": "Set-InboxRule",
+      "user.id": "ana@example.test",
+      "source.ip": "198.51.100.20",
+      "o365.audit.ObjectId": "ana@example.test\\Newsletters"
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "new app fails for three users",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -100,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "Docs Viewer"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -90,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.6",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "Docs Viewer"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -80,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.7",
+      "azure.signinlogs.properties.user_principal_name": "cy@example.test",
+      "azure.signinlogs.properties.app_display_name": "Docs Viewer"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "known app with some failures",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -100,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "Microsoft Teams"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -90,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.6",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "Microsoft Teams"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -80,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.7",
+      "azure.signinlogs.properties.user_principal_name": "cy@example.test",
+      "azure.signinlogs.properties.app_display_name": "Microsoft Teams"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -70,
+      "event.outcome": "success",
+      "source.ip": "10.1.1.7",
+      "azure.signinlogs.properties.user_principal_name": "cy@example.test",
+      "azure.signinlogs.properties.app_display_name": "Microsoft Teams"
+     }
+    ]
+   },
+   {
+    "name": "new app fails for two users",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -100,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "Docs Viewer"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -90,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.6",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "Docs Viewer"
+     }
+    ]
+   },
+   {
+    "name": "app that has failed for weeks",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -30000,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "Old Portal"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -90,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.6",
+      "azure.signinlogs.properties.user_principal_name": "bo@example.test",
+      "azure.signinlogs.properties.app_display_name": "Old Portal"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -80,
+      "event.outcome": "failure",
+      "source.ip": "10.1.1.7",
+      "azure.signinlogs.properties.user_principal_name": "cy@example.test",
+      "azure.signinlogs.properties.app_display_name": "Old Portal"
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "silent sign-in link with padded slashes",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "@timestamp": -30,
+      "source.ip": "10.1.1.5",
+      "url.domain": "@refang:login.microsoft[.]com",
+      "url.path": "///////////////common/oauth2/v2.0/authorize",
+      "url.query": "state=YW5hQGV4YW1wbGUudGVzdA%3D%3D&scope=openid+profile&prompt=none&client_id=b427f22f-d294-49d8-9103-16cf5b834f9b"
+     }
+    ]
+   },
+   {
+    "name": "landing page with emx, then the page API",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "@timestamp": -30,
+      "source.ip": "10.1.1.5",
+      "url.domain": "abcdefghij.landing.example",
+      "url.path": "/",
+      "url.query": "emx=ana@example.test"
+     },
+     {
+      "_index": "logs-squid.log-*",
+      "@timestamp": -30,
+      "source.ip": "10.1.1.5",
+      "url.domain": "abcdefghij.landing.example",
+      "url.path": "/m/sc/abcdefghijklmnopqrstuvwxy"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal silent token refresh",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "@timestamp": -30,
+      "source.ip": "10.1.1.5",
+      "url.domain": "@refang:login.microsoftonline[.]com",
+      "url.path": "/organizations/oauth2/v2.0/authorize",
+      "url.query": "client_id=x&prompt=none&state=eyJpZCI6IjEyMyJ9"
+     }
+    ]
+   },
+   {
+    "name": "similar paths",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "@timestamp": -30,
+      "source.ip": "10.1.1.5",
+      "url.domain": "news.example",
+      "url.path": "/m/scores/today",
+      "url.query": "email=x"
+     }
+    ]
+   },
+   {
+    "name": "page API path with a short token",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "@timestamp": -30,
+      "source.ip": "10.1.1.5",
+      "url.domain": "shop.example",
+      "url.path": "/m/sc/short"
+     }
+    ]
+   }
+  ]
+ },
+ "H7": {
+  "hit": [
+   {
+    "name": "sign-in from the kit host",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "@refang:2a02[:]4780[:]75[:]359a[:][:]1",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "My Signins"
+     }
+    ]
+   },
+   {
+    "name": "sign-in from an earlier password relay",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "@refang:203.161.62[.]196",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome"
+     }
+    ]
+   },
+   {
+    "name": "lookup of a landing host",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "@timestamp": -30,
+      "host.name": "pc1",
+      "dns.question.name": "@refang:yjmssdxcsi.jacobsncompany[.]com"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal traffic",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "@timestamp": -60,
+      "event.outcome": "success",
+      "source.ip": "10.1.1.5",
+      "azure.signinlogs.properties.user_principal_name": "ana@example.test",
+      "azure.signinlogs.properties.app_display_name": "OfficeHome"
+     },
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "@timestamp": -30,
+      "host.name": "pc1",
+      "dns.question.name": "@refang:login.microsoftonline[.]com"
+     },
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "@timestamp": -30,
+      "host.name": "pc1",
+      "dns.question.name": "@refang:deck-luck.example[.]org"
+     },
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "@timestamp": -30,
+      "host.name": "pc1",
+      "dns.question.name": "@refang:other.pages[.]dev"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,32 @@
+title: Blockscout Explorer Lookup From A Non-Browser Process
+id: 9b7c547a-33ea-4fff-99bf-bb9c1c86fcc8
+status: experimental
+description: Detects a DNS lookup for the Ethereum, Base or Optimism Blockscout explorers from a process that is not a common browser. PHANTOMPULSE reads its C2 address from wallet transactions through these explorers.
+references:
+  - https://www.elastic.co/security-labs/threat-command/phantompulse-blockchain-c2-powershell
+author: Muhammad Abdullah
+date: 2026-12-10
+tags:
+  - attack.command-and-control
+  - attack.t1102.001
+logsource:
+  product: windows
+  category: dns_query
+detection:
+  selection:
+    QueryName|startswith:
+      - 'eth.blockscout.'
+      - 'base.blockscout.'
+      - 'optimism.blockscout.'
+  filter_browser:
+    Image|endswith:
+      - '\chrome.exe'
+      - '\msedge.exe'
+      - '\firefox.exe'
+      - '\brave.exe'
+      - '\opera.exe'
+      - '\vivaldi.exe'
+  condition: selection and not filter_browser
+falsepositives:
+  - Wallet apps and developer tools that query Blockscout
+level: medium

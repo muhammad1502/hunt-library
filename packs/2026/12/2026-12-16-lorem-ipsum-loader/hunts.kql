@@ -1,0 +1,17 @@
+// H1: Sideloading host started from a staging folder
+process.executable : (*ProgramData*ArcserveUDP* or *ProgramData*VeritasAltaRecoveryVault* or *ProgramData*CommvaultCompleteBackup* or *ProgramData*AzureRecoveryServices*) or (process.name : ("changepk.exe" or "werfaultsecure.exe" or "synchost.exe" or "lockscreencontentserver.exe") and not process.executable : C*Windows*)
+
+// H2: Signed host loading a trojanised DLL from its own folder
+(process.name : "bin.exe" and dll.name : "cpulib.dll" and not dll.path : C*Program*Files*) or (process.name : ("changepk.exe" or "werfaultsecure.exe" or "synchost.exe" or "lockscreencontentserver.exe") and dll.name : ("slc.dll" or "faultrep.dll" or "propsys.dll" or "dui70.dll") and not dll.path : C*Windows*)
+
+// H3: Delivery and bitmap command requests in proxy logs
+url.path : (/photo/*.bmp or /photo/upload/office/* or "/get_verify" or "/first_allow_host" or "/debug_info")
+
+// H4: Hidden staging folders, hourly tasks and Run values
+process.command_line : (*schtasks*ArcserveUDP* or *schtasks*VeritasAltaRecoveryVault* or *schtasks*CommvaultCompleteBackup* or *schtasks*AzureRecoveryServices*) or (process.name : "attrib.exe" and process.command_line : *+h*+s*ProgramData*)
+
+// H5: Task scripts with eight digit names
+file.name : *.txt.ps1 or process.command_line : *powershell*.txt.ps1*
+
+// H6: Hands-on follow-up after the loader
+process.command_line : (*client.py*--server* or *DisableAntiSpyware* or *Compress-Archive*.hive* or *--headless*powershell*iwr*)

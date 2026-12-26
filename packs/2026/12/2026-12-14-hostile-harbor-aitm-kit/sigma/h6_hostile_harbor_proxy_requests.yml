@@ -1,0 +1,26 @@
+title: Hostile Harbor Silent Sign-In Link Or Kit Page API Request
+id: 12a3c90d-63aa-4729-a750-563c87b4a948
+status: experimental
+description: Detects a Microsoft authorize request with padded slashes in the path, as used in Hostile Harbor lure links, or a request to the 25-character page API path that Hostile Harbor and RedLogin share.
+references:
+  - https://www.huntress.com/blog/hostile-harbor-phishing-kit
+  - https://pushsecurity.com/threat-intelligence/redlogin
+author: Muhammad Abdullah
+date: 2026-12-14
+tags:
+  - attack.initial-access
+  - attack.t1566.002
+  - attack.credential-access
+  - attack.t1557
+logsource:
+  category: proxy
+detection:
+  selection_silent_link:
+    cs-uri-stem|startswith: '//'
+    cs-uri-stem|contains: 'oauth2/v2.0/authorize'
+  selection_page_api:
+    cs-uri-stem|re: '.*/m/sc/[A-Za-z0-9]{25}'
+  condition: 1 of selection_*
+falsepositives:
+  - Other phishing kits or tools that call the same page API path
+level: high

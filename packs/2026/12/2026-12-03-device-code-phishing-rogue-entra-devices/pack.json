@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-03-device-code-phishing-rogue-entra-devices",
+  "title": "Device code phishing that plants rogue Entra ID devices on Microsoft 365 accounts",
+  "date": "2026-12-03",
+  "severity": "high",
+  "severity_reason": "Active campaign with hundreds of rogue devices, and the access survives a password reset until the device is deleted.",
+  "summary": "Phished device codes give an attacker tokens, then a script registers a Windows device named MH- plus 16 hex characters to keep access. Hunts cover Entra ID sign-in and audit logs.",
+  "cves": [],
+  "malware": ["ROADtools", "GraphSpy"],
+  "actors": [],
+  "attack": ["T1566", "T1528", "T1550.001", "T1098.005", "T1078.004", "T1090.002", "T1588.002", "T1583"],
+  "sources": [
+    {"title": "M365 Device Code Phishing Campaign Leads to Hundreds of Rogue Entra ID Registrations", "publisher": "Huntress", "url": "https://www.huntress.com/blog/device-code-phishing-m365-registrations", "published": "2026-12-03", "tier": "primary"},
+    {"title": "Microsoft Entra audit log activity reference", "publisher": "Microsoft", "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities", "published": "undated", "tier": "documentation"},
+    {"title": "Block authentication flows with Conditional Access policy", "publisher": "Microsoft", "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-authentication-flows", "published": "undated", "tier": "documentation"}
+  ],
+  "platforms": ["Microsoft 365", "Entra ID"],
+  "tags": ["identity", "device-code-phishing", "token-theft", "persistence", "saas"]
+}

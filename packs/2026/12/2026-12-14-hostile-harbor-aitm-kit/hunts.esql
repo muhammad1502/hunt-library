@@ -1,0 +1,98 @@
+// H1: Authenticator added within two minutes of the first sign-in from an address
+FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL account = TO_LOWER(COALESCE(azure.signinlogs.properties.user_principal_name, azure.auditlogs.properties.initiated_by.user.userPrincipalName)),
+       address = COALESCE(TO_STRING(source.ip), azure.auditlogs.properties.initiated_by.user.ipAddress),
+       ok = TO_LOWER(event.outcome) == "success",
+       signin_time = CASE(azure.signinlogs.properties.user_principal_name IS NOT NULL AND ok, @timestamp, null),
+       portal_time = CASE(azure.signinlogs.properties.app_display_name IN ("My Signins", "Account Controls V2") AND ok, @timestamp, null),
+       added_time = CASE(azure.auditlogs.operation_name LIKE "User registered*" AND ok, @timestamp, null)
+| WHERE account IS NOT NULL AND address IS NOT NULL
+| STATS first_signin = MIN(signin_time), portal_signin = MIN(portal_time), method_added = MIN(added_time),
+        apps = VALUES(azure.signinlogs.properties.app_display_name), methods = VALUES(azure.auditlogs.properties.result_reason),
+        networks = VALUES(source.as.organization.name), agents = VALUES(user_agent.original) BY account, address
+| EVAL seconds = DATE_DIFF("seconds", first_signin, method_added)
+| WHERE portal_signin IS NOT NULL AND seconds >= 0 AND seconds <= 120
+| SORT method_added DESC
+
+// H2: One address opens My Sign-Ins or Account Controls V2 for several accounts
+FROM logs-azure.signinlogs-*
+| WHERE @timestamp > NOW() - 60 days
+  AND azure.signinlogs.properties.app_display_name IN ("My Signins", "Account Controls V2")
+  AND TO_LOWER(event.outcome) == "success"
+| EVAL account = TO_LOWER(azure.signinlogs.properties.user_principal_name)
+| STATS accounts = COUNT_DISTINCT(account), names = VALUES(account), apps = VALUES(azure.signinlogs.properties.app_display_name),
+        networks = VALUES(source.as.organization.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    BY source.ip, day = BUCKET(@timestamp, 1 day)
+| WHERE accounts >= 3
+| SORT accounts DESC
+
+// H3: Session handed to a hosting provider within minutes
+FROM logs-azure.signinlogs-*
+| WHERE @timestamp > NOW() - 60 days AND TO_LOWER(event.outcome) == "success" AND source.ip IS NOT NULL
+| EVAL account = TO_LOWER(azure.signinlogs.properties.user_principal_name),
+       network = TO_LOWER(source.as.organization.name),
+       hosting = CASE(network RLIKE """.*(hyonix|routerhosting|hostpapa|namecheap|hostinger|psychz|gsl networks|latitude|evolus).*""", TO_STRING(source.ip), null),
+       window = MV_APPEND(DATE_TRUNC(20 minutes, @timestamp), DATE_TRUNC(20 minutes, @timestamp + 10 minutes))
+| MV_EXPAND window
+| STATS addresses = COUNT_DISTINCT(source.ip), hosting_addresses = COUNT_DISTINCT(hosting), address_list = VALUES(source.ip),
+        networks = VALUES(source.as.organization.name), apps = VALUES(azure.signinlogs.properties.app_display_name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY account, window
+| WHERE addresses >= 2 AND hosting_addresses >= 1
+| SORT first_seen DESC
+
+// H4: Inbox rules named with dots only
+FROM logs-o365.audit-*
+| WHERE @timestamp > NOW() - 60 days
+  AND event.action IN ("New-InboxRule", "Set-InboxRule", "UpdateInboxRules")
+| EVAL rule = TO_LOWER(o365.audit.ObjectId)
+| WHERE rule RLIKE """(.*[\\/])?\.{1,3}"""
+| STATS rules = COUNT(*), names = VALUES(o365.audit.ObjectId), actions = VALUES(event.action),
+        addresses = VALUES(source.ip), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY user.id
+| SORT first_seen DESC
+
+// H5: New app with only failed sign-ins for several users
+FROM logs-azure.signinlogs-*
+| WHERE @timestamp > NOW() - 60 days AND azure.signinlogs.properties.app_display_name IS NOT NULL
+| EVAL ok = CASE(TO_LOWER(event.outcome) == "success", 1, 0),
+       failed_user = CASE(ok == 0, TO_LOWER(azure.signinlogs.properties.user_principal_name), null)
+| STATS successes = SUM(ok), events = COUNT(*), users = COUNT_DISTINCT(failed_user), names = VALUES(failed_user),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY azure.signinlogs.properties.app_display_name
+| WHERE successes == 0 AND users >= 3 AND first_seen > NOW() - 14 days
+| SORT users DESC
+
+// H6: Silent Microsoft sign-in links and kit page requests in proxy logs
+FROM logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL host = TO_LOWER(url.domain), path = TO_LOWER(url.path), query = COALESCE(url.query, "")
+| GROK query """state=(?<state>[^&]*)"""
+| EVAL state_text = FROM_BASE64(REPLACE(REPLACE(state, "%3D", "="), "%3d", "="))
+| EVAL signal = CASE(
+    host RLIKE """login\.microsoft(online)?\.com""" AND path LIKE "*oauth2/v2.0/authorize*" AND TO_LOWER(query) LIKE "*prompt=none*"
+      AND (path LIKE "//*" OR state_text LIKE "*@*"), "silent sign-in link with padded path or email in state",
+    path RLIKE """.*/m/sc/[a-z0-9]{25}""", "kit page API",
+    TO_LOWER(query) LIKE "emx=*" OR TO_LOWER(query) LIKE "*&emx=*", "victim email in emx parameter",
+    null)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), signals = VALUES(signal), sites = VALUES(url.domain), paths = VALUES(url.path),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| SORT first_seen DESC
+
+// H7: Published indicators
+FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*, logs-o365.audit-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*, logs-network_traffic.dns-*, logs-endpoint.events.network-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"), ":", "[:]"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       host = REPLACE(TO_LOWER(COALESCE(dns.question.name, url.domain, destination.domain)), """\.([a-z]+)$""", "[.]$1"),
+       domain = REPLACE(host, """^(.*\.)?([a-z0-9-]+)\[\.\]([a-z]+)$""", "$2[.]$3")
+| WHERE src IN ("2a02[:]4780[:]75[:]359a[:][:]1", "159.198.75[.]197", "203.161.62[.]196", "104.207.65[.]209", "209.74.64[.]63",
+                "199.192.16[.]96", "203.161.52[.]116", "203.161.44[.]206")
+  OR dst IN ("159.198.75[.]197", "203.161.62[.]196", "104.207.65[.]209", "209.74.64[.]63", "199.192.16[.]96", "203.161.52[.]116", "203.161.44[.]206")
+  OR domain IN (
+    "jacobsncompany[.]com", "xavofflence[.]com", "plandekl[.]pl", "zimageeditor[.]com", "shelngroup[.]com", "grupocapp[.]com",
+    "deck-luck[.]com", "manlivep[.]org", "fenimoraxu[.]com", "samoaworshipcentre[.]shop", "knjigovodstvo-actormm[.]com",
+    "kvmfindr[.]xyz", "marutizeolite[.]com", "prestigewaterestate[.]com")
+  OR host == "1cb1532c.doc-expired.pages[.]dev"
+| STATS events = COUNT(*), users = VALUES(user.id), hosts = VALUES(host.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    BY src, dst, domain
+| SORT first_seen

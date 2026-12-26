@@ -1,0 +1,8 @@
+// H1: Authenticator added within two minutes of the first sign-in from an address
+azure.signinlogs.properties.app_display_name : ("My Signins" or "Account Controls V2") or azure.auditlogs.operation_name : User registered*
+
+// H4: Inbox rules named with dots only
+event.action : ("New-InboxRule" or "Set-InboxRule" or "UpdateInboxRules") and o365.audit.ObjectId : ("." or ".." or "..." or *. )
+
+// H6: Silent Microsoft sign-in links and kit page requests in proxy logs
+(url.path : *oauth2/v2.0/authorize* and url.query : *prompt=none* and url.path : //*) or url.path : */m/sc/* or url.query : (emx=* or *&emx=*)

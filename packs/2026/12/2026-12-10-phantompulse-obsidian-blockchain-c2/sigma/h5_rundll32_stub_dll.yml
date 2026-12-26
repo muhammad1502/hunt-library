@@ -1,0 +1,30 @@
+title: Rundll32 Runs A Stub DLL Registered By PHANTOMPULSE Tasks
+id: 06667dca-e0c1-47a7-871a-ca1dd32f8806
+status: experimental
+description: Detects rundll32 calling DllRegisterServer on svcagent.dll, or a scheduled rundll32 that calls DllRegisterServer on a DLL in ProgramData or AppData. PHANTOMPULSE scheduled tasks start its stub DLL this way.
+references:
+  - https://www.elastic.co/security-labs/threat-command/blockchain-c2-phantompulse-rat-sinkhole
+author: Muhammad Abdullah
+date: 2026-12-10
+tags:
+  - attack.persistence
+  - attack.t1053.005
+  - attack.t1218.011
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith: '\rundll32.exe'
+    CommandLine|contains: 'DllRegisterServer'
+  selection_stub:
+    CommandLine|contains: 'svcagent.dll'
+  selection_task:
+    ParentImage|endswith: '\svchost.exe'
+    CommandLine|contains:
+      - '\ProgramData\'
+      - '\AppData\'
+  condition: selection_img and (selection_stub or selection_task)
+falsepositives:
+  - Software that registers its own COM DLLs from ProgramData through a scheduled task
+level: high

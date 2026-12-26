@@ -1,0 +1,124 @@
+// H1: Sideloading host started from a staging folder
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL exe = TO_LOWER(process.executable), name = TO_LOWER(process.name), original = TO_LOWER(process.pe.original_file_name)
+| EVAL windows_host = CASE(name IN ("changepk.exe", "werfaultsecure.exe", "synchost.exe", "lockscreencontentserver.exe", "phoneactivate.exe", "sessionmsg.exe", "wlrmdr.exe", "embeddedapplauncher.exe", "certenrollctrl.exe", "vdsldr.exe", "wuauclt.exe"), 1, 0)
+| EVAL signal = CASE(
+    windows_host == 1 AND NOT STARTS_WITH(exe, "c:\\windows\\"), "Windows binary outside the Windows folder",
+    original == "werfaultsecure.exe" AND name != original, "renamed WerFaultSecure",
+    name == "bin.exe" AND NOT STARTS_WITH(exe, "c:\\program files"), "bin.exe outside Program Files",
+    exe RLIKE """c:\\programdata\\(arcserveudp|veritasaltarecoveryvault|commvaultcompletebackup|azurerecoveryservices)\\[^\\]+\.exe""", "program in a backup vendor folder",
+    exe RLIKE """c:\\users\\[^\\]+\\[0-9]{3}\\[^\\]+\.exe""", "program in a three digit profile folder",
+    null)
+| WHERE signal IS NOT NULL
+| STATS starts = COUNT(*), signals = VALUES(signal), parents = VALUES(process.parent.name),
+        commands = VALUES(process.command_line), first_seen = MIN(@timestamp) BY host.name, user.name, exe
+| SORT first_seen
+
+// H2: Signed host loading a trojanised DLL from its own folder
+FROM logs-endpoint.events.library-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND dll.name IS NOT NULL
+| EVAL loader = TO_LOWER(process.name), lib = TO_LOWER(dll.name), lib_path = TO_LOWER(dll.path)
+| EVAL known_pair = CASE(
+    loader == "bin.exe" AND lib == "cpulib.dll", 1,
+    loader == "changepk.exe" AND lib IN ("slc.dll", "faultrep.dll", "sppcext.dll"), 1,
+    loader IN ("werfaultsecure.exe", "resilientstoragecoordinator.exe") AND lib == "faultrep.dll", 1,
+    loader == "synchost.exe" AND lib == "propsys.dll", 1,
+    loader IN ("lockscreencontentserver.exe", "phoneactivate.exe", "sessionmsg.exe", "wlrmdr.exe") AND lib == "dui70.dll", 1,
+    loader == "sessionmsg.exe" AND lib == "duser.dll", 1,
+    loader IN ("embeddedapplauncher.exe", "wuauclt.exe") AND lib IN ("sspicli.dll", "secur32.dll"), 1,
+    loader == "certenrollctrl.exe" AND lib == "certenroll.dll", 1,
+    loader == "vdsldr.exe" AND lib == "vdsutil.dll", 1,
+    0),
+       outside = CASE(STARTS_WITH(lib_path, "c:\\windows\\") OR STARTS_WITH(lib_path, "c:\\program files"), 0, 1),
+       bad_microsoft_signature = CASE(dll.code_signature.subject_name LIKE "Microsoft*" AND dll.code_signature.trusted == false, 1, 0)
+| WHERE (known_pair == 1 AND outside == 1) OR bad_microsoft_signature == 1
+| STATS loads = COUNT(*), dlls = VALUES(dll.path), signers = VALUES(dll.code_signature.subject_name),
+        hashes = VALUES(dll.hash.sha256), first_seen = MIN(@timestamp) BY host.name, process.executable, known_pair, bad_microsoft_signature
+| SORT first_seen
+
+// H3: Delivery and bitmap command requests in proxy logs
+FROM logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path), query = TO_LOWER(url.query)
+| EVAL signal = CASE(
+    path RLIKE """/photo/[0-9a-f-]{32,36}\.bmp""", "bitmap tasking request",
+    path RLIKE """/photo/upload/office/[0-9a-f-]{32,36}""", "bitmap upload",
+    http.request.method == "POST" AND TO_LOWER(http.request.mime_type) == "image/bmp", "bitmap posted to a server",
+    path == "/get_verify" AND query RLIKE """i=[0-9a-z]+\&a=.*\&b=.*""", "delivery request carrying the domain name",
+    path IN ("/first_allow_host", "/debug_info"), "delivery panel path",
+    null)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), signals = VALUES(signal), sites = VALUES(url.domain), paths = VALUES(url.path),
+        agents = VALUES(user_agent.original), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| SORT requests DESC
+
+// H4: Hidden staging folders, hourly tasks and Run values
+FROM logs-endpoint.events.process-*, logs-endpoint.events.registry-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line), reg = TO_LOWER(registry.path), data = TO_LOWER(MV_CONCAT(registry.data.strings, " "))
+| EVAL signal = CASE(
+    cmd RLIKE """.*attrib(\.exe)?\"? +\+h +\+s +['\"]?c:\\(programdata|users\\[^\\]+)\\[^\\.'\"]+['\"]?\\?""", "folder hidden with attrib +h +s",
+    cmd RLIKE """.*schtasks.*/create.*(arcserveudp|veritasaltarecoveryvault|commvaultcompletebackup|azurerecoveryservices).*""", "task named after a backup product",
+    cmd RLIKE """.*schtasks.*/create.*/ru +\"?system.*c:\\programdata\\[^\\]+\\[^\\]+\.exe.*""", "SYSTEM task running a program from ProgramData",
+    reg RLIKE """.*\\currentversion\\run\\[^\\]+""" AND data RLIKE """.*(\\bin|changepk|werfaultsecure|synchost|lockscreencontentserver)\.exe.*""", "Run value starting a known sideloading host",
+    reg RLIKE """.*\\currentversion\\run\\[^\\]+""" AND data RLIKE """.*c:\\users\\[^\\]+\\[0-9]{3}\\[^\\]+\.exe.*""", "Run value starting a program in a three digit profile folder",
+    null)
+| WHERE signal IS NOT NULL
+| EVAL detail = COALESCE(process.command_line, data)
+| STATS events = COUNT(*), signals = VALUES(signal), details = VALUES(detail), first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H5: Task scripts with eight digit names
+FROM logs-endpoint.events.file-*, logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL fname = TO_LOWER(file.name), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    fname RLIKE """[0-7]{8}\.txt\.ps1""", "task script renamed to .txt.ps1",
+    fname RLIKE """[0-7]{8}\.(txt|bat)""", "eight digit task or output file",
+    cmd RLIKE """.*powershell.*[\\ ]['\"]?[0-7]{8}\.txt\.ps1.*""", "PowerShell running a .txt.ps1 task",
+    null)
+| WHERE signal IS NOT NULL
+| EVAL strong = CASE(signal == "eight digit task or output file", 0, 1)
+| STATS events = COUNT(*), strong_events = SUM(strong), signals = VALUES(signal), files = VALUES(file.path),
+        commands = VALUES(process.command_line), processes = VALUES(process.name), first_seen = MIN(@timestamp) BY host.name
+| WHERE strong_events >= 1
+| SORT first_seen
+
+// H6: Hands-on follow-up after the loader
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line), exe = TO_LOWER(process.executable)
+| EVAL signal = CASE(
+    cmd RLIKE """.*conhost(\.exe)?\"? +--headless +.*powershell.*(iwr|invoke-webrequest).*""", "headless PowerShell download",
+    cmd RLIKE """.*pythonw?(\.exe)?\"? +.*client\.py.*--server.*""", "Python tunnel client",
+    exe RLIKE """c:\\users\\public\\[^\\]+\\pythonw?\.exe""", "Python runtime in the Public folder",
+    cmd RLIKE """.*compress-archive.*\.hive.*""", "registry hive archive",
+    cmd RLIKE """.*curl(\.exe)? +-t +.* -k.*""", "file upload with curl and no TLS check",
+    cmd RLIKE """.*windows defender.*disableantispyware.*/d +1.*""", "Defender turned off by policy",
+    cmd RLIKE """.*(clearhistory|historysavepath).*""", "PowerShell history wiped",
+    cmd RLIKE """.*nltest.*/(domain_trusts|dclist:).*""", "domain controller or trust listing",
+    cmd RLIKE """.*net(1)?(\.exe)? +group +\"?domain admins\"? +/domain.*""", "domain admins listing",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signal_count = COUNT_DISTINCT(signal), signals = VALUES(signal), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT signal_count DESC, first_seen
+
+// H7: Published indicators
+FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*, logs-network_traffic.dns-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, url.domain, destination.domain)), """\.([a-z]+)$""", "[.]$1"),
+       sha256 = COALESCE(dll.hash.sha256, process.hash.sha256, file.hash.sha256),
+       path = TO_LOWER(url.path)
+| WHERE domain IN ("cloudredirect[.]online", "externalfavicons[.]online", "fetchcatimages[.]online", "yellow-tree[.]online", "greenpark-lake[.]com", "forest-pet[.]com", "qurl[.]sh")
+  OR (ENDS_WITH(domain, "webmastersun[.]com") AND path IN ("/members/joseph-gordon.170884/", "/members/johnathanblake.168489", "/members/johnathanblake.168489/"))
+  OR sha256 IN (
+    "07e74d98e8f3e5e6757d537bb3d0a8fd3410f8956d3b20b561f56b3c166d9b45",
+    "529ea16a0610324923f2eee1463ce7634e7d3d9bbcad5911bb622af96f432367",
+    "0e75b3da134986cc28ba474d7da0801ab7f667e2dcdb7f17ab3057cff7cd9ea3",
+    "55dcbc51704a4267a704188e1327ca1116a3a1dda4129f605e87f3bcb89d7ee8",
+    "9440b191b4bcf4e8e37d1888a7dac6bb5df4f6b32fc43974a7b1d27d2f3d6d92",
+    "b5775fbfaada7c99403ea7c4c44ae1f737353e16d4e52928c291aae38547070b")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip, domain, sha256
+| SORT first_seen

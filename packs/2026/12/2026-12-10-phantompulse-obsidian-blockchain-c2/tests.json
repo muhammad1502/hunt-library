@@ -1,0 +1,90 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "synced vault plugin runs a download in PowerShell", "events": [
+        {"_index": "logs-endpoint.events.file-*", "event.category": "file", "host.name": "ws1", "user.name": "ana", "process.name": "Obsidian.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\Programs\\Obsidian\\Obsidian.exe", "file.path": "C:\\Users\\ana\\Documents\\Fund\\.obsidian\\plugins\\obsidian-shellcommands\\data.json"},
+        {"_index": "logs-endpoint.events.process-*", "event.category": "process", "host.name": "ws1", "user.name": "ana", "process.parent.name": "Obsidian.exe", "process.parent.executable": "C:\\Users\\ana\\AppData\\Local\\Programs\\Obsidian\\Obsidian.exe", "process.name": "powershell.exe", "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "process.command_line": "powershell.exe -c iex([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('aXdyIGh0dHA=')))"}]},
+      {"name": "plugin starts cmd", "events": [
+        {"_index": "logs-windows.sysmon_operational-*", "event.category": "process", "host.name": "ws2", "user.name": "li", "process.parent.name": "Obsidian.exe", "process.parent.executable": "C:\\Users\\li\\AppData\\Local\\Programs\\Obsidian\\Obsidian.exe", "process.name": "cmd.exe", "process.executable": "C:\\Windows\\System32\\cmd.exe", "process.command_line": "cmd.exe /c whoami"}]}
+    ],
+    "miss": [
+      {"name": "normal Obsidian use", "events": [
+        {"_index": "logs-endpoint.events.file-*", "event.category": "file", "host.name": "ws1", "user.name": "ana", "process.name": "Obsidian.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\Programs\\Obsidian\\Obsidian.exe", "file.path": "C:\\Users\\ana\\Documents\\Notes\\.obsidian\\plugins\\calendar\\data.json"},
+        {"_index": "logs-endpoint.events.process-*", "event.category": "process", "host.name": "ws1", "user.name": "ana", "process.parent.name": "Obsidian.exe", "process.parent.executable": "C:\\Users\\ana\\AppData\\Local\\Programs\\Obsidian\\Obsidian.exe", "process.name": "Obsidian.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\Programs\\Obsidian\\Obsidian.exe", "process.command_line": "Obsidian.exe --type=renderer"},
+        {"_index": "logs-endpoint.events.process-*", "event.category": "process", "host.name": "ws1", "user.name": "ana", "process.parent.name": "explorer.exe", "process.parent.executable": "C:\\Windows\\explorer.exe", "process.name": "powershell.exe", "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "process.command_line": "powershell.exe"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "implant host process asks for two explorers", "events": [
+        {"_index": "logs-endpoint.events.network-*", "event.category": "network", "host.name": "ws1", "process.name": "update.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\update.exe", "dns.question.name": "@refang:eth.blockscout[.]com"},
+        {"_index": "logs-endpoint.events.network-*", "event.category": "network", "host.name": "ws1", "process.name": "update.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\update.exe", "dns.question.name": "@refang:base.blockscout[.]com"}]}
+    ],
+    "miss": [
+      {"name": "user opens the explorer in a browser", "events": [
+        {"_index": "logs-endpoint.events.network-*", "event.category": "network", "host.name": "ws1", "process.name": "chrome.exe", "process.executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "dns.question.name": "@refang:optimism.blockscout[.]com"},
+        {"_index": "logs-endpoint.events.network-*", "event.category": "network", "host.name": "ws1", "process.name": "update.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\update.exe", "dns.question.name": "updates.example.test"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "same wallet read on Ethereum and Base", "events": [
+        {"_index": "logs-zscaler_zia.web-*", "source.ip": "10.1.1.5", "url.domain": "@refang:eth.blockscout[.]com", "url.path": "/api/v2/addresses/0x1111111111111111111111111111111111111111/transactions", "user_agent.original": "Mozilla/5.0"},
+        {"_index": "logs-zscaler_zia.web-*", "source.ip": "10.1.1.5", "url.domain": "@refang:base.blockscout[.]com", "url.path": "/api/v2/addresses/0x1111111111111111111111111111111111111111/transactions", "user_agent.original": "Mozilla/5.0"}]},
+      {"name": "known wallet through the older txlist call", "events": [
+        {"_index": "logs-squid.log-*", "source.ip": "10.1.1.6", "url.domain": "@refang:optimism.blockscout[.]com", "url.path": "/api", "url.query": "module=account&action=txlist&address=0xc117688c530b660e15085bF3A2B664117d8672aA&page=1&offset=1&sort=desc"}]}
+    ],
+    "miss": [
+      {"name": "analyst views one address on one chain", "esql_only": true, "events": [
+        {"_index": "logs-zscaler_zia.web-*", "source.ip": "10.1.1.7", "url.domain": "@refang:eth.blockscout[.]com", "url.path": "/api/v2/addresses/0x2222222222222222222222222222222222222222/transactions"}]},
+      {"name": "token pages on two chains", "events": [
+        {"_index": "logs-zscaler_zia.web-*", "source.ip": "10.1.1.7", "url.domain": "@refang:eth.blockscout[.]com", "url.path": "/token/0x2222222222222222222222222222222222222222"},
+        {"_index": "logs-zscaler_zia.web-*", "source.ip": "10.1.1.7", "url.domain": "@refang:base.blockscout[.]com", "url.path": "/token/0x2222222222222222222222222222222222222222"}]}
+    ]
+  },
+  "H4": {
+    "hit": [
+      {"name": "helper written to Temp and loaded", "events": [
+        {"_index": "logs-endpoint.events.file-*", "event.category": "file", "host.name": "ws1", "process.name": "update.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\update.exe", "file.name": "psb_3FA2C1.dll", "file.path": "C:\\Users\\ana\\AppData\\Local\\Temp\\psb_3FA2C1.dll"},
+        {"_index": "logs-endpoint.events.library-*", "event.category": "library", "host.name": "ws1", "process.name": "update.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\update.exe", "dll.name": "psb_3FA2C1.dll", "dll.path": "C:\\Users\\ana\\AppData\\Local\\Temp\\psb_3FA2C1.dll"},
+        {"_index": "logs-endpoint.events.library-*", "event.category": "library", "host.name": "ws1", "process.name": "update.exe", "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\update.exe", "dll.name": "System.Management.Automation.ni.dll", "dll.path": "C:\\Windows\\assembly\\NativeImages_v4.0.30319_64\\System.Manaa57fc8cc#\\0b2c\\System.Management.Automation.ni.dll"}]},
+      {"name": "output file of a PowerShell command", "events": [
+        {"_index": "logs-windows.sysmon_operational-*", "event.category": "file", "host.name": "ws2", "process.name": "svchelper.exe", "process.executable": "C:\\ProgramData\\svchelper.exe", "file.name": "psb_9E01.out", "file.path": "C:\\Users\\li\\AppData\\Local\\Temp\\psb_9E01.out"}]}
+    ],
+    "miss": [
+      {"name": "PowerShell loads its own engine", "events": [
+        {"_index": "logs-endpoint.events.library-*", "event.category": "library", "host.name": "ws1", "process.name": "powershell.exe", "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "dll.name": "System.Management.Automation.ni.dll", "dll.path": "C:\\Windows\\assembly\\NativeImages_v4.0.30319_64\\System.Manaa57fc8cc#\\0b2c\\System.Management.Automation.ni.dll"},
+        {"_index": "logs-endpoint.events.file-*", "event.category": "file", "host.name": "ws1", "process.name": "setup.exe", "process.executable": "C:\\Users\\ana\\Downloads\\setup.exe", "file.name": "psb_readme.txt", "file.path": "C:\\Users\\ana\\AppData\\Local\\Temp\\psb_readme.txt"}]}
+    ]
+  },
+  "H5": {
+    "hit": [
+      {"name": "task starts the stub DLL from AssetMon", "events": [
+        {"_index": "logs-endpoint.events.process-*", "event.category": "process", "host.name": "ws1", "process.name": "rundll32.exe", "process.executable": "C:\\Windows\\System32\\rundll32.exe", "process.parent.name": "svchost.exe", "process.parent.executable": "C:\\Windows\\System32\\svchost.exe", "process.command_line": "C:\\Windows\\System32\\rundll32.exe \"C:\\ProgramData\\AssetMon\\svcagent.dll\",DllRegisterServer"}]},
+      {"name": "renamed stub and a boot task file", "events": [
+        {"_index": "logs-endpoint.events.file-*", "event.category": "file", "host.name": "ws2", "process.name": "svchost.exe", "process.executable": "C:\\Windows\\System32\\svchost.exe", "file.path": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\NetFramework\\DotNetSvcCoreTask"},
+        {"_index": "logs-windows.sysmon_operational-*", "event.category": "process", "host.name": "ws2", "process.name": "rundll32.exe", "process.executable": "C:\\Windows\\System32\\rundll32.exe", "process.parent.name": "svchost.exe", "process.parent.executable": "C:\\Windows\\System32\\svchost.exe", "process.command_line": "rundll32.exe \"C:\\Users\\li\\AppData\\Roaming\\Cache\\agent.dll\",DllRegisterServer"}]}
+    ],
+    "miss": [
+      {"name": "normal rundll32 and .NET tasks", "events": [
+        {"_index": "logs-endpoint.events.process-*", "event.category": "process", "host.name": "ws1", "process.name": "rundll32.exe", "process.executable": "C:\\Windows\\System32\\rundll32.exe", "process.parent.name": "explorer.exe", "process.parent.executable": "C:\\Windows\\explorer.exe", "process.command_line": "rundll32.exe shell32.dll,Control_RunDLL desk.cpl"},
+        {"_index": "logs-endpoint.events.process-*", "event.category": "process", "host.name": "ws1", "process.name": "rundll32.exe", "process.executable": "C:\\Windows\\System32\\rundll32.exe", "process.parent.name": "svchost.exe", "process.parent.executable": "C:\\Windows\\System32\\svchost.exe", "process.command_line": "rundll32.exe C:\\Windows\\System32\\Windows.Storage.ApplicationData.dll,CleanupTemporaryState"},
+        {"_index": "logs-endpoint.events.file-*", "event.category": "file", "host.name": "ws1", "process.name": "svchost.exe", "process.executable": "C:\\Windows\\System32\\svchost.exe", "file.path": "C:\\Windows\\System32\\Tasks\\Microsoft\\Windows\\.NET Framework\\.NET Framework NGEN v4.0.30319"}]}
+    ]
+  },
+  "H6": {
+    "hit": [
+      {"name": "lookup of a decoded C2 domain", "events": [
+        {"_index": "logs-endpoint.events.*", "host.name": "ws1", "process.name": "update.exe", "dns.question.name": "@refang:sergifdhs[.]com"}]},
+      {"name": "loader by hash", "events": [
+        {"_index": "logs-endpoint.events.*", "host.name": "ws1", "file.hash.sha256": "6dcf6401113111e7b4991efbcbb1735f5abe84a7ea2b866ccda10daf80f86820"}]},
+      {"name": "task request on a build path", "events": [
+        {"_index": "logs-zscaler_zia.web-*", "source.ip": "10.1.1.5", "url.domain": "c2.example.test", "url.path": "/344bbc164/09300d5ac/123456"}]}
+    ],
+    "miss": [
+      {"name": "look-alike domain and nearby address", "events": [
+        {"_index": "logs-endpoint.events.*", "host.name": "ws1", "dns.question.name": "@refang:notsergifdhs[.]com"},
+        {"_index": "logs-panw.panos-*", "source.ip": "10.1.1.5", "destination.ip": "@refang:195.3.222[.]25"}]}
+    ]
+  }
+}

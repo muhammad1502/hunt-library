@@ -1,0 +1,99 @@
+// H1: Authentication Broker sign-in followed by a scripted sign-in for the same account
+FROM logs-azure.signinlogs-*
+| WHERE @timestamp > NOW() - 60 days AND source.ip IS NOT NULL
+| EVAL account = TO_LOWER(azure.signinlogs.properties.user_principal_name),
+       app = TO_LOWER(azure.signinlogs.properties.app_display_name),
+       agent = TO_LOWER(user_agent.original)
+| EVAL broker_time = CASE(app == "microsoft authentication broker", @timestamp, null),
+       script_time = CASE(event.outcome == "success"
+         AND agent RLIKE """(python-requests|python-httpx|axios|node-fetch|undici)(/.*)?|node""", @timestamp, null)
+| WHERE account IS NOT NULL AND (broker_time IS NOT NULL OR script_time IS NOT NULL)
+| STATS first_broker = MIN(broker_time), last_script = MAX(script_time), addresses = COUNT_DISTINCT(source.ip),
+        broker_ips = VALUES(CASE(broker_time IS NOT NULL, TO_STRING(source.ip), null)),
+        script_ips = VALUES(CASE(script_time IS NOT NULL, TO_STRING(source.ip), null)),
+        countries = VALUES(source.geo.country_name), agents = VALUES(user_agent.original) BY account
+| EVAL minutes = DATE_DIFF("minutes", first_broker, last_script)
+| WHERE minutes >= 0 AND minutes <= 60 AND addresses >= 2
+| SORT last_script DESC
+
+// H2: Device registered within an hour of a broker or scripted sign-in
+FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL account = TO_LOWER(COALESCE(azure.signinlogs.properties.user_principal_name, azure.auditlogs.properties.initiated_by.user.userPrincipalName)),
+       app = TO_LOWER(azure.signinlogs.properties.app_display_name),
+       agent = TO_LOWER(user_agent.original)
+| EVAL lead_time = CASE(azure.signinlogs.properties.user_principal_name IS NOT NULL
+         AND (app == "microsoft authentication broker" OR agent RLIKE """(python-requests|python-httpx|axios|node-fetch|undici)(/.*)?|node"""), @timestamp, null),
+       device_time = CASE(azure.auditlogs.operation_name IN ("Register device", "Add device"), @timestamp, null)
+| WHERE account IS NOT NULL AND (lead_time IS NOT NULL OR device_time IS NOT NULL)
+| STATS first_lead = MIN(lead_time), first_device = MIN(device_time),
+        operations = VALUES(azure.auditlogs.operation_name), apps = VALUES(azure.signinlogs.properties.app_display_name),
+        agents = VALUES(user_agent.original), addresses = VALUES(TO_STRING(source.ip)),
+        countries = VALUES(source.geo.country_name) BY account
+| EVAL minutes = DATE_DIFF("minutes", first_lead, first_device)
+| WHERE minutes >= 0 AND minutes <= 60
+| SORT first_device DESC
+
+// H3: Device registration with an MH- name or a tool's default Windows build
+FROM logs-azure.auditlogs-*
+| WHERE @timestamp > NOW() - 60 days AND azure.auditlogs.operation_name IN ("Register device", "Add device")
+| EVAL raw = event.original
+| EVAL name_pattern = CASE(
+    raw RLIKE """.*[^A-Za-z0-9-]MH-[0-9A-F]{16}[^A-Za-z0-9].*""", "MH- plus 16 hex",
+    raw RLIKE """.*GraphSpy-Device.*""", "GraphSpy default name",
+    raw RLIKE """.*[^A-Za-z0-9-]Device-[0-9A-Fa-f]{8}[^A-Za-z0-9].*""", "Device- plus 8 hex",
+    raw RLIKE """.*[^A-Za-z0-9-]DESKTOP-([A-Z0-9]{6}|[A-Z0-9]{8})[^A-Za-z0-9].*""", "DESKTOP- plus 6 or 8",
+    null),
+       tool_build = CASE(raw RLIKE """.*[^0-9.]10\.0\.(19041\.928|19045\.2006|19045\.0|26100)[^0-9.].*""",
+    REPLACE(raw, """^.*[^0-9.](10\.0\.(19041\.928|19045\.2006|19045\.0|26100))[^0-9.].*$""", "$1"), null)
+| WHERE tool_build IS NOT NULL OR name_pattern IN ("MH- plus 16 hex", "GraphSpy default name")
+| STATS registrations = COUNT(*), builds = VALUES(tool_build), patterns = VALUES(name_pattern),
+        operations = VALUES(azure.auditlogs.operation_name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY azure.auditlogs.properties.initiated_by.user.userPrincipalName
+| SORT first_seen DESC
+
+// H4: User sign-ins from scripting clients and tool user agents
+FROM logs-azure.signinlogs-*
+| WHERE @timestamp > NOW() - 60 days AND azure.signinlogs.properties.user_principal_name IS NOT NULL
+| EVAL agent = TO_LOWER(user_agent.original)
+| EVAL client = CASE(
+    agent RLIKE """(python-requests|python-httpx|axios|node-fetch|undici)(/.*)?|node""", "scripting library",
+    agent LIKE "dsreg/*", "device registration client",
+    agent LIKE "*headlesschrome*", "headless browser",
+    agent LIKE "*webview/3.0*edge/18.19044*", "old embedded browser",
+    agent IN ("mozilla/5.0 (windows nt 10.0; win64; x64)", "mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36"), "cut short browser string",
+    null)
+| WHERE client IS NOT NULL
+| STATS sign_ins = COUNT(*), successes = SUM(CASE(event.outcome == "success", 1, 0)),
+        apps = VALUES(azure.signinlogs.properties.app_display_name), agents = VALUES(user_agent.original),
+        addresses = VALUES(TO_STRING(source.ip)), countries = VALUES(source.geo.country_name),
+        networks = VALUES(source.as.organization.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY azure.signinlogs.properties.user_principal_name, client
+| SORT first_seen DESC
+
+// H5: Device registered from an address new to the account
+FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL account = TO_LOWER(COALESCE(azure.signinlogs.properties.user_principal_name, azure.auditlogs.properties.initiated_by.user.userPrincipalName)),
+       address = COALESCE(TO_STRING(source.ip), azure.auditlogs.properties.initiated_by.user.ipAddress),
+       signin_time = CASE(azure.signinlogs.properties.user_principal_name IS NOT NULL AND event.outcome == "success", @timestamp, null),
+       device_time = CASE(azure.auditlogs.operation_name IN ("Register device", "Add device"), @timestamp, null)
+| WHERE account IS NOT NULL AND address IS NOT NULL AND (signin_time IS NOT NULL OR device_time IS NOT NULL)
+| STATS first_signin = MIN(signin_time), registered = MIN(device_time),
+        apps = VALUES(azure.signinlogs.properties.app_display_name), agents = VALUES(user_agent.original),
+        countries = VALUES(source.geo.country_name), networks = VALUES(source.as.organization.name) BY account, address
+| WHERE registered IS NOT NULL
+| EVAL hours_known = DATE_DIFF("hours", first_signin, registered)
+| WHERE first_signin IS NULL OR hours_known < 24
+| SORT registered DESC
+
+// H6: Published indicators
+FROM logs-azure.signinlogs-*, logs-azure.auditlogs-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL address = REPLACE(COALESCE(TO_STRING(source.ip), azure.auditlogs.properties.initiated_by.user.ipAddress), """\.([0-9]+)$""", "[.]$1"),
+       account = TO_LOWER(COALESCE(azure.signinlogs.properties.user_principal_name, azure.auditlogs.properties.initiated_by.user.userPrincipalName))
+| WHERE address IN ("181.214.147[.]42", "92.62.251[.]249", "37.252.11[.]196", "146.103.38[.]149", "193.109.193[.]166")
+| STATS events = COUNT(*), successes = SUM(CASE(event.outcome == "success", 1, 0)), accounts = VALUES(account),
+        agents = VALUES(user_agent.original), operations = VALUES(azure.auditlogs.operation_name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY address
+| SORT first_seen
