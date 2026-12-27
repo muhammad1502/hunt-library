@@ -55,14 +55,30 @@ for (const menu of $$('.menu')) {
       maxHeight: Math.min(440, up ? above : below) + 'px',
       transformOrigin: `${phone ? middle - x + 'px' : right ? `calc(100% - ${r.width / 2}px)` : r.width / 2 + 'px'} ${up ? 'bottom' : 'top'}`,
     });
-    openedAt = scrollY;
+    openedAt = scrollY; menu.style.translate = '';
   });
-  // A phone keyboard scrolls the page, which must not close a menu that is being typed in.
-  if (!menu.matches('form')) addEventListener('scroll', () => { if (menu.matches(':popover-open') && Math.abs(scrollY - openedAt) > 24) menu.hidePopover(); }, { passive: true });
+  // A phone keyboard scrolls the page, so a menu that is being typed in moves with its button instead of closing.
+  const typing = () => document.activeElement.matches('.menu input:not([type=radio])');
+  addEventListener('scroll', () => {
+    if (!menu.matches(':popover-open')) return;
+    if (typing()) menu.style.translate = `0 ${openedAt - scrollY}px`; else if (Math.abs(scrollY - openedAt) > 24) menu.hidePopover();
+  }, { passive: true });
   // Arrow keys move through the options with the menu open. A click or Enter picks one and closes it.
   menu.addEventListener('click', e => { if (e.target.closest('a') || (e.target.closest('label') && !e.target.matches('input'))) menu.hidePopover(); });
   menu.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[type=radio]')) { e.preventDefault(); menu.hidePopover(); } });
   menu.addEventListener('toggle', e => { if (e.newState === 'open') $('input:checked', menu)?.focus({ preventScroll: true }); });
+  // Long lists have a box that hides the options that do not match. Enter takes the first match.
+  const narrow = $('.narrow', menu); if (!narrow) continue;
+  const options = $$('label', menu), match = () => options.filter(o => !o.hidden);
+  narrow.oninput = () => {
+    const words = narrow.value.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const o of options) o.hidden = !words.every(w => o.textContent.toLowerCase().includes(w));
+    $('.none', menu).hidden = match().length > 0;
+  };
+  narrow.onkeydown = e => { if (e.key === 'Enter' && narrow.value && match().length) { e.preventDefault(); match()[0].click(); } };
+  // The filters listen for change events, and this box is not one of them.
+  narrow.onchange = e => e.stopPropagation();
+  menu.addEventListener('toggle', e => { if (e.newState === 'closed') { narrow.value = ''; narrow.oninput(); } });
 }
 
 // Query language tabs. The choice applies to every hunt and is remembered.
@@ -123,8 +139,19 @@ if (ask) {
     // The query sets its own time filter, so the picker only needs to be wider than any pack uses.
     window.open(`${saved('kibana')}/app/discover#/?_g=(time:(from:now-1y,to:now))&_a=(dataSource:(type:esql),query:(esql:${encodeURIComponent(rison(query))}))`, '_blank', 'noopener');
   };
+  const hint = $('#kibana-hint'), help = hint.innerHTML;
+  const tell = problem => {
+    if (problem) hint.textContent = problem; else hint.innerHTML = help;
+    if (problem) ask.address.setAttribute('aria-invalid', 'true'); else ask.address.removeAttribute('aria-invalid');
+  };
+  // Accept what people paste: no https://, or the address of any Kibana page.
+  const clean = text => {
+    const url = (/^[a-z]+:\/\//i.test(text) ? text : 'https://' + text).replace(/(\/app\/|\/app$|[?#]).*$/, '').replace(/\/+$/, '');
+    try { return /^https?:$/.test(new URL(url).protocol) && !/\s/.test(url) ? url : ''; } catch { return ''; }
+  };
+  ask.address.oninput = () => tell('');
   const show = button => {
-    ask.opener = button; ask.address.value = saved('kibana') || '';
+    ask.opener = button; ask.address.value = saved('kibana') || ''; tell('');
     $('.button', ask).textContent = button.matches('.kibana') ? 'Save and open' : 'Save';
     ask.showPopover(); ask.address.focus({ preventScroll: true });
   };
@@ -132,7 +159,9 @@ if (ask) {
   $('.kibana-set').onclick = e => show(e.currentTarget);
   ask.onsubmit = e => {
     e.preventDefault();
-    save('kibana', ask.address.value.trim().replace(/\/+$/, ''));
+    const url = clean(ask.address.value.trim());
+    if (!url) { tell('That is not a web address. Try one like https://kibana.example.com'); return ask.address.focus(); }
+    save('kibana', url);
     ask.hidePopover(); ask.opener.focus({ preventScroll: true });
     if (ask.opener.matches('.kibana')) open(ask.opener);
   };

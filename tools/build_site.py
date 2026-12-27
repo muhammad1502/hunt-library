@@ -118,8 +118,10 @@ def choices(key, values, everything, label=esc):
 
 
 def menu(key, name, values, label=esc):
+    narrow = (f'<input class="narrow" type="search" aria-label="Narrow the {name} list" placeholder="Type to narrow" autocomplete="off">'
+              '<p class="none" role="status" hidden>No match in this list.</p>') if len(values) > 12 else ""
     return (f'<button class="menu-button" type="button" popovertarget="menu-{key}" data-name="{name}"><span>{name}</span>{icon("down")}</button>'
-            f'<div class="menu" id="menu-{key}" popover role="radiogroup" aria-label="{name}">{choices(key, values, "Any", label)}</div>')
+            f'<div class="menu" id="menu-{key}" popover>{narrow}<div role="radiogroup" aria-label="{name}">{choices(key, values, "Any", label)}</div></div>')
 
 
 def home(packs, first_query):
@@ -127,8 +129,8 @@ def home(packs, first_query):
     lead = packs[0]
     body = f"""<main id="main"><div class="wrap">
 <div class="intro"><h1>{esc(SITE['headline'])}</h1><p class="lede">{esc(SITE['tagline'])}</p>
-<p class="facts">{len(packs)} packs, {sum(p['hunts'] for p in packs)} hunts and {sum(p['iocs'] for p in packs)} indicators, each indicator with its source</p></div>
-<section class="lead" aria-label="Newest pack"><div><p class="meta">{severity(lead)}<time datetime="{lead['date']}">{human(lead['date'])}</time></p>
+<p class="facts">{len(packs)} packs, {sum(p['hunts'] for p in packs)} hunts and {sum(p['iocs'] for p in packs)} indicators, all with their sources</p></div>
+<section class="lead" aria-label="Newest pack"><div><p class="meta">{severity(lead)}<time datetime="{lead['published']}">{human(lead['published'])}</time></p>
 <h2>{esc(lead['title'])}</h2><p>{esc(lead['severity_reason'])}</p>
 <a class="button main" href="packs/{lead['id']}/">Open this pack{icon('right')}</a></div>
 <pre aria-label="First query in this pack"><code>{first_query}</code></pre></section>
@@ -142,9 +144,9 @@ def home(packs, first_query):
 <button class="button" id="more" type="button" hidden>Show 30 more packs</button></div>
 <section class="how" id="how"><div class="wrap"><h2>Using a pack</h2><ol>
 <li><span><b>Check that you are exposed.</b> Every pack names the products, versions and logs it needs.</span></li>
-<li><span><b>Copy a query.</b> Paste ES|QL into Discover, or KQL into the search bar, or use Open in Kibana. Sigma rules convert to other tools.</span></li>
-<li><span><b>Set the time range.</b> ES|QL queries carry their own. For KQL, use the date picker.</span></li>
-<li><span><b>Work through the triage steps</b> when a query returns rows, then the containment steps once a hit is confirmed, then the hardening list.</span></li></ol>
+<li><span><b>Copy a query.</b> Open in Kibana runs the ES|QL version in Discover. Paste KQL into the search bar. Convert the Sigma rule for other tools.</span></li>
+<li><span><b>Set the time range.</b> KQL uses the date picker. ES|QL queries set their own.</span></li>
+<li><span><b>Check the results.</b> If a query returns rows, follow the triage steps. If the attack is real, go to containment, then hardening.</span></li></ol>
 <div class="actions"><a class="button main" href="feed.xml">{icon('feed')}Follow by RSS</a></div></div></section></main>"""
     return page(f"{SITE['name']}: {SITE['headline']}", body, "", SITE["tagline"], "home")
 
@@ -191,6 +193,15 @@ def query_box(number, panels):
     return (f'<div class="query"><div class="bar">{left}<span class="tools">{kibana}{copy_button("Copy", "query", "small")}</span></div>{body}</div>')
 
 
+NOT_TAGGED = '<span class="quiet nw">Not tagged</span>'
+
+
+def keep_whole(out):
+    """Stop CVE numbers and dates from breaking at their hyphens. Tags, code and queries stay as they are."""
+    return re.sub(r"(<pre.*?</pre>|<code.*?</code>|<[^>]+>)|\b(CVE-\d{4}-\d{4,}|\d{4}-\d\d-\d\d)\b",
+                  lambda t: t[1] or f'<span class="nw">{t[2]}</span>', out, flags=re.S)
+
+
 def render_readme(pack, m):
     md = (pack / "README.md").read_text()
     md = md.split("\n", 1)[1].split("\n## ", 1)[1]
@@ -223,7 +234,7 @@ def render_readme(pack, m):
     by_technique = hunts_by_technique(pack)
     out = re.sub(r'(<th>How it shows up here</th>)', r'\1<th>Hunts</th>', out, count=1)
     out = re.sub(r'(<td><a href="https://attack\.mitre\.org/techniques/[^"]+">(T[\d.]+)</a></td>(?:\s*<td>.*?</td>){2})',
-                 lambda r: r[1] + f'<td>{", ".join(by_technique.get(r[2], [])) or "Not tagged"}</td>', out)
+                 lambda r: r[1] + f'<td>{", ".join(f"""<a href="#{ids.get(h, "")}">{h}</a>""" for h in by_technique.get(r[2], [])) or NOT_TAGGED}</td>', out)
     body, refs = out.split('<h2 id="references">', 1)
     for s in m["sources"]:
         if s["tier"] != "primary":
@@ -234,7 +245,7 @@ def render_readme(pack, m):
         out += '<h2 id="changes">Changes</h2><ul>' + "".join(f'<li><time datetime="{c["date"]}">{human(c["date"])}</time>: {esc(c["note"])}</li>' for c in reversed(m["changes"])) + "</ul>"
         toc += '<li><a href="#changes">Changes</a></li>'
 
-    return out, toc
+    return keep_whole(out), toc
 
 
 def sigma_techniques(pack):
@@ -265,7 +276,7 @@ def coverage(pack, ids):
         source = re.search(r"\*\*Data source\.\*\* (.+?)(?: Fields:|\n)", body)
         t = tests.get(hunt, {})
         rows += (f'<tr><td><a href="#{ids.get(hunt, '')}">{hunt}</a></td><td>{esc(title)}</td><td>{esc(source[1]) if source else ""}</td>'
-                 f'<td>{", ".join(sorted(set(techniques.get(hunt, [])))) or "Not tagged"}</td><td>{len(t.get("hit", []))} found, {len(t.get("miss", []))} ignored</td></tr>')
+                 f'<td>{", ".join(sorted(set(techniques.get(hunt, [])))) or NOT_TAGGED}</td><td>{len(t.get("hit", []))} found, {len(t.get("miss", []))} ignored</td></tr>')
     return ('<p>Tests count the sample events a hunt must find and the normal events it must ignore. ATT&amp;CK comes from the tags on its Sigma rule.</p>'
             '<p>Open in Kibana keeps your Kibana address in this browser only. <button class="kibana-set" type="button">Change the address</button></p>'
             f'<table class="coverage"><thead><tr><th>Hunt</th><th>Looks for</th><th>Data needed</th><th>ATT&amp;CK</th><th>Tests</th></tr></thead><tbody>{rows}</tbody></table>')
@@ -288,7 +299,7 @@ def pack_page(pack, m):
     langs = [LANG_NAMES[lang] for lang in LANGS if (pack / f"hunts.{lang}").exists()] + ["Sigma"]
     added = f'<span>Added <time datetime="{m["published"]}">{human(m["published"])}</time></span>' if m["published"] != m["date"] else ""
     updated = added + (f'<span>Updated <time datetime="{m["changes"][-1]["date"]}">{human(m["changes"][-1]["date"])}</time></span>' if m.get("changes") else "")
-    body = f"""<main id="main"><div class="wrap intro"><p class="meta">{severity(m)}<time datetime="{m['date']}">{human(m['date'])}</time>{updated}</p>
+    body = f"""<main id="main"><div class="wrap intro"><p class="meta">{severity(m)}<span>{"Threat date " if added else ""}<time datetime="{m['date']}">{human(m['date'])}</time></span>{updated}</p>
 <h1>{esc(m['title'])}</h1><p class="lede">{esc(m['severity_reason'])}</p>
 <p class="facts">{m['hunts']} hunts in {esc(', '.join(langs[:-1]))} and {langs[-1]}. {esc(', '.join(m['platforms']))}.</p>
 <div class="actions"><a class="button main" href="#hunts">{icon('arrow')}Go to the hunts</a><a class="button" href="iocs.csv" download="{m['id']}-iocs.csv">{icon('save')}IOCs as CSV</a>{copy_button("Copy ticket", "ticket", "button")}</div>
@@ -296,8 +307,9 @@ def pack_page(pack, m):
 <div class="wrap split"><div class="toc-bar"><button class="menu-button" type="button" popovertarget="toc" aria-label="On this page"><span>On this page</span>{icon('down')}</button></div>
 <nav class="toc menu" id="toc" popover aria-label="On this page"><ul>{toc}</ul></nav>
 <article>{out}</article></div>
-<form class="menu ask" id="kibana" popover aria-label="Kibana address"><p id="kibana-hint">Your Kibana address. Add <code>/s/space-name</code> for a space.</p>
-<input type="url" name="address" required pattern="https?://.+" placeholder="https://kibana.example.com" aria-label="Kibana address" aria-describedby="kibana-hint" autocomplete="url">
+<form class="menu ask" id="kibana" popover novalidate><label for="address">Your Kibana address</label>
+<input type="url" id="address" name="address" placeholder="https://kibana.example.com" aria-describedby="kibana-hint" autocomplete="url">
+<p id="kibana-hint" role="status">For a space, add <code>/s/space-name</code> to the end.</p>
 <button class="button main" type="submit">Save</button></form></main>"""
     return page(f"{m['title']} | {SITE['name']}", body, "../../", m["summary"], "pack", f"packs/{m['id']}/")
 
