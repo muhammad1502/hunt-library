@@ -1,5 +1,6 @@
 """Build the static site into _site/ from packs/, site.yml and status.json."""
 import datetime as dt
+import hashlib
 import html
 import json
 import re
@@ -23,6 +24,11 @@ SEVERITIES = ["critical", "high", "medium", "low"]
 RECENT = 30
 esc = html.escape
 BASE = urlparse(SITE["url"]).path
+
+
+def asset(name):
+    """A new address whenever the file changes, so browsers never mix a new page with an old style or script."""
+    return f"{name}?v={hashlib.sha256((ROOT / 'site' / name).read_bytes()).hexdigest()[:8]}"
 
 
 def human(date):
@@ -75,11 +81,11 @@ def page(title, body, root, description, cls, path=""):
 <meta name="theme-color" content="#1b262c" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="{SITE['url']}{path}">
 <link rel="preload" href="{root}fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{root}style.css">
+<link rel="stylesheet" href="{root}{asset('style.css')}">
 <link rel="icon" href="{root}icon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="{esc(SITE['name'])}" href="{root}feed.xml">
-<script src="{root}theme.js"></script>
-<script src="{root}app.js" defer></script>
+<script src="{root}{asset('theme.js')}"></script>
+<script src="{root}{asset('app.js')}" defer></script>
 </head>
 <body class="{cls}">
 <a class="skip" href="#main">Skip to content</a>
@@ -139,6 +145,7 @@ def home(packs, first_query):
 <div class="menus">{menu('platforms', 'Platform', used('platforms'))}
 {menu('attack', 'ATT&amp;CK', used('attack'), lambda t: f'<b>{t}</b> {esc(ATTACK[t])}')}
 {menu('cves', 'CVE', used('cves'))}</div></div></div>
+<p class="plain">Search did not load. These are the newest packs. <a href="{SITE['repo']}/blob/main/CHANGELOG.md">See every pack on GitHub</a>.</p>
 <div class="result"><h2 id="heading">All packs</h2><p id="count" class="sr" role="status"></p><button class="button" id="clear" type="button" hidden>Clear filters</button></div>
 <div id="list">{days(packs[:RECENT])}</div>
 <button class="button" id="more" type="button" hidden>Show 30 more packs</button></div>
@@ -187,7 +194,7 @@ def query_box(number, panels):
     tabs = "".join(f'<button type="button" role="tab" id="t{number}{lang}" aria-controls="p{number}{lang}" data-lang="{lang}">{esc(LANG_NAMES[lang])}</button>' for lang, *_ in panels)
     left = f'<div class="pick" role="tablist" aria-label="Query language">{tabs}</div>' if len(panels) > 1 else f'<span class="only">{esc(LANG_NAMES[panels[0][0]])}</span>'
     body = "".join(
-        f'<div class="panel{"" if i else " on"}" id="p{number}{lang}"' + (f' role="tabpanel" aria-labelledby="t{number}{lang}"' if len(panels) > 1 else "") +
+        f'<div class="panel{"" if i else " on"}" id="p{number}{lang}"' + (f' role="tabpanel" aria-labelledby="t{number}{lang}" data-name="{esc(LANG_NAMES[lang])}"' if len(panels) > 1 else "") +
         f'>{note}<pre><code>{paint(code, lang)}</code></pre></div>' for i, (lang, note, code) in enumerate(panels))
     kibana = f'<button class="small kibana" type="button">{icon("right")}Open in Kibana</button>' if any(lang == "esql" for lang, *_ in panels) else ""
     return (f'<div class="query"><div class="bar">{left}<span class="tools">{kibana}{copy_button("Copy", "query", "small")}</span></div>{body}</div>')
@@ -321,9 +328,10 @@ def newest(m):
 
 def feed(packs):
     packs = sorted(packs, key=newest, reverse=True)
-    stamp = lambda d: format_datetime(dt.datetime.fromisoformat(d).replace(hour=12, tzinfo=dt.timezone.utc))
+    # release.py records when each pack was added. Packs from before that have a date only.
+    stamp = lambda p: format_datetime(dt.datetime.fromisoformat(STATUS.get("added", {}).get(p["id"]) or p["published"] + "T12:00:00+00:00"))
     items = "".join(f"<item><title>{esc(p['title'])}</title><link>{SITE['url']}packs/{p['id']}/</link><guid>{SITE['url']}packs/{p['id']}/</guid>"
-                    f"<pubDate>{stamp(p['published'])}</pubDate><category>{p['severity']}</category><description>{esc(p['summary'])}</description></item>" for p in packs[:50])
+                    f"<pubDate>{stamp(p)}</pubDate><category>{p['severity']}</category><description>{esc(p['summary'])}</description></item>" for p in packs[:50])
     return (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>{esc(SITE["name"])}</title><link>{SITE["url"]}</link>'
             f'<atom:link href="{SITE["url"]}feed.xml" rel="self" type="application/rss+xml"/><description>{esc(SITE["tagline"])}</description><language>en</language>{items}</channel></rss>\n')
 

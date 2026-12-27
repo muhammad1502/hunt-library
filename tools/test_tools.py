@@ -1,6 +1,7 @@
 """Self-checks for the parts where a silent mistake would publish something harmful or wrong."""
 import datetime as dt
 
+import build_site
 from build_site import check_buttons, keep_whole, feed
 from collect import covered_by, score, when
 from common import live_indicators, refang, sections
@@ -41,6 +42,9 @@ packs = [{"id": "2026-12-20-new-threat", "title": "New threat", "date": "2026-12
 xml = feed(packs)
 assert xml.index("<title>Old threat</title>") < xml.index("<title>New threat</title>"), "feed is not sorted by published"
 assert "<pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>" in xml and "packs/2026-06-01-old-threat/</guid>" in xml
+# A recorded release time wins over the noon default, so a new feed item is not dated in the future.
+build_site.STATUS["added"] = {packs[1]["id"]: "2026-12-21T03:34:19Z"}
+assert "<pubDate>Mon, 21 Dec 2026 03:34:19 +0000</pubDate>" in feed(packs)
 # CVE numbers and dates stay on one line, but links and copied queries are not touched.
 code = '<a href="/x/2026-12-25-a/CVE-2026-1234"><code>CVE-2026-1234</code></a><pre>2026-12-25</pre>'
 assert keep_whole(code) == code

@@ -19,7 +19,7 @@ if [ "$hours" -ge "$LIMIT_HOURS" ]; then
   problems+="- No successful run for $hours hours. The last one was $last."$'\n'
   problems+="- Errors in the last run: $(jq -c .errors status.json)"$'\n'
 fi
-if [ "$result" = "failure" ]; then
+if [[ "$result" =~ ^(failure|timed_out|startup_failure)$ ]]; then
   problems+="- Checks on main failed: $(jq -r .url <<<"$ci")"$'\n'
 fi
 

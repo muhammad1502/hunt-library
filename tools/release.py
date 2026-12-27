@@ -14,11 +14,11 @@ STATUS = ROOT / "status.json"
 
 
 def changelog():
-    lines, day = ["# Changelog", "", "One line per published pack, newest first. Built by tools/release.py."], None
-    for p in sorted(pack_dirs(), key=lambda p: (p.name[:10], p.name), reverse=True):
-        m = load(p)
-        if m["date"] != day:
-            day = m["date"]
+    """Grouped by the day a pack was added, like the list on the site."""
+    lines, day = ["# Changelog", "", "One line per pack, by the day it was added, newest first. Built by tools/release.py."], None
+    for m, p in sorted(((load(p), p) for p in pack_dirs()), key=lambda mp: (mp[0]["published"], mp[1].name), reverse=True):
+        if m["published"] != day:
+            day = m["published"]
             lines += ["", f"## {day}", ""]
         lines.append(f"- [{m['title']}]({p.relative_to(ROOT)}/README.md) ({m['severity']})")
     return "\n".join(lines) + "\n"
@@ -39,6 +39,7 @@ if __name__ == "__main__":
         "last_success": old.get("last_success") if args.failed else now,
         "packs_written": [i for i in ids if i not in known],
         "errors": args.error,
+        "added": old.get("added", {}) | {i: now for i in ids if i not in known},
         "pack_ids": ids,
     }
     (ROOT / "CHANGELOG.md").write_text(changelog())

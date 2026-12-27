@@ -150,6 +150,8 @@ def check_pack(pack):
         seen.add((row["type"], row["value"]))
         if row["source"] not in urls or not row["context"]:
             err.append(f"iocs.csv:{n}: needs context and a source from pack.json")
+        if any(v[:1] in ("=", "+", "-", "@", "\t") for v in row.values() if v):
+            err.append(f"iocs.csv:{n}: a cell must not start with = + - @ or a tab, spreadsheets run it as a formula")
         if row["first_seen"] and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["first_seen"]):
             err.append(f"iocs.csv:{n}: first_seen must be YYYY-MM-DD or empty")
         if live := live_indicators(row["value"] + " " + row["context"]):

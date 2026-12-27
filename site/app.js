@@ -22,7 +22,11 @@ const placeAll = () => {
 // Theme switch. The new theme spreads out of the switch itself.
 const toggle = $('.switch'), systemDark = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches;
-const showTheme = () => toggle.setAttribute('aria-checked', isDark());
+const showTheme = () => {
+  toggle.setAttribute('aria-checked', isDark());
+  // The browser's own bar follows the switch, not only the system setting.
+  for (const m of $$('meta[name=theme-color]')) m.content = isDark() ? '#1b262c' : '#ffffff';
+};
 systemDark.addEventListener('change', showTheme);
 showTheme();
 toggle.onclick = () => {
@@ -234,7 +238,7 @@ if (list) {
     more.onclick = () => { shown += STEP; draw(); };
     draw();
     if (url.size) $('.filters').scrollIntoView();
-  }).catch(() => { $('.filters').hidden = true; });
+  }).catch(() => { $('.filters').hidden = true; $('.plain').classList.add('on'); });
   // The clicked title becomes the heading of the pack page.
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="packs/"]'); if (!a || !a.hash && !a.pathname.endsWith('/')) return;

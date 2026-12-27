@@ -1,7 +1,8 @@
 @font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
 /* Sized to match Inter, so text does not shift when the font arrives. */
-@font-face{font-family:"Inter Fallback";src:local("Arial"),local("Liberation Sans");ascent-override:90.49%;descent-override:22.56%;line-gap-override:0%;size-adjust:107.06%}
+@font-face{font-family:"Inter Fallback";font-weight:100 599;src:local("Arial"),local("Liberation Sans");ascent-override:92.97%;descent-override:23.18%;line-gap-override:0%;size-adjust:104.2%}
+@font-face{font-family:"Inter Fallback";font-weight:600 900;src:local("Arial Bold"),local("Liberation Sans Bold");ascent-override:101.71%;descent-override:25.36%;line-gap-override:0%;size-adjust:95.25%}
 
 :root{
   color-scheme:light dark;
@@ -37,7 +38,7 @@ html{-webkit-tap-highlight-color:transparent;scroll-padding-top:calc(var(--nav) 
 body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.55 Inter,"Inter Fallback",sans-serif;font-optical-sizing:auto;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol{margin:0}
 h1,h2,h3{font-weight:650;text-wrap:balance;letter-spacing:-.02em}
-h1{font-size:clamp(36px,5.6vw,60px);line-height:1.06;letter-spacing:-.03em;max-width:18ch}
+h1{font-size:clamp(36px,5.6vw,60px);line-height:1.06;letter-spacing:-.03em;max-width:11.6em}
 h2{font-size:clamp(26px,3vw,32px);line-height:1.15}
 h3{font-size:21px;line-height:1.3;letter-spacing:-.012em}
 p,li,td{text-wrap:pretty}
@@ -84,7 +85,9 @@ svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .switch[aria-checked=true] i{translate:20px}
 .switch[aria-checked=true]:active i{translate:14px}
 .switch[aria-checked=true] .moon{opacity:1}.switch[aria-checked=true] .sun{opacity:0}
-html:not(.js) :is(.switch,.filters,.small,.showall,[data-copy],.kibana-set){display:none}
+html:not(.js) :is(.switch,.filters,.small,.showall,[data-copy],.kibana-set,.bar:has(.pick)),.js .plain:not(.on){display:none}
+/* Without scripts there are no tabs, so every query is shown under its language name. */
+html:not(.js) .panel[data-name]::before{content:attr(data-name);display:block;padding:12px 0 8px;font-weight:550}
 
 .button,.menu-button,.small,input:is([type=search],[type=url]){font:inherit;font-size:16px;min-height:44px;border-radius:var(--pill);border:1px solid var(--edge);background:var(--raised);color:var(--text)}
 .button,.menu-button,.small{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;font-weight:550;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background var(--quick),scale var(--quick)}
@@ -134,7 +137,7 @@ input::placeholder{color:var(--quiet);opacity:1}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:15px;color:var(--quiet)}
 
 .intro{padding:72px 0 56px}
-.intro .lede{font-size:clamp(18px,2vw,21px);line-height:1.45;color:var(--quiet);max-width:56ch;margin-top:20px}
+.intro .lede{font-size:clamp(18px,2vw,21px);line-height:1.45;color:var(--quiet);max-width:35em;margin-top:20px}
 .intro .facts{margin-top:20px;font-size:15px;color:var(--quiet)}
 
 /* The newest pack leads the page, in the brand blue in both themes. */
@@ -166,22 +169,23 @@ input::placeholder{color:var(--quiet);opacity:1}
 .item a::after{content:"";position:absolute;inset:0 -20px;border-radius:var(--round)}
 .item a:focus-visible{outline:0}.item a:focus-visible::after{outline:3px solid var(--focus)}
 .item h4{font-size:21px;line-height:1.3;font-weight:650;letter-spacing:-.012em;margin:12px 0 4px;text-wrap:balance}
-/* 1ch is the width of a zero, wider than most letters: 60ch is about 78 characters. */
-.item p:not(.meta){color:var(--quiet);max-width:60ch}
+/* Widths are in em, not ch: a ch changes with the font, so columns would resize when Inter arrives. 37.7em is about 78 characters. */
+.item p:not(.meta){color:var(--quiet);max-width:37.7em}
+.plain{margin-top:64px}
 .none{padding:32px 0 64px;color:var(--quiet)}
 
 .how{margin-top:72px;background:var(--surface);padding:72px 0}
 .how .wrap{display:grid;grid-template-columns:1fr 2fr;gap:24px 48px}
 .how ol{list-style:none;padding:0;counter-reset:n;display:grid;gap:24px}
-.how li{counter-increment:n;display:grid;grid-template-columns:32px 1fr;font-size:17px;max-width:64ch}
+.how li{counter-increment:n;display:grid;grid-template-columns:32px 1fr;font-size:17px;max-width:40.2em}
 .how li::before{content:counter(n);font-weight:650;color:var(--accent)}
 .how li b{font-weight:650}
 .how .actions{grid-column:2;margin:8px 0 0 32px}
 
 .pack .intro{padding:40px 0 48px;border-bottom:1px solid var(--line)}
-.pack h1{font-size:clamp(32px,4.4vw,48px);max-width:24ch;margin-top:16px;view-transition-name:pack-title}
+.pack h1{font-size:clamp(32px,4.4vw,48px);max-width:15.46em;margin-top:16px;view-transition-name:pack-title}
 .split{display:grid;grid-template-columns:184px minmax(0,1fr);gap:56px;padding-top:48px}
-.split article>:is(p,ul,ol){max-width:62ch}
+.split article>:is(p,ul,ol){max-width:38.9em}
 .split article>:is(p,ul,ol,.note){margin:0 0 16px}
 .split article>:is(ul,ol){padding-left:22px}
 .split article li{margin-bottom:8px}.split article li::marker{color:var(--quiet)}
@@ -238,9 +242,8 @@ td:first-child{white-space:nowrap}
 .iocs{table-layout:fixed}.iocs th:nth-child(1){width:100px}.iocs th:nth-child(2){width:42%}.iocs th:nth-child(4){width:120px}
 
 footer{padding:40px 0 48px;font-size:15px;color:var(--quiet)}
-.how+footer{border-top:0}
 .pack footer{margin-top:72px;border-top:1px solid var(--line)}
-footer p{margin-bottom:8px;max-width:62ch}
+footer p{margin-bottom:8px;max-width:39em}
 footer nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-bottom:12px}
 footer nav a{min-height:44px;display:inline-flex;align-items:center}
 
@@ -260,7 +263,6 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   .toc-bar{display:block;position:sticky;top:var(--nav);z-index:4;padding:8px 0 12px;margin-bottom:24px;background:var(--bg)}
   .js .toc-bar .menu-button{width:100%;justify-content:space-between}
   html:not(.js) .toc-bar{display:none}
-  .pack{--extra:64px}
   html:has(.pack){scroll-padding-top:calc(var(--nav) + 80px)}
   .toc a{min-height:44px;padding:0 12px;border-radius:10px}@media(hover:hover){.toc a:hover{background:var(--fill)}}.toc .glide{display:none}
 }
