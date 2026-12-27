@@ -1,0 +1,25 @@
+title: Iptables Redirect Selected By Source Port
+id: 58d98f25-015c-4e9d-b868-4a137783cd5f
+status: experimental
+description: Detects an iptables rule that redirects TCP traffic to a local port only when it comes from a chosen source port range. A Rekoobe sample adds such a rule at startup to hide its listener.
+references:
+  - https://securelist.com/new-rekoobe-variant-linux-backdoor/122374/
+author: Muhammad Abdullah
+date: 2026-12-26
+tags:
+  - attack.command-and-control
+  - attack.t1205
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'iptables'
+      - '--sport'
+      - 'REDIRECT'
+      - '--to-port'
+  condition: selection
+falsepositives:
+  - Unusual but legitimate traffic redirection set up by an administrator
+level: high

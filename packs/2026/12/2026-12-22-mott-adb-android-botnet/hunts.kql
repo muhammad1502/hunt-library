@@ -1,0 +1,8 @@
+// H1: Android debug port reachable from the internet
+destination.port : 5555 and source.ip : * and not source.ip : ("10.0.0.0/8" or "172.16.0.0/12" or "192.168.0.0/16" or "127.0.0.0/8" or "169.254.0.0/16" or "::1" or "fe80::/10" or "fc00::/7") and not event.action : (*deny* or *denied* or *drop* or *block* or *reject*)
+
+// H3: Bot files or loader commands on a managed host
+process.command_line : (*/data/local/tmp/.b or */data/local/tmp/.w or *adbloader* or *minibot_* or *masscan*5555*) or file.path : (*/data/local/tmp/.b or */data/local/tmp/.w or *adbloader or *adbloader.arm64 or *minibot_*) or process.executable : (*/data/local/tmp/.b or */data/local/tmp/.w)
+
+// H4: Bot download over plain HTTP
+url.path : "/android" and (user_agent.original : (*curl* or *Wget* or *wget* or *toybox*) or not user_agent.original : *)

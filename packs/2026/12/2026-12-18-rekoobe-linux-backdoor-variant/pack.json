@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-18-rekoobe-linux-backdoor-variant",
+  "title": "New Rekoobe variant hides on Linux servers behind the name of a system daemon",
+  "date": "2026-12-18",
+  "published": "2026-12-26",
+  "severity": "high",
+  "severity_reason": "Gives full remote control of a Linux server and hides well, but it needs another way in and no wide campaign is reported.",
+  "summary": "Kaspersky found a Rekoobe backdoor that shows a daemon name, waits silently for its operator and has no persistence of its own. Hunts cover the fake name, its options, its shell, its listeners and published indicators.",
+  "cves": [],
+  "malware": ["Rekoobe", "Tiny SHell"],
+  "actors": [],
+  "attack": ["T1059.004", "T1036.011", "T1027.013", "T1140", "T1685", "T1690", "T1564", "T1205", "T1571", "T1573.001", "T1082", "T1040", "T1090", "T1105", "T1041", "T1070.006"],
+  "sources": [
+    {"title": "A new Rekoobe variant seen in the wild", "publisher": "Kaspersky Securelist", "url": "https://securelist.com/new-rekoobe-variant-linux-backdoor/122374/", "published": "2026-12-18", "tier": "primary"}
+  ],
+  "platforms": ["Linux", "Network"],
+  "tags": ["backdoor", "linux", "defense-evasion"]
+}

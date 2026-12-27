@@ -1,0 +1,38 @@
+title: Linux Program With A Daemon Name Used By Rekoobe Samples
+id: 3a9eb78a-131a-4539-9bf7-11bfdd7d34ab
+status: experimental
+description: Detects a process whose command line shows a daemon name found in Rekoobe configurations, either a name that is not a real daemon or a real name on a program in another folder.
+references:
+  - https://securelist.com/new-rekoobe-variant-linux-backdoor/122374/
+author: Muhammad Abdullah
+date: 2026-12-26
+tags:
+  - attack.stealth
+  - attack.t1036.011
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_invented:
+    CommandLine:
+      - 'iscsistatd'
+      - 'rpcbin'
+      - 'dmisp'
+      - 'picl'
+      - 'nsc'
+      - 'saslpasswd32'
+  selection_real:
+    CommandLine:
+      - 'rpcbind'
+      - 'nscd'
+      - '/sbin/auditd'
+  filter_real:
+    Image|endswith:
+      - '/bin/rpcbind'
+      - '/sbin/rpcbind'
+      - '/sbin/nscd'
+      - '/sbin/auditd'
+  condition: selection_invented or (selection_real and not filter_real)
+falsepositives:
+  - The NATS command line tool, which is also called nsc
+level: high

@@ -1,0 +1,436 @@
+{
+  "H1": {
+    "hit": [
+      {
+        "name": "invented daemon name",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "systemd",
+            "process.parent.executable": "/usr/bin/systemd",
+            "process.name": "x1",
+            "process.executable": "/var/tmp/x1",
+            "process.command_line": "iscsistatd",
+            "process.args": [
+              "iscsistatd"
+            ],
+            "process.args_count": 1
+          }
+        ]
+      },
+      {
+        "name": "real daemon name on another program",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "systemd",
+            "process.parent.executable": "/usr/bin/systemd",
+            "process.name": "upd",
+            "process.executable": "/usr/share/x/upd",
+            "process.command_line": "rpcbind",
+            "process.args": [
+              "rpcbind"
+            ],
+            "process.args_count": 1
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "real daemons",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "systemd",
+            "process.parent.executable": "/usr/bin/systemd",
+            "process.name": "rpcbind",
+            "process.executable": "/usr/sbin/rpcbind",
+            "process.command_line": "/usr/sbin/rpcbind",
+            "process.args": [
+              "/usr/sbin/rpcbind"
+            ],
+            "process.args_count": 1
+          },
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "systemd",
+            "process.parent.executable": "/usr/bin/systemd",
+            "process.name": "nscd",
+            "process.executable": "/usr/sbin/nscd",
+            "process.command_line": "nscd",
+            "process.args": [
+              "nscd"
+            ],
+            "process.args_count": 1
+          },
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "systemd",
+            "process.parent.executable": "/usr/bin/systemd",
+            "process.name": "auditd",
+            "process.executable": "/sbin/auditd",
+            "process.command_line": "/sbin/auditd",
+            "process.args": [
+              "/sbin/auditd"
+            ],
+            "process.args_count": 1
+          }
+        ]
+      },
+      {
+        "name": "NATS tool with arguments",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "bash",
+            "process.parent.executable": "/usr/bin/bash",
+            "process.name": "nsc",
+            "process.executable": "/usr/local/bin/nsc",
+            "process.command_line": "nsc list keys",
+            "process.args": [
+              "nsc",
+              "list",
+              "keys"
+            ],
+            "process.args_count": 3
+          }
+        ]
+      }
+    ]
+  },
+  "H2": {
+    "hit": [
+      {
+        "name": "redirect added at startup",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "sh",
+            "process.parent.executable": "/usr/bin/sh",
+            "process.name": "iptables",
+            "process.executable": "/sbin/iptables",
+            "process.command_line": "/sbin/iptables -t nat -I PREROUTING 1 -p tcp --sport 1007:1010 -j REDIRECT --to-port 49413",
+            "process.args": [
+              "/sbin/iptables",
+              "-t",
+              "nat",
+              "-I",
+              "PREROUTING",
+              "1",
+              "-p",
+              "tcp",
+              "--sport",
+              "1007:1010",
+              "-j",
+              "REDIRECT",
+              "--to-port",
+              "49413"
+            ],
+            "process.args_count": 14
+          }
+        ]
+      },
+      {
+        "name": "listen option in clear text",
+        "esql_only": true,
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "bash",
+            "process.parent.executable": "/usr/bin/bash",
+            "process.name": "a",
+            "process.executable": "/tmp/a",
+            "process.command_line": "/tmp/a -l tcp:0.0.0.0:35895:0123456789abcdef",
+            "process.args": [
+              "/tmp/a",
+              "-l",
+              "tcp:0.0.0.0:35895:0123456789abcdef"
+            ],
+            "process.args_count": 3
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "normal redirect and tar",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "bash",
+            "process.parent.executable": "/usr/bin/bash",
+            "process.name": "iptables",
+            "process.executable": "/sbin/iptables",
+            "process.command_line": "iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 8080",
+            "process.args": [
+              "iptables",
+              "-t",
+              "nat",
+              "-A",
+              "PREROUTING",
+              "-p",
+              "tcp",
+              "--dport",
+              "80",
+              "-j",
+              "REDIRECT",
+              "--to-port",
+              "8080"
+            ],
+            "process.args_count": 13
+          },
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "bash",
+            "process.parent.executable": "/usr/bin/bash",
+            "process.name": "tar",
+            "process.executable": "/usr/bin/tar",
+            "process.command_line": "tar -c -f a.tar /etc",
+            "process.args": [
+              "tar",
+              "-c",
+              "-f",
+              "a.tar",
+              "/etc"
+            ],
+            "process.args_count": 5
+          }
+        ]
+      }
+    ]
+  },
+  "H3": {
+    "hit": [
+      {
+        "name": "shell from the backdoor",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "x1",
+            "process.parent.executable": "/var/tmp/x1",
+            "process.name": "bash",
+            "process.executable": "/usr/bin/bash",
+            "process.command_line": "bash --noprofile --norc",
+            "process.args": [
+              "bash",
+              "--noprofile",
+              "--norc"
+            ],
+            "process.args_count": 3
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "build runner step",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "Runner.Worker",
+            "process.parent.executable": "/opt/runner/Runner.Worker",
+            "process.name": "bash",
+            "process.executable": "/usr/bin/bash",
+            "process.command_line": "/usr/bin/bash --noprofile --norc -e -o pipefail /tmp/step.sh",
+            "process.args": [
+              "/usr/bin/bash",
+              "--noprofile",
+              "--norc",
+              "-e",
+              "-o",
+              "pipefail",
+              "/tmp/step.sh"
+            ],
+            "process.args_count": 7
+          }
+        ]
+      },
+      {
+        "name": "administrator opens a clean shell",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "bash",
+            "process.parent.executable": "/usr/bin/bash",
+            "process.name": "bash",
+            "process.executable": "/usr/bin/bash",
+            "process.command_line": "bash --noprofile --norc",
+            "process.args": [
+              "bash",
+              "--noprofile",
+              "--norc"
+            ],
+            "process.args_count": 3
+          }
+        ]
+      },
+      {
+        "name": "service script",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "systemd",
+            "process.parent.executable": "/usr/bin/systemd",
+            "process.name": "bash",
+            "process.executable": "/usr/bin/bash",
+            "process.command_line": "bash /opt/app/run.sh",
+            "process.args": [
+              "bash",
+              "/opt/app/run.sh"
+            ],
+            "process.args_count": 2
+          }
+        ]
+      }
+    ]
+  },
+  "H4": {
+    "hit": [
+      {
+        "name": "connection from a chosen source port",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "203.0.113.9",
+            "source.port": 1008,
+            "destination.ip": "10.0.0.5",
+            "destination.port": 443,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          }
+        ]
+      },
+      {
+        "name": "published listener port",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.network-*",
+            "source.ip": "203.0.113.9",
+            "source.port": 51000,
+            "destination.ip": "10.0.0.5",
+            "destination.port": 35895,
+            "network.transport": "tcp",
+            "event.action": "connection_accepted"
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "normal web visit",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "203.0.113.9",
+            "source.port": 51000,
+            "destination.ip": "10.0.0.5",
+            "destination.port": 443,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          }
+        ]
+      },
+      {
+        "name": "internal traffic",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "10.0.0.9",
+            "source.port": 1008,
+            "destination.ip": "10.0.0.5",
+            "destination.port": 2049,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          }
+        ]
+      }
+    ]
+  },
+  "H5": {
+    "hit": [
+      {
+        "name": "connect-back",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "10.0.0.5",
+            "source.port": 40000,
+            "destination.ip": "@refang:172.105.131[.]142",
+            "destination.port": 443,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          }
+        ]
+      },
+      {
+        "name": "sample by hash",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.*-*",
+            "host.name": "lnx01",
+            "process.hash.sha1": "b1862e1f31e79fa2388da314f50146761e3a7b64"
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "other address",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "10.0.0.5",
+            "source.port": 40000,
+            "destination.ip": "203.0.113.142",
+            "destination.port": 443,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          }
+        ]
+      }
+    ]
+  }
+}

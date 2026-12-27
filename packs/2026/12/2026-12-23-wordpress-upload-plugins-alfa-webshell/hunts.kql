@@ -1,0 +1,8 @@
+// H1: Request for a script inside a WordPress upload or cache folder
+url.path : (*/wp-content/uploads/*.php* or */wp-content/uploads/*.PHP* or */wp-content/uploads/*.phtml* or */wp-content/uploads/*.PHTML* or */wp-content/uploads/*.phar* or */wp-content/cache/*.php*) and http.response.status_code >= 200 and http.response.status_code < 300 and not url.path : */index.php
+
+// H2: Script or .htaccess file written where WordPress keeps uploads
+file.path : (*wp-content*uploads*.php* or *wp-content*uploads*.phtml or *wp-content*uploads*.PHTML or *wp-content*uploads*.phar or *wp-content*uploads*.htaccess or *wp-content*cache*podlove*.php or *wp-content*2mg*) and not file.path : *index.php and not event.action : (deletion or deleted)
+
+// H3: Web server or PHP process fingerprints the host or downloads a script
+process.parent.name : (php* or lsphp* or apache2 or httpd or nginx or litespeed) and process.command_line : (*uname*-a* or *pwd*id*-u* or *wget*.php* or *curl*.php* or *wget*wp-content* or *curl*wp-content*)

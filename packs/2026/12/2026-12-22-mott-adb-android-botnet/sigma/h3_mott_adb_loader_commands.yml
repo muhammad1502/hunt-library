@@ -1,0 +1,33 @@
+title: MOTT.ADB Loader Or Bot Command On A Linux Host
+id: d2b0da1c-ecdb-4d34-8b85-d1853397f9da
+status: experimental
+description: Detects commands with the loader and bot names of the MOTT.ADB Android botnet, its drop path on Android, or a masscan run for the Android debug port.
+references:
+  - https://www.cloudsek.com/blog/mott-adb-botnet-android-devices-ddos-attacks
+author: Muhammad Abdullah
+date: 2026-12-26
+tags:
+  - attack.discovery
+  - attack.t1046
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_name:
+    CommandLine|contains:
+      - 'adbloader'
+      - 'minibot_'
+  selection_path:
+    CommandLine|contains: '/data/local/tmp/.b '
+  selection_path_end:
+    CommandLine|endswith: '/data/local/tmp/.b'
+  selection_scan:
+    CommandLine|contains|all:
+      - 'masscan'
+      - '5555'
+  condition: 1 of selection_*
+falsepositives:
+  - Authorised security scans for exposed Android debug ports
+level: high

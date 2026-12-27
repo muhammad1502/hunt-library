@@ -12,9 +12,18 @@ One line per published pack, newest first. Built by tools/release.py.
 - [Backdoor in the Debian anacron package that runs a hidden payload as root](packs/2026/12/2026-12-25-anacron-debian-backdoor/README.md) (medium)
 - [AdalFlow releases on PyPI that steal credentials when imported](packs/2026/12/2026-12-25-adalflow-pypi-credential-stealer/README.md) (high)
 
+## 2026-12-23
+
+- [WordPress upload plugins mass exploited from a university firewall to plant the Alfa Team webshell](packs/2026/12/2026-12-23-wordpress-upload-plugins-alfa-webshell/README.md) (high)
+
 ## 2026-12-22
 
 - [Storm-3429 signs in with stolen Ivanti integration secrets to map tenants and search Microsoft 365 mail](packs/2026/12/2026-12-22-storm-3429-ivanti-graph/README.md) (high)
+- [MOTT.ADB botnet takes over Android phones and TV boxes through open debug ports](packs/2026/12/2026-12-22-mott-adb-android-botnet/README.md) (medium)
+
+## 2026-12-18
+
+- [New Rekoobe variant hides on Linux servers behind the name of a system daemon](packs/2026/12/2026-12-18-rekoobe-linux-backdoor-variant/README.md) (high)
 
 ## 2026-12-16
 

@@ -1,0 +1,38 @@
+title: Web Server Process Runs Host Check Or Downloads A Script
+id: 3b1e598c-29a6-4030-a4fc-6331aceadd3f
+status: experimental
+description: Detects a web server or PHP process running the host check commands of the December 2026 WordPress campaign, or fetching a PHP file with wget or curl.
+references:
+  - https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/
+author: Muhammad Abdullah
+date: 2026-12-26
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_parent:
+    ParentImage|contains:
+      - '/php'
+      - '/lsphp'
+      - '/apache2'
+      - '/httpd'
+      - '/nginx'
+  selection_check:
+    CommandLine|contains:
+      - 'id; uname -a'
+      - 'pwd; id -u'
+  selection_tool:
+    CommandLine|contains:
+      - 'wget '
+      - 'curl '
+  selection_script:
+    CommandLine|contains: '.php'
+  condition: selection_parent and (selection_check or (selection_tool and selection_script))
+falsepositives:
+  - Plugins that call wget or curl to start their own cron script
+level: high

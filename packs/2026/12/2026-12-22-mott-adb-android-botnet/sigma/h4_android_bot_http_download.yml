@@ -1,0 +1,25 @@
+title: Android Bot Download With A Command Line Tool
+id: 62fc9eee-e21b-4472-a615-6935217e5ab0
+status: experimental
+description: Detects a request for the path /android with wget or curl, which the MOTT.ADB loader runs on a device to fetch its bot.
+references:
+  - https://www.cloudsek.com/blog/mott-adb-botnet-android-devices-ddos-attacks
+author: Muhammad Abdullah
+date: 2026-12-26
+tags:
+  - attack.command-and-control
+  - attack.t1105
+  - attack.t1071.001
+logsource:
+  category: proxy
+detection:
+  selection:
+    cs-uri-stem: '/android'
+    c-useragent|contains:
+      - 'curl'
+      - 'Wget'
+      - 'wget'
+  condition: selection
+falsepositives:
+  - Scripts that fetch a page or file with the same path from another site
+level: medium

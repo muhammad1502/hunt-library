@@ -1,0 +1,35 @@
+title: Request For A Script In A WordPress Upload Folder
+id: 504d2a11-cc5c-47b9-947e-2cdea90c9889
+status: experimental
+description: Detects a web request for a PHP file inside the WordPress uploads folder or the Podlove cache folder, where the December 2026 upload plugin campaign stored its webshell.
+references:
+  - https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/
+author: Muhammad Abdullah
+date: 2026-12-26
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.persistence
+  - attack.t1505.003
+logsource:
+  category: webserver
+detection:
+  selection_folder:
+    cs-uri-stem|contains:
+      - '/wp-content/uploads/'
+      - '/wp-content/cache/podlove/'
+  selection_type:
+    cs-uri-stem|endswith:
+      - '.php'
+      - '.php.'
+      - '.php7'
+      - '.phtml'
+      - '.PHTML'
+      - '.phar'
+  filter_index:
+    cs-uri-stem|endswith: '/index.php'
+  condition: all of selection_* and not filter_index
+falsepositives:
+  - Scanners that ask for a file that does not exist, so check the response status
+  - Plugins that run their own scripts from the uploads folder
+level: medium

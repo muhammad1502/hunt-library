@@ -28,9 +28,9 @@
     "hit": [
       {"name": "app reads users, roles, apps and devices", "events": [
         {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -30, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/users"},
-        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -29, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/directoryRoles"},
-        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -28, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/servicePrincipals"},
-        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -27, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/beta/deviceManagement/managedDevices"}]}
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -30, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/directoryRoles"},
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -30, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/v1.0/servicePrincipals"},
+        {"_index": "logs-azure.graphactivitylogs-*", "@timestamp": -30, "service.id": "sp-1", "source.ip": "198.51.100.23", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/beta/deviceManagement/managedDevices"}]}
     ],
     "miss": [
       {"name": "directory sync reads users and groups", "events": [

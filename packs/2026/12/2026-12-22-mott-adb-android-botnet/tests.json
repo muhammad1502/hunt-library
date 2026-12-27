@@ -1,0 +1,286 @@
+{
+  "H1": {
+    "hit": [
+      {
+        "name": "allowed connection to a TV box",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "203.0.113.9",
+            "source.port": 40000,
+            "destination.ip": "10.0.0.7",
+            "destination.port": 5555,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "blocked and internal connections",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "203.0.113.9",
+            "source.port": 40000,
+            "destination.ip": "10.0.0.7",
+            "destination.port": 5555,
+            "network.transport": "tcp",
+            "event.action": "deny"
+          },
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "10.0.0.9",
+            "source.port": 40000,
+            "destination.ip": "10.0.0.7",
+            "destination.port": 5555,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          },
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "203.0.113.9",
+            "source.port": 40000,
+            "destination.ip": "10.0.0.7",
+            "destination.port": 443,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          }
+        ]
+      }
+    ]
+  },
+  "H2": {
+    "hit": [
+      {
+        "name": "device scans for the debug port",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "10.0.0.7",
+            "source.port": 40000,
+            "destination.ip": "198.51.100.{n}",
+            "destination.port": 5555,
+            "network.transport": "tcp",
+            "event.action": "accept",
+            "_repeat": 30
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "developer uses one device",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "10.0.0.9",
+            "source.port": 40000,
+            "destination.ip": "10.0.0.7",
+            "destination.port": 5555,
+            "network.transport": "tcp",
+            "event.action": "accept",
+            "_repeat": 30
+          }
+        ]
+      }
+    ]
+  },
+  "H3": {
+    "hit": [
+      {
+        "name": "loader on a Linux host",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "bash",
+            "process.parent.executable": "/usr/bin/bash",
+            "process.name": "adbloader",
+            "process.executable": "/root/adbloader",
+            "process.command_line": "./adbloader -f ips.txt",
+            "process.args": [
+              "./adbloader",
+              "-f",
+              "ips.txt"
+            ],
+            "process.args_count": 3
+          }
+        ]
+      },
+      {
+        "name": "scan for the debug port",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "bash",
+            "process.parent.executable": "/usr/bin/bash",
+            "process.name": "masscan",
+            "process.executable": "/usr/bin/masscan",
+            "process.command_line": "masscan 192.0.2.0/24 -p5555 --rate 100000",
+            "process.args": [
+              "masscan",
+              "192.0.2.0/24",
+              "-p5555",
+              "--rate",
+              "100000"
+            ],
+            "process.args_count": 5
+          }
+        ]
+      },
+      {
+        "name": "bot file",
+        "esql_only": true,
+        "events": [
+          {
+            "_index": "logs-endpoint.events.file-*",
+            "host.name": "lnx01",
+            "user.name": "root",
+            "file.path": "/data/local/tmp/.b"
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "developer installs an app",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "bash",
+            "process.parent.executable": "/usr/bin/bash",
+            "process.name": "adb",
+            "process.executable": "/usr/bin/adb",
+            "process.command_line": "adb push app.apk /data/local/tmp/app.apk",
+            "process.args": [
+              "adb",
+              "push",
+              "app.apk",
+              "/data/local/tmp/app.apk"
+            ],
+            "process.args_count": 4
+          },
+          {
+            "_index": "logs-endpoint.events.process-*",
+            "host.name": "lnx01",
+            "host.os.type": "linux",
+            "user.name": "root",
+            "process.parent.name": "bash",
+            "process.parent.executable": "/usr/bin/bash",
+            "process.name": "adb",
+            "process.executable": "/usr/bin/adb",
+            "process.command_line": "adb connect 10.0.0.7:5555",
+            "process.args": [
+              "adb",
+              "connect",
+              "10.0.0.7:5555"
+            ],
+            "process.args_count": 3
+          },
+          {
+            "_index": "logs-endpoint.events.file-*",
+            "host.name": "lnx01",
+            "user.name": "root",
+            "file.path": "/data/local/tmp/.bashrc"
+          }
+        ]
+      }
+    ]
+  },
+  "H4": {
+    "hit": [
+      {
+        "name": "download from an address",
+        "events": [
+          {
+            "_index": "logs-squid.log-*",
+            "source.ip": "10.0.0.7",
+            "url.path": "/android",
+            "url.domain": "203.0.113.36",
+            "user_agent.original": "curl/8.5.0"
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "Android page in a browser",
+        "events": [
+          {
+            "_index": "logs-squid.log-*",
+            "source.ip": "10.0.0.7",
+            "url.path": "/android",
+            "url.domain": "www.site.test",
+            "user_agent.original": "Mozilla/5.0 (Windows NT 10.0)"
+          }
+        ]
+      },
+      {
+        "name": "other file from an address",
+        "events": [
+          {
+            "_index": "logs-squid.log-*",
+            "source.ip": "10.0.0.7",
+            "url.path": "/update",
+            "url.domain": "203.0.113.36",
+            "user_agent.original": "curl/8.5.0"
+          }
+        ]
+      }
+    ]
+  },
+  "H5": {
+    "hit": [
+      {
+        "name": "bot channel",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "10.0.0.7",
+            "source.port": 40000,
+            "destination.ip": "@refang:136.0.57[.]36",
+            "destination.port": 55650,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          }
+        ]
+      },
+      {
+        "name": "loader by hash",
+        "events": [
+          {
+            "_index": "logs-endpoint.events.*-*",
+            "host.name": "lnx01",
+            "file.hash.sha256": "c56ac151711fdf280da37b53f2b5973c205cab1ed07136083ad41e2a730d75f6"
+          }
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "name": "other address",
+        "events": [
+          {
+            "_index": "logs-fortinet_fortigate.log-*",
+            "source.ip": "10.0.0.7",
+            "source.port": 40000,
+            "destination.ip": "203.0.113.36",
+            "destination.port": 55650,
+            "network.transport": "tcp",
+            "event.action": "accept"
+          }
+        ]
+      }
+    ]
+  }
+}

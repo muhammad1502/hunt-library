@@ -1,16 +1,13 @@
 {
   "schedule_active": true,
-  "last_run": "2026-12-26T03:49:14Z",
-  "last_success": "2026-12-26T03:49:14Z",
+  "last_run": "2026-12-27T03:34:19Z",
+  "last_success": "2026-12-27T03:34:19Z",
   "packs_written": [
-    "2026-12-25-adalflow-pypi-credential-stealer",
-    "2026-12-25-anacron-debian-backdoor",
-    "2026-12-25-blindingcan-lazarus-service-stager",
-    "2026-12-25-papercut-ng-mf-zero-days"
+    "2026-12-18-rekoobe-linux-backdoor-variant",
+    "2026-12-22-mott-adb-android-botnet",
+    "2026-12-23-wordpress-upload-plugins-alfa-webshell"
   ],
-  "errors": [
-    "Help Net Security: HTTP Error 301, the feed redirects to itself in a loop"
-  ],
+  "errors": [],
   "pack_ids": [
     "2026-12-03-device-code-phishing-rogue-entra-devices",
     "2026-12-08-quickbooks-support-scam-logmein",
@@ -27,7 +24,10 @@
     "2026-12-15-open-vsx-solidity-ethereum-c2",
     "2026-12-16-lorem-ipsum-loader",
     "2026-12-16-randreaper-uefi-wiper",
+    "2026-12-18-rekoobe-linux-backdoor-variant",
+    "2026-12-22-mott-adb-android-botnet",
     "2026-12-22-storm-3429-ivanti-graph",
+    "2026-12-23-wordpress-upload-plugins-alfa-webshell",
     "2026-12-25-adalflow-pypi-credential-stealer",
     "2026-12-25-anacron-debian-backdoor",
     "2026-12-25-blindingcan-lazarus-service-stager",

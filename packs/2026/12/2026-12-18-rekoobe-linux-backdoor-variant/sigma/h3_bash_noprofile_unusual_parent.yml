@@ -1,0 +1,38 @@
+title: Interactive Bash Without Profile From An Unusual Parent
+id: 7a1be426-591c-48b5-95c5-0dd2ddce19a0
+status: experimental
+description: Detects bash started only with the noprofile and norc options by a process that is not a shell or login program. Rekoobe opens its interactive shell this way.
+references:
+  - https://securelist.com/new-rekoobe-variant-linux-backdoor/122374/
+author: Muhammad Abdullah
+date: 2026-12-26
+tags:
+  - attack.execution
+  - attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '/bash'
+    CommandLine|endswith:
+      - 'bash --noprofile --norc'
+      - 'bash --norc --noprofile'
+      - 'bash --noprofile --norc -i'
+  filter_parent:
+    ParentImage|endswith:
+      - '/bash'
+      - '/sh'
+      - '/dash'
+      - '/zsh'
+      - '/fish'
+      - '/sudo'
+      - '/su'
+      - '/tmux'
+      - '/screen'
+      - '/sshd'
+      - '/login'
+  condition: selection and not filter_parent
+falsepositives:
+  - Terminal and development tools that open a clean shell
+level: medium

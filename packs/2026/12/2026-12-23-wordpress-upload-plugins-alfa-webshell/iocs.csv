@@ -1,0 +1,20 @@
+type,value,context,source,first_seen
+ipv4,103.69.197[.]43,Operator server on a university firewall,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,2026-12-23
+ipv4,103.69.197[.]44,Same machine. Payload and callback address in the scripts,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,2026-12-22
+url-path,/x.php?.png,Webshell with GIF header for the Podlove attack. On 103.69.197[.]44 port 8080,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+url-path,/pol.php,Webshell with GIF header. On 103.69.197[.]44 port 8080,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+url-path,/2mg.php,Webshell. On 103.69.197[.]44 port 8080 and port 8090,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+url-path,/2mg_pad.php,Webshell. On 103.69.197[.]44 port 8090,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+url-path,/2mg_mut.php,Webshell with changed hash. On 103.69.197[.]44 port 8087 and port 8082,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+url-path,/rs/sg.jpg,Image loaded by the webshell login page. On gabimaru[.]live,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+domain,gabimaru[.]live,Host of the login page image,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+sha256,fb251ca7542ef8bd657cf4e4ce0051c6d8125b35bd2bb1530bd2e655bc357ced,Base webshell 2mg_pad.php,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+sha256,4489ee578d0c0237f1602a614a9b345d3183ccb38cecd73484e16f4fda35dfba,GIF header variant gifshell.php,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+sha256,7afac77ddaab72b419f98b14c541f5a8a81a1b2defb74624ebe68730f3f811a9,GIF header variant gifshell_orig.php,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+sha256,5dfc8ddcee15a0375f2eded0b5afc61d5eb54cc644c4cc389e6bb920a73201b1,Changed-hash variant 2mg_mut.php,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+sha256,e51420b2123f8ad0c15678630eac4e8052573844dd4a25a926a1628bf34fc73a,Changed-hash variant pad_mut.php,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+sha256,5005e2ce793b50d3f57b1e8ad32450b2485c2c041ea6f68a41fc7bd70bfa3f0c,NUL byte variant nul.php,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+url-path,/wp-content/uploads/locateandfilter-cache/2mg.php,Webshell path for Locate and Filter,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+url-path,/wp-content/uploads/2mg.php,Webshell path for Locate and Filter,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+url-path,/wp-content/uploads/pif_temp/2mg.php,Webshell path for Product Input Fields for WooCommerce,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,
+cookie,ErenFName,Cookie name set by the webshell,https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/,

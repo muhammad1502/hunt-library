@@ -1,0 +1,72 @@
+// H1: Program that calls itself a daemon it is not
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "linux" AND NOT process.command_line LIKE "* *"
+| EVAL exe = process.executable, alias = REPLACE(process.command_line, """^.*/""", "")
+| EVAL signal = CASE(
+    alias IN ("iscsistatd", "rpcbin", "dmisp", "picl", "nsc", "saslpasswd32"), "name used by a known sample",
+    alias IN ("rpcbind", "nscd", "auditd") AND NOT exe RLIKE """/(usr/)?s?bin/(rpcbind|nscd|auditd)""", "daemon name on a different program",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line), parents = VALUES(process.parent.name),
+        sha1 = VALUES(process.hash.sha1), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name, exe
+| SORT first_seen
+
+// H2: Backdoor options or its firewall redirect on a command line
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    cmd RLIKE """.* -[lc] *(tcp|udp|sctp):[^: ]+:[0-9]+:[^ ]{8,}.*""", "Rekoobe listen or connect option",
+    cmd RLIKE """.*iptables.*--sport +[0-9]+:[0-9]+ .*-j +redirect +--to-ports? +[0-9]+.*""", "redirect chosen by source port",
+    cmd RLIKE """.*iptables.*--sport +1007:1010.*""", "source ports used by a known sample",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line), parents = VALUES(process.parent.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H3: Interactive bash without profile, started by an unusual parent
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND process.name == "bash"
+| WHERE process.command_line RLIKE """[^ ]*bash( +-i)? +--(noprofile +--norc|norc +--noprofile)( +-i)? *"""
+| EVAL parent = COALESCE(process.parent.name, "")
+| WHERE NOT parent IN ("bash", "sh", "dash", "zsh", "fish", "sudo", "su", "tmux", "screen", "sshd", "login")
+| STATS shells = COUNT(*), users = VALUES(user.name), parent_commands = VALUES(process.parent.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, process.parent.executable
+| SORT first_seen
+
+// H4: Inbound connection that fits a published listener
+FROM logs-endpoint.events.network-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 30 days AND destination.ip IS NOT NULL AND source.ip IS NOT NULL
+| WHERE NOT CIDR_MATCH(source.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "169.254.0.0/16", "::1/128", "fe80::/10", "fc00::/7")
+| WHERE network.transport IS NULL OR network.transport == "tcp"
+| EVAL signal = CASE(
+    source.port >= 1007 AND source.port <= 1010, "source port redirected to a hidden listener",
+    destination.port IN (35895, 8958, 49413), "port of a published listener",
+    null)
+| WHERE signal IS NOT NULL
+| STATS connections = COUNT(*), ports = VALUES(destination.port), actions = VALUES(event.action), processes = VALUES(process.executable), bytes = SUM(network.bytes),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY signal, destination.ip, source.ip
+| SORT signal DESC, first_seen
+
+// H5: Published hashes and connect-back addresses
+FROM logs-endpoint.events.*, logs-fim.event-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 90 days
+| EVAL dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       sha1 = COALESCE(process.hash.sha1, file.hash.sha1)
+| WHERE dst IN ("194.233.171[.]63", "172.105.131[.]142", "95.179.148[.]90")
+  OR sha1 IN (
+    "b1862e1f31e79fa2388da314f50146761e3a7b64",
+    "95cac022787ff610c593d4cf5f903e49f3e4d1da",
+    "284e8a0b6b8d5bd7fd657fbe011137914ec1fb61",
+    "517a4f1c197b1c757df23a57b85562dd07e13d4e",
+    "3f6f9c376c6049131374aaaf2518c91db28501a8",
+    "a7a1b6191ca1c39111bc6381e2c9003d38918bcf",
+    "86ac9177d8cd0bd02b4a3b010a528c8f4db9d586",
+    "254fb4f4ebb48d779dad37c672e26a6b9a67bbf8",
+    "ebb9f634ae7fec9b4627b7d33479ea802454e661",
+    "2c659f552f54428dc6bc8c7212741e897344b7a0",
+    "6f01cd49c559ff36f86ddb79d1833f591f81c9ea")
+| STATS events = COUNT(*), programs = VALUES(process.executable), files = VALUES(file.path), ports = VALUES(destination.port),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip, dst, sha1
+| SORT first_seen

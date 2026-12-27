@@ -1,0 +1,11 @@
+// H1: Program that calls itself a daemon it is not
+host.os.type : linux and (process.command_line : (iscsistatd or rpcbin or dmisp or picl or nsc or saslpasswd32) or (process.command_line : (rpcbind or nscd or auditd or */rpcbind or */nscd or */auditd) and not process.executable : (*bin/rpcbind or *bin/nscd or *bin/auditd)))
+
+// H2: Backdoor options or its firewall redirect on a command line
+process.command_line : (*-l*tcp\:*\:*\:* or *-c*tcp\:*\:*\:* or *iptables*--sport*-j*REDIRECT*--to-port* or *iptables*--sport*1007\:1010*)
+
+// H3: Interactive bash without profile, started by an unusual parent
+process.name : bash and process.args : "--noprofile" and process.args : "--norc" and process.args_count <= 4 and not process.parent.name : (bash or sh or dash or zsh or fish or sudo or su or tmux or screen or sshd or login)
+
+// H4: Inbound connection that fits a published listener
+((source.port >= 1007 and source.port <= 1010) or destination.port : (35895 or 8958 or 49413)) and not network.transport : udp and not source.ip : ("10.0.0.0/8" or "172.16.0.0/12" or "192.168.0.0/16" or "127.0.0.0/8" or "169.254.0.0/16" or "::1" or "fe80::/10" or "fc00::/7")

@@ -1,0 +1,66 @@
+// H1: Request for a script inside a WordPress upload or cache folder
+FROM logs-apache.access-*, logs-nginx.access-*, logs-iis.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path)
+| WHERE path RLIKE """.*/wp-content/(uploads|cache)/.*\.(php[0-9]?|phtml|phar)\.?"""
+  AND NOT path RLIKE """.*/index\.php"""
+  AND http.response.status_code >= 200 AND http.response.status_code < 300
+| EVAL known_pattern = CASE(path RLIKE """.*/(ninja-forms/tmp/[^/]+\.(phtml|phar)|wp_dndcf7_uploads/.*2mg[^/]*|cache/podlove/[0-9a-f]{2}/[0-9a-f]+/[^/]+_original\.php|(locateandfilter-cache|pif_temp)/[^/]+|2mg[^/]*|forminator/.+/uploads/[^/]+\.php|elementor/forms/[0-9a-f]{13}\.php)""", 1, 0)
+| STATS requests = COUNT(*), known_pattern = MAX(known_pattern), methods = VALUES(http.request.method), clients = COUNT_DISTINCT(source.ip),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, url.path
+| SORT known_pattern DESC, first_seen
+
+// H2: Script or .htaccess file written where WordPress keeps uploads
+FROM logs-endpoint.events.file-*, logs-fim.event-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = REPLACE(TO_LOWER(file.path), """\\""", "/"), action = COALESCE(TO_LOWER(MV_CONCAT(event.action, ",")), "")
+| WHERE path LIKE "*/wp-content/*" AND NOT action LIKE "*delet*"
+| EVAL signal = CASE(
+    path RLIKE """.*/wp-content/(uploads|cache)/.*/\.htaccess""", "htaccess in an upload folder",
+    path RLIKE """.*/index\.php""", null,
+    path RLIKE """.*/wp-content/2mg[^/]*""", "webshell copy in wp-content",
+    path RLIKE """.*/wp-content/(uploads|cache)/.*\.(php[0-9]?|phtml|phar)\.?""", "script in an upload or cache folder",
+    path RLIKE """.*/wp-content/[^/]+\.php""" AND NOT path RLIKE """.*/(advanced-cache|object-cache|db|db-error|sunrise|maintenance|install|php-error|fatal-error-handler|blog-deleted|blog-inactive|blog-suspended)\.php""", "unknown script in the root of wp-content",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), files = VALUES(file.path), writers = VALUES(process.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H3: Web server or PHP process fingerprints the host or downloads a script
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL parent = TO_LOWER(process.parent.name), cmd = TO_LOWER(process.command_line)
+| WHERE parent RLIKE """(php.*|lsphp.*|apache2|httpd|nginx|litespeed)"""
+| EVAL signal = CASE(
+    cmd RLIKE """.*id; *uname -a.*""" OR cmd RLIKE """.*pwd; *id -u.*""", "host check used by the operator",
+    cmd RLIKE """.*(wget|curl) .*(2mg|\.php|\.phtml|/wp-content/).*""", "script downloaded by the web server",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line), parents = VALUES(parent),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H4: Published addresses, domain and webshell hashes
+FROM logs-apache.access-*, logs-nginx.access-*, logs-iis.access-*, logs-endpoint.events.*, logs-fim.event-*, logs-network_traffic.dns-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       domain = REPLACE(TO_LOWER(dns.question.name), """\.([a-z]+)$""", "[.]$1"),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256)
+| EVAL signal = CASE(
+    dst IN ("103.69.197[.]43", "103.69.197[.]44"), "connection to the operator server",
+    sha256 IN (
+      "fb251ca7542ef8bd657cf4e4ce0051c6d8125b35bd2bb1530bd2e655bc357ced",
+      "4489ee578d0c0237f1602a614a9b345d3183ccb38cecd73484e16f4fda35dfba",
+      "7afac77ddaab72b419f98b14c541f5a8a81a1b2defb74624ebe68730f3f811a9",
+      "5dfc8ddcee15a0375f2eded0b5afc61d5eb54cc644c4cc389e6bb920a73201b1",
+      "e51420b2123f8ad0c15678630eac4e8052573844dd4a25a926a1628bf34fc73a",
+      "5005e2ce793b50d3f57b1e8ad32450b2485c2c041ea6f68a41fc7bd70bfa3f0c"), "webshell hash",
+    domain == "gabimaru[.]live", "webshell login page opened",
+    src IN ("103.69.197[.]43", "103.69.197[.]44"), "request from the operator server",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), paths = VALUES(url.path), status = VALUES(http.response.status_code),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY signal, host.name, src, dst
+| SORT signal, first_seen
