@@ -22,6 +22,8 @@ LANG_NAMES = {"esql": "ES|QL", "kql": "KQL", "cql": "CrowdStrike CQL", "s1ql": "
               "kusto": "Microsoft KQL", "yaml": "Sigma"}
 SEVERITIES = ["critical", "high", "medium", "low"]
 RECENT = 30
+# The site puts what a reader acts on first. The pack files keep their own order.
+ORDER = ["what-happened", "who-is-at-risk", "hunts", "triage", "containment", "hardening", "iocs", "mitre-attck", "references", "changes"]
 esc = html.escape
 BASE = urlparse(SITE["url"]).path
 
@@ -107,10 +109,17 @@ def severity(m):
     return f'<span class="sev {m["severity"]}">{m["severity"].title()}</span>'
 
 
+def side(m):
+    """What fills the right edge of a row on wide screens: the number of hunts and up to two CVEs."""
+    more = len(m["cves"]) - 2
+    return [f'{m["hunts"]} hunts', *m["cves"][:2]] + ([f"and {more} more"] if more > 0 else [])
+
+
 # app.js draws the same markup when a filter is on.
 def item(m):
     return (f'<li class="item"><p class="meta">{severity(m)}{esc(", ".join(m["platforms"]))}</p>'
-            f'<h4><a href="packs/{m["id"]}/">{esc(m["title"])}</a></h4><p>{esc(m["summary"])}</p></li>')
+            f'<h4><a href="packs/{m["id"]}/">{esc(m["title"])}</a></h4><p>{esc(m["summary"])}</p>'
+            f'<p class="side">{"".join(f"<span>{line}</span>" for line in side(m))}</p></li>')
 
 
 def days(packs):
@@ -146,8 +155,8 @@ def home(packs, first_query):
 {menu('attack', 'ATT&amp;CK', used('attack'), lambda t: f'<b>{t}</b> {esc(ATTACK[t])}')}
 {menu('cves', 'CVE', used('cves'))}</div></div></div>
 <p class="plain">Search did not load. These are the newest packs. <a href="{SITE['repo']}/blob/main/CHANGELOG.md">See every pack on GitHub</a>.</p>
-<div class="result"><h2 id="heading">All packs</h2><p id="count" class="sr" role="status"></p><button class="button" id="clear" type="button" hidden>Clear filters</button></div>
-<div id="list">{days(packs[:RECENT])}</div>
+<div class="result"><h2 id="heading">More packs</h2><p id="count" class="sr" role="status"></p><button class="button" id="clear" type="button" hidden>Clear filters</button></div>
+<div id="list">{days(packs[1:RECENT + 1])}</div>
 <button class="button" id="more" type="button" hidden>Show 30 more packs</button></div>
 <section class="how" id="how"><div class="wrap"><h2>Using a pack</h2><ol>
 <li><span><b>Check that you are exposed.</b> Every pack names the products, versions and logs it needs.</span></li>
@@ -171,7 +180,10 @@ def paint(code, lang):
         for m in re.finditer(token, text):
             out += f"{esc(text[at:m.start()])}<{m.lastgroup}>{esc(m[0])}</{m.lastgroup}>"
             at = m.end()
-        return f"<span>{out}{esc(text[at:])}\n</span>"
+        out += esc(text[at:])
+        # Deep source indents would push wrapped lines far right. <u> hides the spaces on screen but keeps them for copying.
+        deep = re.match(r" {5,}(?=[^ |])", text) if lang in ("esql", "kql") else None
+        return f'<span class="deep"><u>{deep[0]}</u>{out[len(deep[0]):]}\n</span>' if deep else f"<span>{out}\n</span>"
 
     return "".join(map(line, code.split("\n")))
 
@@ -229,10 +241,10 @@ def render_readme(pack, m):
     out = re.sub(r"<p><strong>Rating\.</strong> Confidence (\w+), noise (\w+), cost (\w+)\.</p>",
                  lambda r: '<p class="rating">' + "".join(f'<span class="level {v}">{k} <b>{v}</b></span>' for k, v in zip(("Confidence", "Noise", "Cost"), r.groups())) + "</p>", out)
     out = re.sub(r"<td>(T\d{4}(?:\.\d{3})?)</td>", lambda t: f'<td><a href="https://attack.mitre.org/techniques/{t[1].replace(".", "/")}/">{t[1]}</a></td>', out)
-    first = 8
-    rows = "".join(f'<tr{" class=extra" if i >= first else ""}><td>{esc(r["type"])}</td><td><code>{esc(r["value"])}</code></td><td>{esc(r["context"])}</td><td>{esc(r["first_seen"])}</td></tr>'
-                   for i, r in enumerate(read_iocs(pack)[1]))
-    table = f'<table class="iocs cut"><thead><tr><th>Type</th><th>Value</th><th>Context</th><th>First seen</th></tr></thead><tbody>{rows}</tbody></table>'
+    first, iocs = 8, read_iocs(pack)[1]
+    rows = "".join(f'<tr{" class=extra" if i >= first else ""}><td>{esc(r["type"])}</td><td><code>{esc(r["value"])}</code></td><td>{esc(r["context"])}{f"<br><span class=quiet>First seen {esc(r['first_seen'])}</span>" if r["first_seen"] else ""}</td></tr>'
+                   for i, r in enumerate(iocs))
+    table = f'<table class="iocs cut"><thead><tr><th>Type</th><th>Value</th><th>Context</th></tr></thead><tbody>{rows}</tbody></table>'
     show = f'<button class="button showall" type="button">{icon("down")}Show all {m["iocs"]}</button>' if m["iocs"] > first else ""
     table += f'<div class="actions">{show}{copy_button("Copy values", "iocs", "button")}</div>'
     out = out.replace('<h2 id="hunts">', table + '\n<h2 id="hunts">', 1)
@@ -242,15 +254,27 @@ def render_readme(pack, m):
     out = re.sub(r'(<th>How it shows up here</th>)', r'\1<th>Hunts</th>', out, count=1)
     out = re.sub(r'(<td><a href="https://attack\.mitre\.org/techniques/[^"]+">(T[\d.]+)</a></td>(?:\s*<td>.*?</td>){2})',
                  lambda r: r[1] + f'<td>{", ".join(f"""<a href="#{ids.get(h, "")}">{h}</a>""" for h in by_technique.get(r[2], [])) or NOT_TAGGED}</td>', out)
+    out = re.sub(r'(<td><a href="https://attack\.mitre\.org/techniques/[^"]+">T[\d.]+</a></td>\s*)<td>(.*?)</td>',
+                 lambda r: f'{r[1]}<td><span class="wide">{r[2]}</span><button class="unfold" type="button" aria-expanded="false">{r[2]}{icon("down")}</button></td>', out)
+    out = re.sub(r'(<h2 id="mitre-attck">.*?)<table>', r'\1<table class="attack">', out, count=1, flags=re.S)
+    out = hunt_heads(pack, out)
     body, refs = out.split('<h2 id="references">', 1)
     for s in m["sources"]:
         if s["tier"] != "primary":
             refs = refs.replace(f'<a href="{esc(s["url"])}">', f'<span class="level">{s["tier"].title()}</span> <a href="{esc(s["url"])}">', 1)
     out = label_cells(body) + '<h2 id="references">' + refs
-    toc = "".join(f'<li><a href="#{t["id"]}">{esc(html.unescape(t["name"]))}</a></li>' for t in engine.toc_tokens)
+    names = {t["id"]: esc(html.unescape(t["name"])) for t in engine.toc_tokens}
     if m.get("changes"):
         out += '<h2 id="changes">Changes</h2><ul>' + "".join(f'<li><time datetime="{c["date"]}">{human(c["date"])}</time>: {esc(c["note"])}</li>' for c in reversed(m["changes"])) + "</ul>"
-        toc += '<li><a href="#changes">Changes</a></li>'
+        names["changes"] = "Changes"
+    parts = dict((re.match(r'<h2 id="([^"]+)"', p)[1], p) for p in re.split(r'(?=<h2 id=")', out) if p.strip())
+    if set(parts) != set(names) or set(names) - set(ORDER):
+        raise SystemExit(f"{pack.name}: sections do not match ORDER: {sorted(set(parts) ^ set(names))}")
+    order = [i for i in ORDER if i in parts]
+    out = "".join(parts[i] for i in order)
+    hunts = "".join(f'<li><a class="sub" href="#{i}"><b>{n}</b> <span>{title}</span></a></li>'
+                    for i, n, title in re.findall(r'<h3 id="(h\d+-[^"]*)">(H\d+): (.*?)</h3>', out))
+    toc = "".join(f'<li><a href="#{i}">{names[i]}</a>{f"<ul>{hunts}</ul>" if i == "hunts" else ""}</li>' for i in order)
 
     return keep_whole(out), toc
 
@@ -273,20 +297,38 @@ def hunts_by_technique(pack):
     return out
 
 
+def hunt_heads(pack, out):
+    """Put the rating, techniques and test counts under each hunt title, so a reader can judge a hunt before the query."""
+    tests, techniques = json.loads((pack / "tests.json").read_text()), sigma_techniques(pack)
+
+    def head(part):
+        m = re.match(r'<h3 id="h\d+-[^"]*">(H\d+): .*?</h3>', part)
+        rating = re.search(r'<p class="rating">.*?</p>\s*', part)
+        if not m or not rating:
+            return part
+        t, tags = tests[m[1]], ", ".join(sorted(set(techniques.get(m[1], []))))
+        proof = f'<p class="proof">Tested to find {events(t["hit"], "attack")} and ignore {events(t["miss"], "normal")}.{f" ATT&amp;CK: {tags}." if tags else ""}</p>'
+        return m[0] + rating[0] + proof + part[m.end():rating.start()] + part[rating.end():]
+
+    return "".join(map(head, re.split(r'(?=<h3 id="h\d+-)', out)))
+
+
+def events(found, kind):
+    return f"{len(found)} {kind} event{'s' if len(found) != 1 else ''}"
+
+
 def coverage(pack, ids):
-    """Per hunt: techniques, the data it needs and how many test events prove it, all read from the pack's own files."""
+    """Per hunt: what it looks for, the data it needs and its rating, all read from the pack's own files."""
     md = (pack / "README.md").read_text()
-    tests = json.loads((pack / "tests.json").read_text())
-    techniques = sigma_techniques(pack)
     rows = ""
     for hunt, title, body in re.findall(r"(?ms)^### (H\d+): (.+?)$(.*?)(?=^### H\d+: |^## )", md):
         source = re.search(r"\*\*Data source\.\*\* (.+?)(?: Fields:|\n)", body)
-        t = tests.get(hunt, {})
+        rating = re.search(r"Confidence (\w+), noise (\w+), cost (\w+)\.", body).groups()
         rows += (f'<tr><td><a href="#{ids.get(hunt, '')}">{hunt}</a></td><td>{esc(title)}</td><td>{esc(source[1]) if source else ""}</td>'
-                 f'<td>{", ".join(sorted(set(techniques.get(hunt, [])))) or NOT_TAGGED}</td><td>{len(t.get("hit", []))} found, {len(t.get("miss", []))} ignored</td></tr>')
-    return ('<p>Tests count the sample events a hunt must find and the normal events it must ignore. ATT&amp;CK comes from the tags on its Sigma rule.</p>'
+                 + "".join(f"<td>{r.title()}</td>" for r in rating) + "</tr>")
+    return ('<p>Confidence is how likely a hit is this threat. Noise is how many harmless hits to expect. Cost is how much data the query reads.</p>'
             '<p>Open in Kibana keeps your Kibana address in this browser only. <button class="kibana-set" type="button">Change the address</button></p>'
-            f'<table class="coverage"><thead><tr><th>Hunt</th><th>Looks for</th><th>Data needed</th><th>ATT&amp;CK</th><th>Tests</th></tr></thead><tbody>{rows}</tbody></table>')
+            f'<table class="coverage"><thead><tr><th>Hunt</th><th>Looks for</th><th>Data needed</th><th>Confidence</th><th>Noise</th><th>Cost</th></tr></thead><tbody>{rows}</tbody></table>')
 
 
 def ticket(pack, m):
@@ -341,7 +383,7 @@ def check_buttons(name, text):
     main_part = text.split("<main", 1)[1].split("</main>")[0]
     for tag in re.findall(r"<button[^>]*>", main_part):
         cls = set((re.search(r'class="([^"]*)"', tag) or ["", ""])[1].split())
-        if not cls & {"button", "small", "menu-button", "kibana-set"} and 'role="tab"' not in tag and "data-severity" not in tag:
+        if not cls & {"button", "small", "menu-button", "kibana-set", "unfold"} and 'role="tab"' not in tag and "data-severity" not in tag:
             raise SystemExit(f"{name}: button without a shared style: {tag}")
     rest = re.sub(r'<(div|span) class="(?:actions|tools|menus)">.*?</\1>(?!</button>)', "", main_part, flags=re.S)
     if re.search(r'</(?:button|a)>\s*<(?:button|a) class="(?:button|small)', rest):

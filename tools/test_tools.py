@@ -1,8 +1,10 @@
 """Self-checks for the parts where a silent mistake would publish something harmful or wrong."""
 import datetime as dt
+import html
+import re
 
 import build_site
-from build_site import check_buttons, keep_whole, feed
+from build_site import check_buttons, keep_whole, feed, paint
 from collect import covered_by, score, when
 from common import live_indicators, refang, sections
 
@@ -49,4 +51,7 @@ assert "<pubDate>Mon, 21 Dec 2026 03:34:19 +0000</pubDate>" in feed(packs)
 code = '<a href="/x/2026-12-25-a/CVE-2026-1234"><code>CVE-2026-1234</code></a><pre>2026-12-25</pre>'
 assert keep_whole(code) == code
 assert keep_whole("<p>CVE-2026-1234, 2026-12-25</p>") == '<p><span class="nw">CVE-2026-1234</span>, <span class="nw">2026-12-25</span></p>'
+# Hiding deep indents on screen must not change the copied query.
+query = 'FROM a\n| WHERE x IN ("b",\n              "c<d")\n     | LIMIT 1'
+assert html.unescape(re.sub("<[^>]+>", "", paint(query, "esql"))) == query + "\n" and paint(query, "esql").count('class="deep"') == 1
 print("ok")

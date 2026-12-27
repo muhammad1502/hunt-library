@@ -11,7 +11,7 @@ function glide(box, target) {
   pill.hidden = !target;
   if (!target) return;
   const b = box.getBoundingClientRect(), t = target.getBoundingClientRect();
-  pill.style.translate = `${t.left - b.left}px ${t.top - b.top}px`;
+  pill.style.translate = `${t.left - b.left}px ${t.top - b.top + box.scrollTop}px`;
   pill.style.width = t.width + 'px'; pill.style.height = t.height + 'px';
 }
 const placeAll = () => {
@@ -178,11 +178,20 @@ if (showAll) showAll.onclick = () => {
   first.tabIndex = -1; first.focus({ preventScroll: true });
 };
 
+// On phones a technique shows its name, and a tap shows the rest.
+for (const b of $$('.unfold')) b.onclick = () => b.setAttribute('aria-expanded', b.closest('tr').classList.toggle('open'));
+
 // Page contents follow the reader.
 const toc = $('.toc');
 if (toc) {
   const links = $$('a', toc), heads = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   let current;
+  // The list scrolls by itself when it is taller than the window. Keep the current entry in sight.
+  const reveal = () => {
+    const a = links[current], top = a.offsetTop;
+    if (top < toc.scrollTop || top + a.offsetHeight > toc.scrollTop + toc.clientHeight) toc.scrollTop = top - toc.clientHeight / 2;
+  };
+  toc.addEventListener('toggle', e => { if (e.newState === 'open') reveal(); });
   const follow = () => {
     const end = innerHeight + scrollY >= root.scrollHeight - 4;
     const i = end ? heads.length - 1 : Math.max(0, heads.findLastIndex(h => h.getBoundingClientRect().top < innerHeight * .3));
@@ -190,7 +199,7 @@ if (toc) {
     current = i;
     links.forEach((a, n) => n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     $('.toc-bar span').textContent = links[i].textContent;
-    glide(toc, links[i]);
+    reveal(); glide(toc, links[i]);
   };
   addEventListener('scroll', () => requestAnimationFrame(follow), { passive: true });
   follow();
@@ -205,20 +214,22 @@ if (list) {
   let packs, shown = STEP;
   const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
   const day = d => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  // Same markup as item() and days() in tools/build_site.py.
+  // Same markup as side(), item() and days() in tools/build_site.py.
+  const side = p => [`${p.hunts} hunts`, ...p.cves.slice(0, 2), ...p.cves.length > 2 ? [`and ${p.cves.length - 2} more`] : []];
   const item = p => {
     const a = el('a', '', p.title); a.href = `packs/${p.id}/`;
     return el('li', 'item', el('p', 'meta', el('span', `sev ${p.severity}`, p.severity[0].toUpperCase() + p.severity.slice(1)), p.platforms.join(', ')),
-      el('h4', '', a), el('p', '', p.summary));
+      el('h4', '', a), el('p', '', p.summary), el('p', 'side', ...side(p).map(t => el('span', '', t))));
   };
   const text = p => [p.title, p.summary, p.id, ...p.cves, ...p.malware, ...p.actors, ...p.attack, ...p.platforms, ...p.tags].join(' ').toLowerCase();
   const draw = () => {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean), active = words.length > 0 || KEYS.some(value);
-    const hits = packs.filter(p => words.every(w => p.text.includes(w)) && KEYS.every(k => !value(k) || [].concat(p[k]).includes(value(k))));
+    // Without a filter the newest pack is already shown at the top of the page.
+    const hits = !active ? packs.slice(1) : packs.filter(p => words.every(w => p.text.includes(w)) && KEYS.every(k => !value(k) || [].concat(p[k]).includes(value(k))));
     const groups = Object.groupBy ? Object.groupBy(hits.slice(0, shown), p => p.published) : hits.slice(0, shown).reduce((g, p) => ((g[p.published] ||= []).push(p), g), {});
     list.replaceChildren(...Object.entries(groups).map(([d, ps]) => el('section', 'day', el('h3', '', day(d)), el('ul', '', ...ps.map(item)))));
     if (!hits.length) list.append(el('p', 'none', 'No pack matches. Clear the filters or try another word.'));
-    $('#heading').textContent = active ? `${hits.length} matching ${hits.length === 1 ? 'pack' : 'packs'}` : 'All packs';
+    $('#heading').textContent = active ? `${hits.length} matching ${hits.length === 1 ? 'pack' : 'packs'}` : 'More packs';
     $('#count').textContent = active ? $('#heading').textContent : '';
     $('#clear').hidden = !active; more.hidden = hits.length <= shown;
     for (const k of KEYS.slice(1)) {

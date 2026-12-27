@@ -44,7 +44,7 @@ All indicators are in [iocs.csv](iocs.csv), defanged, each with its source. Hash
 
 ## Hunts
 
-The payloads use the number 9911 in every name. Microsoft [also saw 9977 in passive DNS][1] and links the `zz` plus number style to other attacks, so most hunts below match the pattern and not only 9911.
+The payloads use the number 9911 in every name. Microsoft [also saw 9977 in passive DNS][1] and links the `zz` plus number style to other attacks, so most hunts match the pattern and not only 9911.
 
 ### H1: SerDia updater writes code to a startup or staging folder
 

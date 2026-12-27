@@ -48,6 +48,7 @@ Every hunt ends with `**Rating.** Confidence x, noise x, cost x.`, each high, me
 - Two radii (18px surfaces, full pills for controls), one button, one sliding pill for every "pick one" control, one menu.
 - Buttons come in two sizes: `.button` (44px) and `.small` (36px, inside a query box). Two or more buttons always sit in `.actions` or `.tools`, which set the gap. The build fails otherwise.
 - Every copy button comes from `copy_button()`. Never use the browser's own `prompt()` or `alert()`; use a `.menu` popover.
+- A pack page puts what a reader acts on first: hunts, triage, containment and hardening come before the indicators and ATT&CK. `ORDER` in `tools/build_site.py` sets this. The README keeps its own order, so text must not say "above" or "below" about another section.
 - Text lines stay under about 80 characters. CVE numbers and dates never break across lines (`keep_whole()`). A list of more than 12 choices gets a box to narrow it.
 - Before adding anything to a page, reuse a part that exists, then look at it on a phone and a desktop.
 - Motion starts at the control that caused it, stays under half a second, and never delays content.

@@ -85,7 +85,7 @@ svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .switch[aria-checked=true] i{translate:20px}
 .switch[aria-checked=true]:active i{translate:14px}
 .switch[aria-checked=true] .moon{opacity:1}.switch[aria-checked=true] .sun{opacity:0}
-html:not(.js) :is(.switch,.filters,.small,.showall,[data-copy],.kibana-set,.bar:has(.pick)),.js .plain:not(.on){display:none}
+html:not(.js) :is(.switch,.filters,.small,.showall,[data-copy],.kibana-set,.unfold,.bar:has(.pick)),.js .plain:not(.on){display:none}
 /* Without scripts there are no tabs, so every query is shown under its language name. */
 html:not(.js) .panel[data-name]::before{content:attr(data-name);display:block;padding:12px 0 8px;font-weight:550}
 
@@ -136,27 +136,27 @@ input::placeholder{color:var(--quiet);opacity:1}
 :is(.sev,.level).high{background:var(--fill);border-color:var(--fill);color:var(--text)}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:15px;color:var(--quiet)}
 
-.intro{padding:72px 0 56px}
+.intro{padding:56px 0 40px}
 .intro .lede{font-size:clamp(18px,2vw,21px);line-height:1.45;color:var(--quiet);max-width:35em;margin-top:20px}
 .intro .facts{margin-top:20px;font-size:15px;color:var(--quiet)}
 
 /* The newest pack leads the page, in the brand blue in both themes. */
 .lead{color-scheme:dark;background:var(--deep);color:#fff;border-radius:var(--round);display:grid;grid-template-columns:1fr 1fr;overflow:hidden;--focus:var(--pale)}
-.lead>div{padding:40px;display:flex;flex-direction:column;align-items:flex-start}
+.lead>div{padding:32px;display:flex;flex-direction:column;align-items:flex-start}
 .lead .meta,.lead p{color:var(--pale)}
 .lead .sev{background:var(--pale);border-color:var(--pale);color:var(--ink)}
-.lead h2{margin:20px 0 12px}
+.lead h2{margin:16px 0 8px}
 .lead .button{margin-top:auto}
-.lead p:not(.meta){margin-bottom:32px}
-.lead pre{background:color-mix(in srgb,var(--deep) 32%,var(--ink));padding:40px 32px 0;color:color-mix(in srgb,var(--pale) 25%,#fff)}
-.lead code{display:block;max-height:400px;overflow:hidden;
+.lead p:not(.meta){margin-bottom:24px}
+.lead pre{background:color-mix(in srgb,var(--deep) 32%,var(--ink));position:relative;color:color-mix(in srgb,var(--pale) 25%,#fff)}
+.lead code{position:absolute;inset:32px 32px 0;overflow:hidden;
   /* Eased stops: a straight two-stop fade shows a visible band. */
   mask-image:linear-gradient(#000 48%,rgb(0 0 0/.92) 58%,rgb(0 0 0/.72) 68%,rgb(0 0 0/.42) 80%,rgb(0 0 0/.14) 92%,transparent)}
 
-.filters{display:grid;gap:16px;margin:64px 0 0}
+.filters{display:grid;gap:16px;margin:40px 0 0}
 .filters .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .filters .row .pick{margin-right:auto}
-.result{display:flex;align-items:center;gap:20px;min-height:44px;margin:40px 0 8px}
+.result{display:flex;align-items:center;gap:20px;min-height:44px;margin:32px 0 0}
 .day{margin:0 0 32px}
 .day>h3{font-size:15px;font-weight:550;letter-spacing:0;color:var(--quiet);padding:12px 0}
 .day ul{list-style:none;padding:0}
@@ -172,6 +172,12 @@ input::placeholder{color:var(--quiet);opacity:1}
 /* Widths are in em, not ch: a ch changes with the font, so columns would resize when Inter arrives. 37.7em is about 78 characters. */
 .item p:not(.meta){color:var(--quiet);max-width:37.7em}
 .plain{margin-top:64px}
+.item p.side{display:none}
+@media(min-width:861px){
+  .item{display:grid;grid-template-columns:minmax(0,1fr) 160px;column-gap:40px}
+  .item>*{grid-column:1}
+  .item p.side{grid-area:1/2/span 3/auto;display:flex;flex-direction:column;align-items:flex-end;font-size:15px;font-variant-numeric:tabular-nums}
+}
 .none{padding:32px 0 64px;color:var(--quiet)}
 
 .how{margin-top:72px;background:var(--surface);padding:72px 0}
@@ -184,25 +190,29 @@ input::placeholder{color:var(--quiet);opacity:1}
 
 .pack .intro{padding:40px 0 48px;border-bottom:1px solid var(--line)}
 .pack h1{font-size:clamp(32px,4.4vw,48px);max-width:15.46em;margin-top:16px;view-transition-name:pack-title}
-.split{display:grid;grid-template-columns:184px minmax(0,1fr);gap:56px;padding-top:48px}
+.split{display:grid;grid-template-columns:216px minmax(0,1fr);gap:48px;padding-top:48px}
 .split article>:is(p,ul,ol){max-width:38.9em}
 .split article>:is(p,ul,ol,.note){margin:0 0 16px}
 .split article>:is(ul,ol){padding-left:22px}
 .split article li{margin-bottom:8px}.split article li::marker{color:var(--quiet)}
 .split article h2{margin:64px 0 16px}.split article>h2:first-child{margin-top:0}
 .split article>h2+table{margin-top:16px}
-@media(min-width:861px){.coverage td:last-child{white-space:nowrap}}
 .split article h3{margin:48px 0 12px}
 strong{font-weight:650}
 .toc-bar{display:none}
 @media(min-width:861px){
-  .toc{display:block;position:sticky;top:calc(var(--nav) + 24px);align-self:start;isolation:isolate;background:none;overflow:visible;padding:0;margin-left:-16px;min-width:0;max-width:none;opacity:1;scale:none;box-shadow:none}
+  .toc{display:block;position:sticky;top:calc(var(--nav) + 24px);align-self:start;isolation:isolate;background:none;max-height:calc(100vh - var(--nav) - 48px);scrollbar-width:thin;padding:0;margin-left:-16px;min-width:0;max-width:none;opacity:1;scale:none;box-shadow:none}
   .toc .glide{background:var(--fill);box-shadow:none}
 }
 .toc ul{list-style:none;padding:0}
 .toc a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--pill);color:var(--quiet);text-decoration:none;font-size:15px}
 @media(hover:hover){.toc a:hover{color:var(--text)}}
 .toc a[aria-current]{color:var(--text)}
+.toc .sub{align-items:baseline;gap:8px;min-height:36px;padding:7px 16px 7px 28px;font-size:14px;line-height:1.4}
+.toc .sub b{flex:none;width:20px;font-weight:600}
+.toc .sub span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.toc .glide{border-radius:20px}
+.toc-bar span{overflow:hidden;text-overflow:ellipsis}
 
 code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"zero"}
 code{font-size:.86em;overflow-wrap:anywhere}
@@ -212,6 +222,7 @@ pre{margin:0;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:
 pre code{font-size:inherit}
 /* A wrapped line hangs under its own start, so long queries stay readable without sideways scrolling. */
 pre span{display:block;padding-left:4ch;text-indent:-4ch}
+pre .deep{padding-left:8ch}pre u{font-size:0}
 pre b{font-weight:650;color:var(--accent)}
 pre i{font-style:normal;color:var(--string)}
 pre s{text-decoration:none;color:var(--quiet)}
@@ -221,6 +232,8 @@ pre s{text-decoration:none;color:var(--quiet)}
 .query .panel{padding:8px 24px 24px}
 .query .tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .rating{display:flex;flex-wrap:wrap;gap:8px}
+.split article>.proof{font-size:15px;color:var(--quiet)}
+.unfold{display:none}
 .kibana-set{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline 1px color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:.18em}
 @media(hover:hover){.kibana-set:hover{text-decoration-color:currentColor}}
 .query .note{font-size:15px;color:var(--quiet);margin-bottom:12px}
@@ -239,7 +252,7 @@ th,td{text-align:left;vertical-align:top;padding:12px 20px 12px 0;border-bottom:
 th{color:var(--quiet);font-weight:550}
 td:first-child{white-space:nowrap}
 .js .cut .extra{display:none}
-.iocs{table-layout:fixed}.iocs th:nth-child(1){width:100px}.iocs th:nth-child(2){width:42%}.iocs th:nth-child(4){width:120px}
+.iocs{table-layout:fixed}.iocs th:nth-child(1){width:100px}.iocs th:nth-child(2){width:42%}
 
 footer{padding:40px 0 48px;font-size:15px;color:var(--quiet)}
 .pack footer{margin-top:72px;border-top:1px solid var(--line)}
@@ -256,7 +269,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 
 @media(max-width:860px){
   .lead{grid-template-columns:1fr}
-  .lead>div{padding:28px 24px}.lead pre{padding:24px 24px 0}.lead code{max-height:196px}
+  .lead>div{padding:28px 24px}.lead pre{height:220px}.lead code{inset:24px 24px 0}
   .how .wrap{grid-template-columns:1fr}.how .actions{grid-column:1;margin-left:0}
   .split{display:block;padding-top:0}
   .pack .intro{border:0;padding-bottom:24px}
@@ -279,10 +292,20 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   .query{margin-inline:calc(-1*var(--gutter));border-radius:0}.query .panel{padding:8px 20px 24px}
   .query .bar{padding:12px 20px}.pick button{padding:0 12px}
   pre{font-size:13px}
+  .lead pre{display:none}
   /* Rows stack, so long hashes wrap and the page never scrolls sideways. */
   table,tbody,tr,td{display:block}thead{display:none}
   tr{padding:12px 0;border-bottom:1px solid var(--line)}td{padding:0 0 4px;border:0}td:nth-child(n+3)::before{content:attr(data-label)": ";color:var(--quiet)}td:first-child{color:var(--quiet)}
+  .coverage td:nth-child(n+4){display:inline-block;margin-right:16px}
+  .js .attack .wide{display:none}
+  .js .attack tr{display:grid;grid-template-columns:92px 1fr;align-items:center;padding:4px 0}
+  .js .attack td{padding:0}.js .attack td:nth-child(n+3){grid-column:1/-1;display:none;padding-bottom:8px}
+  .js .attack .open td{display:block;animation:show var(--quick)}
+  .js .unfold{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+  .unfold svg{width:16px;height:16px;color:var(--quiet);transition:rotate var(--steady) var(--move)}
+  .unfold[aria-expanded=true] svg{rotate:180deg}
 }
+@keyframes show{from{opacity:0}}
 .menus{display:flex;gap:8px}
 @media(prefers-reduced-motion:reduce){
   *,::before,::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scale:none!important}
