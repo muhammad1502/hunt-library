@@ -51,6 +51,6 @@ Every hunt ends with `**Rating.** Confidence x, noise x, cost x.`, each high, me
 - A pack page puts what a reader acts on first: hunts, triage, containment and hardening come before the indicators and ATT&CK. `ORDER` in `tools/build_site.py` sets this. The README keeps its own order, so text must not say "above" or "below" about another section.
 - Text lines stay under about 80 characters. CVE numbers and dates never break across lines (`keep_whole()`). A list of more than 12 choices gets a box to narrow it.
 - Before adding anything to a page, reuse a part that exists, then look at it on a phone and a desktop.
-- Motion starts at the control that caused it, stays under half a second, and never delays content.
+- Motion starts at the control that caused it, stays under half a second, and never delays content. It uses the four spring tokens in `site/style.css`: `--fast`, `--move`, `--slow` and `--fade`.
 - Severity is written as a word. Colour only supports it.
 - Check light and dark, 320px to 1920px, keyboard use, and no sideways scrolling.

@@ -23,9 +23,11 @@
   --focus:light-dark(var(--mid),var(--pale));
   --shadow:0 12px 32px color-mix(in srgb,var(--deep) 22%,transparent),0 2px 6px color-mix(in srgb,var(--deep) 14%,transparent);
   --round:18px;--pill:999px;--gutter:20px;--nav:52px;
-  /* Material 3 emphasized decelerate for things that arrive, standard for things that move. */
-  --arrive:cubic-bezier(.05,.7,.1,1);--move:cubic-bezier(.2,0,0,1);
-  --quick:.15s;--steady:.3s;
+  /* Material 3 standard springs, as duration and curve. Fast: switches and buttons. Move: menus and sliding pills. Slow: whole pages. Fade: colour and opacity. */
+  --fast:156ms linear(0,0.003 1.3%,0.011 2.6%,0.022 3.9%,0.038 5.1%,0.057 6.4%,0.101 9%,0.181 12.8%,0.385 21.8%,0.469 25.7%,0.521 28.3%,0.571 30.8%,0.639 34.7%,0.68 37.3%,0.736 41.1%,0.783 45%,0.824 48.8%,0.859 52.7%,0.896 57.8%,0.925 62.9%,0.951 69.4%,0.97 75.8%,0.982 82.2%,0.99 88.6%,0.998 98.9%,1);
+  --move:220ms linear(0,0.005 1.8%,0.02 3.6%,0.042 5.5%,0.07 7.3%,0.12 10%,0.178 12.7%,0.383 21.8%,0.463 25.5%,0.537 29.1%,0.588 31.8%,0.651 35.5%,0.72 40%,0.767 43.7%,0.817 48.2%,0.859 52.8%,0.898 58.2%,0.928 63.7%,0.95 69.1%,0.969 75.5%,0.982 81.9%,0.99 88.2%,0.998 99.1%,1);
+  --slow:linear(0,0.005 1.8%,0.019 3.6%,0.041 5.4%,0.068 7.2%,0.111 9.5%,0.16 11.9%,0.44 24.4%,0.514 28%,0.583 31.6%,0.655 35.8%,0.718 39.9%,0.772 44.1%,0.818 48.3%,0.861 53.1%,0.895 57.8%,0.925 63.2%,0.95 69.2%,0.968 75.1%,0.981 81.7%,0.99 88.2%,0.998 99.6%,1);
+  --fade:138ms linear(0,0.007 1.5%,0.027 2.9%,0.055 4.4%,0.089 5.8%,0.129 7.3%,0.171 8.7%,0.351 14.5%,0.437 17.4%,0.516 20.3%,0.553 21.8%,0.621 24.7%,0.68 27.6%,0.707 29%,0.754 31.9%,0.795 34.8%,0.845 39.2%,0.884 43.5%,0.904 46.4%,0.921 49.3%,0.947 55.1%,0.965 60.9%,0.979 68.2%,0.988 75.4%,0.994 85.6%,0.998 98.6%,1);
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -44,7 +46,7 @@ h3{font-size:21px;line-height:1.3;letter-spacing:-.012em}
 p,li,td{text-wrap:pretty}
 .nw{white-space:nowrap}
 ::selection{background:var(--pale);color:var(--ink)}
-a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);transition:text-decoration-color var(--quick)}
+a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);transition:text-decoration-color var(--fade)}
 @media(hover:hover){a:hover{text-decoration-color:currentColor}}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 [hidden]{display:none!important}
@@ -63,14 +65,14 @@ svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .top a{color:var(--text);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;font-size:15px}
 @media(hover:hover){.top a:hover{color:var(--accent)}}
 .brand{font-weight:650;letter-spacing:-.01em;margin-right:auto}
-.links{display:flex;gap:24px;margin-right:12px;transition:opacity var(--quick)}
+.links{display:flex;gap:24px;margin-right:12px;transition:opacity var(--fade)}
 
 /* Search opens out of its icon. clip-path keeps it off the layout. */
 .find{position:relative;width:44px;height:44px}
-.find input[type=search]{position:absolute;right:0;top:2px;width:44px;min-height:40px;padding-right:44px;clip-path:inset(0 0 0 max(0px,100% - 44px) round var(--pill));border-color:transparent;background:transparent;cursor:pointer;transition:clip-path var(--steady) var(--arrive),width 0s var(--steady),background var(--quick)}
-.find input::placeholder{opacity:0;transition:opacity var(--quick)}
+.find input[type=search]{position:absolute;right:0;top:2px;width:44px;min-height:40px;padding-right:44px;clip-path:inset(0 0 0 max(0px,100% - 44px) round var(--pill));border-color:transparent;background:transparent;cursor:pointer;transition:clip-path var(--move),width 0s 220ms,background var(--fade)}
+.find input::placeholder{opacity:0;transition:opacity var(--fade)}
 @media(hover:hover){.find:hover input[type=search]{background:var(--fill)}}
-.find:focus-within input[type=search]{width:264px;transition:clip-path var(--steady) var(--arrive),background var(--quick);clip-path:inset(0 round var(--pill));background:var(--raised);border-color:var(--edge);cursor:text}
+.find:focus-within input[type=search]{width:264px;transition:clip-path var(--move),background var(--fade);clip-path:inset(0 round var(--pill));background:var(--raised);border-color:var(--edge);cursor:text}
 .find:focus-within input::placeholder{opacity:1}
 .find svg{position:absolute;right:13px;top:13px;pointer-events:none}
 .top nav:has(.find:focus-within) .links{opacity:0;pointer-events:none}
@@ -78,7 +80,7 @@ svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:
 /* Theme switch: the thumb squashes while pressed, then slides. */
 .switch{width:52px;height:32px;min-height:0;padding:0;border-radius:var(--pill);border:0;background:var(--fill);position:relative;cursor:pointer}
 .switch::after{content:"";position:absolute;inset:-6px 0}
-.switch i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;transform-origin:left;transition:translate var(--steady) var(--move),width var(--quick) var(--move)}
+.switch i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;transform-origin:left;transition:translate var(--fast),width var(--fast)}
 .switch svg{width:14px;height:14px;grid-area:1/1}
 .switch .moon{opacity:0}
 .switch:active i{width:30px}
@@ -90,7 +92,7 @@ html:not(.js) :is(.switch,.filters,.small,.showall,[data-copy],.kibana-set,.unfo
 html:not(.js) .panel[data-name]::before{content:attr(data-name);display:block;padding:12px 0 8px;font-weight:550}
 
 .button,.menu-button,.small,input:is([type=search],[type=url]){font:inherit;font-size:16px;min-height:44px;border-radius:var(--pill);border:1px solid var(--edge);background:var(--raised);color:var(--text)}
-.button,.menu-button,.small{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;font-weight:550;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background var(--quick),scale var(--quick)}
+.button,.menu-button,.small{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;font-weight:550;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background var(--fade),scale var(--fast)}
 @media(hover:hover){:is(.button,.menu-button,.small):hover{background:var(--fill)}}
 :is(.button,.menu-button,.small):active{scale:.97}
 .button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -101,18 +103,18 @@ input::placeholder{color:var(--quiet);opacity:1}
 
 /* One sliding pill for every "pick one of these": severity, query language, page contents. */
 .pick{position:relative;isolation:isolate;display:inline-flex;padding:4px;border-radius:var(--pill);background:var(--fill)}
-.pick :is(label,button){font:inherit;font-size:15px;font-weight:550;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;border:0;border-radius:var(--pill);background:none;color:var(--quiet);cursor:pointer;white-space:nowrap;transition:color var(--quick)}
+.pick :is(label,button){font:inherit;font-size:15px;font-weight:550;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;border:0;border-radius:var(--pill);background:none;color:var(--quiet);cursor:pointer;white-space:nowrap;transition:color var(--fade)}
 .pick :is(label:has(:checked),[aria-selected=true]){color:var(--text)}
 @media(hover:hover){.pick :is(label,button):hover{color:var(--text)}}
 .pick input{position:absolute;opacity:0;pointer-events:none}
 .pick label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:1px}
 .glide{position:absolute;z-index:-1;left:0;top:0;border-radius:var(--pill);background:var(--thumb);box-shadow:0 1px 4px color-mix(in srgb,var(--deep) 24%,transparent)}
-.ready .glide{transition:translate var(--steady) var(--move),width var(--steady) var(--move),height var(--steady) var(--move)}
+.ready .glide{transition:translate var(--move),width var(--move),height var(--move)}
 
 /* Menus grow out of the button that opened them. app.js sets the position and origin. */
 [popover]{color:inherit;border:0;margin:0;inset:auto}
-.menu{position:fixed;padding:8px;border-radius:var(--round);background:var(--raised);box-shadow:var(--shadow),0 0 0 1px var(--line);overflow-y:auto;overscroll-behavior:contain;min-width:200px;max-width:min(400px,100vw - 2*var(--gutter));opacity:0;scale:.9;transition:opacity var(--quick),scale var(--quick) var(--move),overlay var(--quick) allow-discrete,display var(--quick) allow-discrete}
-.menu:popover-open{opacity:1;scale:1;transition-duration:var(--quick),var(--steady),var(--steady),var(--steady);transition-timing-function:linear,var(--arrive)}
+.menu{position:fixed;padding:8px;border-radius:var(--round);background:var(--raised);box-shadow:var(--shadow),0 0 0 1px var(--line);overflow-y:auto;overscroll-behavior:contain;min-width:200px;max-width:min(400px,100vw - 2*var(--gutter));opacity:0;scale:.9;transition:opacity var(--fade),scale var(--fast),overlay .15s allow-discrete,display .15s allow-discrete}
+.menu:popover-open{opacity:1;scale:1;transition:opacity var(--fade),scale var(--move),overlay .22s allow-discrete,display .22s allow-discrete}
 @starting-style{.menu:popover-open{opacity:0;scale:.9}}
 .menu label{text-wrap:pretty;display:flex;align-items:baseline;gap:12px;min-height:44px;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.5;cursor:pointer}
 @media(hover:hover){.menu label:hover{background:var(--fill)}}
@@ -126,7 +128,7 @@ input::placeholder{color:var(--quiet);opacity:1}
 .ask [aria-invalid]{border:2px solid var(--focus)}
 .ask:popover-open{display:grid;gap:12px;padding:16px}
 .menu b{flex:none;font-weight:600;white-space:nowrap}
-.menu-button svg{width:16px;height:16px;transition:rotate var(--steady) var(--move)}
+.menu-button svg{width:16px;height:16px;transition:rotate var(--move)}
 .menu-button:has(+.menu:popover-open) svg{rotate:180deg}
 .menu-button.set{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
@@ -162,7 +164,7 @@ input::placeholder{color:var(--quiet);opacity:1}
 .day ul{list-style:none;padding:0}
 /* The hover fill reaches past the text on both sides, so the text never moves. */
 .item{position:relative;padding:24px 0;isolation:isolate;border-top:1px solid var(--line)}
-.item::before{content:"";position:absolute;z-index:-1;inset:-1px -20px;border-radius:var(--round);background:var(--surface);opacity:0;transition:opacity var(--quick)}
+.item::before{content:"";position:absolute;z-index:-1;inset:-1px -20px;border-radius:var(--round);background:var(--surface);opacity:0;transition:opacity var(--fade)}
 @media(hover:hover){.item:hover::before{opacity:1}}
 .item:has(:focus-visible)::before{opacity:1}
 .item a{color:inherit;text-decoration:none}
@@ -244,7 +246,7 @@ pre s{text-decoration:none;color:var(--quiet)}
 .small[data-copy]{min-width:112px}
 .tick path{stroke-dasharray:24;stroke-dashoffset:24}
 .tick,.done .sheet{display:none}.done .tick{display:block}
-.done .tick path{animation:draw var(--steady) var(--move) forwards}
+.done .tick path{animation:draw var(--move) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 
 table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;font-size:15px;line-height:1.5;margin:20px 0}
@@ -262,7 +264,10 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 
 /* A pack opens from the title that was clicked, and the theme spreads from its switch. */
 @view-transition{navigation:auto}
-::view-transition-group(pack-title){animation-duration:.4s;animation-timing-function:var(--move)}
+::view-transition-group(pack-title){animation-duration:336ms;animation-timing-function:var(--slow)}
+/* The old title leaves before the new one shows: the two wrap differently and would read as a double image. */
+::view-transition-old(pack-title){animation-duration:80ms}
+::view-transition-new(pack-title){animation-duration:140ms;animation-delay:70ms}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
 .spreading::view-transition-old(root),.spreading::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .spreading .pack h1,.spreading.js h1{view-transition-name:none}
@@ -300,9 +305,9 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   .js .attack .wide{display:none}
   .js .attack tr{display:grid;grid-template-columns:92px 1fr;align-items:center;padding:4px 0}
   .js .attack td{padding:0}.js .attack td:nth-child(n+3){grid-column:1/-1;display:none;padding-bottom:8px}
-  .js .attack .open td{display:block;animation:show var(--quick)}
+  .js .attack .open td{display:block;animation:show var(--fade)}
   .js .unfold{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-  .unfold svg{width:16px;height:16px;color:var(--quiet);transition:rotate var(--steady) var(--move)}
+  .unfold svg{width:16px;height:16px;color:var(--quiet);transition:rotate var(--move)}
   .unfold[aria-expanded=true] svg{rotate:180deg}
 }
 @keyframes show{from{opacity:0}}

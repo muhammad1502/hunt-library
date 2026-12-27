@@ -20,6 +20,7 @@ const placeAll = () => {
 };
 
 // Theme switch. The new theme spreads out of the switch itself.
+let spread;
 const toggle = $('.switch'), systemDark = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches;
 const showTheme = () => {
@@ -35,10 +36,11 @@ toggle.onclick = () => {
   const r = toggle.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   root.classList.add('spreading');
-  const change = document.startViewTransition(swap);
+  const change = spread = document.startViewTransition(swap);
   change.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-    { duration: 500, easing: 'cubic-bezier(.2,0,0,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-  change.finished.finally(() => root.classList.remove('spreading'));
+    { duration: 336, easing: getComputedStyle(root).getPropertyValue('--slow'), pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  // A second tap replaces the first spread, which must not end the second one early.
+  change.finished.finally(() => { if (change === spread) root.classList.remove('spreading'); });
 };
 
 // Menus open from their button: below it, or above when there is no room.
@@ -211,7 +213,7 @@ if (list) {
   const KEYS = ['severity', 'platforms', 'attack', 'cves'], q = $('#q'), more = $('#more'), STEP = 30;
   const value = k => $(`[name=${k}]:checked`)?.value || '';
   const pick = (k, v) => { const input = $$(`[name=${k}]`).find(i => i.value === v); if (input) input.checked = true; };
-  let packs, shown = STEP;
+  let packs, shown = STEP, drawn = false;
   const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
   const day = d => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   // Same markup as side(), item() and days() in tools/build_site.py.
@@ -226,8 +228,10 @@ if (list) {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean), active = words.length > 0 || KEYS.some(value);
     // Without a filter the newest pack is already shown at the top of the page.
     const hits = !active ? packs.slice(1) : packs.filter(p => words.every(w => p.text.includes(w)) && KEYS.every(k => !value(k) || [].concat(p[k]).includes(value(k))));
+    // The page arrives with the unfiltered list in place, so the first draw leaves it alone.
+    const keep = !drawn && !active; drawn = true;
     const groups = Object.groupBy ? Object.groupBy(hits.slice(0, shown), p => p.published) : hits.slice(0, shown).reduce((g, p) => ((g[p.published] ||= []).push(p), g), {});
-    list.replaceChildren(...Object.entries(groups).map(([d, ps]) => el('section', 'day', el('h3', '', day(d)), el('ul', '', ...ps.map(item)))));
+    if (!keep) list.replaceChildren(...Object.entries(groups).map(([d, ps]) => el('section', 'day', el('h3', '', day(d)), el('ul', '', ...ps.map(item)))));
     if (!hits.length) list.append(el('p', 'none', 'No pack matches. Clear the filters or try another word.'));
     $('#heading').textContent = active ? `${hits.length} matching ${hits.length === 1 ? 'pack' : 'packs'}` : 'More packs';
     $('#count').textContent = active ? $('#heading').textContent : '';
