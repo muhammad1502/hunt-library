@@ -1,0 +1,25 @@
+// H1: Cacti page requested under a script name that skips the login check
+FROM logs-nginx.access-*, logs-apache.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path)
+| WHERE path RLIKE """.*\.php/(.*/)?(logout|auth_changepassword)\.php(/.*)?"""
+| EVAL signal = CASE(
+    path RLIKE """.*/user_admin\.php/.*""" AND http.request.method == "POST", "user form sent without a login",
+    path RLIKE """.*/host\.php/.*""", "device page opened without a login",
+    "page requested under a name that skips the login check"),
+    answered = CASE(http.response.status_code >= 200 AND http.response.status_code < 400, 1, 0)
+| STATS requests = COUNT(*), answered = SUM(answered), signals = VALUES(signal), paths = VALUES(url.path), methods = VALUES(http.request.method),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| SORT answered DESC, first_seen
+
+// H2: Client that used the bypass also posts to normal Cacti pages
+FROM logs-nginx.access-*, logs-apache.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path)
+| EVAL bypass = CASE(path RLIKE """.*\.php/(.*/)?(logout|auth_changepassword)\.php(/.*)?""" AND http.response.status_code < 400, 1, 0)
+| EVAL normal_post = CASE(bypass == 0 AND http.request.method == "POST" AND path RLIKE """.*\.php""" AND http.response.status_code < 400, 1, 0),
+       normal_page = CASE(bypass == 0 AND path RLIKE """.*\.php""", url.path, null)
+| STATS bypass_requests = SUM(bypass), normal_posts = SUM(normal_post), pages = VALUES(normal_page),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| WHERE bypass_requests > 0 AND normal_posts > 0
+| SORT first_seen

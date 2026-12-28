@@ -1,0 +1,22 @@
+title: Adminer Request With A NUL Byte In The Database Name
+id: 7c2c4703-9e7b-40ff-9df5-68832d4934b5
+status: experimental
+description: Detects a web request whose query string has a db parameter and an encoded NUL byte. Adminer up to 6.3.3 passes this to the PostgreSQL PDO driver before any login, which leads to code execution.
+references:
+  - https://github.com/vrana/adminer/security/advisories/GHSA-ppcf-545x-q33p
+author: Muhammad Abdullah
+date: 2026-12-27
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-query|contains|all:
+      - 'db='
+      - '%00'
+  condition: selection
+falsepositives:
+  - Scanners that put NUL bytes in every parameter, so check that the target is an Adminer page
+level: high

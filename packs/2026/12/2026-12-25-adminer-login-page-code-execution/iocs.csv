@@ -1,0 +1,2 @@
+type,value,context,source,first_seen
+file-path,/tmp/visitor-was-here,File that the public proof of concept writes to show that code ran. An attacker would not keep it,https://github.com/vrana/adminer/security/advisories/GHSA-ppcf-545x-q33p,

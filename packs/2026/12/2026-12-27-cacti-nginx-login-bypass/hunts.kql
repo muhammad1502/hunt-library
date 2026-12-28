@@ -1,0 +1,2 @@
+// H1: Cacti page requested under a script name that skips the login check
+url.path : (*.php/logout.php* or *.php/auth_changepassword.php*)

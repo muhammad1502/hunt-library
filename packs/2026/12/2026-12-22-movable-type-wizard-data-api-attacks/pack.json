@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-22-movable-type-wizard-data-api-attacks",
+  "title": "Movable Type flaws under attack: installation wizard, Data API and code execution",
+  "date": "2026-12-22",
+  "published": "2026-12-27",
+  "severity": "critical",
+  "severity_reason": "Three flaws are exploited in the wild, among them code execution without a login, and versions past end of life are affected.",
+  "summary": "Six Apart fixed five Movable Type flaws in December and saw attacks on the Data API and the Listing Framework. CISA lists two as exploited. Hunts cover wizard and Data API requests and shells started by the CGI scripts.",
+  "cves": ["CVE-2026-125615", "CVE-2026-139968", "CVE-2026-144980", "CVE-2026-154040", "CVE-2026-150519"],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1190", "T1059.004"],
+  "sources": [
+    {"title": "Movable Type 9.3.3 / 9.0.13 / 8.8.9 Released", "publisher": "Six Apart", "url": "https://movabletype.org/news/2026/12/mt-933-released.html", "published": "2026-12-22", "tier": "primary"},
+    {"title": "[重要] Movable Type 9.3.3 / 9.0.13 / 8.8.9、Movable Type Premium 9.3.3 / 9.0.13 / 2.21 の提供を開始（セキュリティアップデート）", "publisher": "Six Apart", "url": "https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html", "published": "2026-12-22", "tier": "primary"},
+    {"title": "Movable Type 9.3.2 / 9.0.12 / 8.8.8 Released", "publisher": "Six Apart", "url": "https://movabletype.org/news/2026/12/mt-932-released.html", "published": "2026-12-01", "tier": "primary"},
+    {"title": "JVN#87281170: Movable Typeにおける複数の脆弱性", "publisher": "JVN", "url": "https://jvn.jp/jp/JVN87281170/index.html", "published": "2026-12-22", "tier": "primary"},
+    {"title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog", "publisher": "CISA", "url": "https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog", "published": "2026-12-23", "tier": "primary"}
+  ],
+  "platforms": ["Linux", "Network"],
+  "tags": ["exploited-vulnerability", "cisa-kev", "cms", "remote-code-execution", "information-disclosure"]
+}

@@ -1,0 +1,23 @@
+title: Request To The Movable Type Installation Wizard
+id: 8cb6be30-fd25-45f9-86ed-8ce43ccff0e6
+status: experimental
+description: Detects a web request for mt-wizard.cgi, the Movable Type installation wizard. It is only needed during setup and has a command injection flaw that is exploited in the wild.
+references:
+  - https://movabletype.org/news/2026/12/mt-932-released.html
+  - https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog
+author: Muhammad Abdullah
+date: 2026-12-27
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cve.2026-125615
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|contains: 'mt-wizard.cgi'
+  condition: selection
+falsepositives:
+  - A new installation of Movable Type
+  - Scanners that ask for the file on servers where it was removed, so check the response status
+level: medium

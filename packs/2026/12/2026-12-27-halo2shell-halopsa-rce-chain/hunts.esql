@@ -1,0 +1,46 @@
+// H1: Ticket or article vote request from a client that walks the exploit chain
+FROM logs-iis.access-*, logs-network_traffic.http-*, logs-nginx.access-*, logs-apache.access-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL path = TO_LOWER(url.path), method = TO_UPPER(http.request.method)
+| EVAL entry = CASE(method == "POST" AND path RLIKE """/api/(tickets|kbarticle/vote)/?""", 1, 0),
+       version_check = CASE(method == "GET" AND path RLIKE """/api/instanceinfo/?""", 1, 0),
+       staged_file = CASE(path RLIKE """/api/attachments/sentitems/.*\.(config|exe|dll|ps1|js)""", 1, 0),
+       agent_change = CASE(method == "POST" AND path RLIKE """/api/agent/?""", 1, 0)
+| STATS entry_posts = SUM(entry), version_checks = SUM(version_check), staged_files = SUM(staged_file), agent_changes = SUM(agent_change),
+        clients = VALUES(user_agent.original), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| WHERE entry_posts > 0
+| EVAL chain_steps = CASE(version_checks > 0, 1, 0) + CASE(staged_files > 0, 1, 0) + CASE(agent_changes > 0, 1, 0)
+| SORT chain_steps DESC, first_seen
+
+// H2: Program, script or web.config written to the HaloPSA attachment store
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL path = REPLACE(TO_LOWER(file.path), """\\""", "/"), action = COALESCE(TO_LOWER(MV_CONCAT(event.action, ",")), "")
+| WHERE path RLIKE """.*/attachments/sentitems/.*""" AND NOT action LIKE "*delet*"
+| EVAL signal = CASE(
+    path RLIKE """.*/web\.config""", "web.config in the attachment store",
+    path RLIKE """.*/objrefsystemhelper\.exe""", "helper from the public exploit",
+    path RLIKE """.*\.(exe|dll)""", "program in the attachment store",
+    path RLIKE """.*\.(ps1|bat|cmd|vbs)""", "script in the attachment store",
+    path RLIKE """.*\.(js|aspx?|ashx)""", "web script in the attachment store",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), files = VALUES(file.path), writers = VALUES(process.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H3: HTML renderer starts a program, or a program runs from the attachment store
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL parent = TO_LOWER(process.parent.name), name = TO_LOWER(process.name),
+       exe = REPLACE(TO_LOWER(process.executable), """\\""", "/"), parent_exe = REPLACE(TO_LOWER(process.parent.executable), """\\""", "/")
+| EVAL signal = CASE(
+    name == "objrefsystemhelper.exe", "helper from the public exploit",
+    parent == "wkhtmltoimage.exe" AND NOT name IN ("conhost.exe", "werfault.exe", "wkhtmltoimage.exe"), "HTML renderer started a program",
+    exe RLIKE """.*/attachments/sentitems/.*""", "program run from the attachment store",
+    parent_exe RLIKE """.*/attachments/sentitems/.*""", "started by a program in the attachment store",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line), programs = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen

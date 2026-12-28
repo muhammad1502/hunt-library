@@ -1,0 +1,33 @@
+title: HaloPSA HTML Renderer Starts A Program
+id: ef9f32a3-fe17-4b6d-9d63-b8e615404274
+status: experimental
+description: Detects a program started by wkhtmltoimage.exe or run from the HaloPSA SentItems attachment folder. The Halo2Shell exploit chain runs code inside the renderer and starts its helper from that folder.
+references:
+  - https://github.com/MSPNightmare/CVEs/blob/main/0-Days/Halo/Halo2Shell/README.md
+author: Muhammad Abdullah
+date: 2026-12-27
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.privilege-escalation
+  - attack.t1134.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_renderer:
+    ParentImage|endswith: '\wkhtmltoimage.exe'
+  filter_renderer:
+    Image|endswith:
+      - '\conhost.exe'
+      - '\WerFault.exe'
+      - '\wkhtmltoimage.exe'
+  selection_store:
+    - Image|contains: '\Attachments\SentItems\'
+    - ParentImage|contains: '\Attachments\SentItems\'
+  selection_helper:
+    Image|endswith: '\ObjrefSystemHelper.exe'
+  condition: (selection_renderer and not filter_renderer) or selection_store or selection_helper
+falsepositives:
+  - Unlikely
+level: high

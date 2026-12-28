@@ -1,0 +1,8 @@
+// H1: Adminer request with a NUL byte in the database name
+url.query : *db=*%00*
+
+// H2: Adminer script changed, or the marker file of the public proof of concept
+file.path : ("/tmp/visitor-was-here" or */adminer*.php) and not event.action : (deletion or deleted)
+
+// H3: PHP or web server process connects to an outside address on a port that is not web or DNS
+process.name : (php* or apache2 or httpd or frankenphp) and destination.ip : * and not destination.ip : ("10.0.0.0/8" or "172.16.0.0/12" or "192.168.0.0/16" or "127.0.0.0/8" or "169.254.0.0/16" or "fe80::/10" or "fc00::/7" or "::1") and not destination.port : (80 or 443 or 53)

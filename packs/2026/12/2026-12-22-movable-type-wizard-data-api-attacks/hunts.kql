@@ -1,0 +1,8 @@
+// H1: Request to the Movable Type installation wizard
+url.path : *mt-wizard.cgi*
+
+// H2: One client sends many different requests to the Data API
+url.path : *mt-data-api.cgi*
+
+// H3: Movable Type CGI script starts a shell or a download tool
+(process.parent.name : (mt.cgi or mt-wizard.cgi or mt-data-api.cgi) or process.parent.command_line : (*mt.cgi* or *mt-wizard.cgi* or *mt-data-api.cgi*)) and process.name : (sh or bash or dash or curl or wget or nc or ncat or id or whoami or uname or python*)

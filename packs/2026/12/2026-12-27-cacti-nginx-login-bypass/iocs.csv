@@ -1,0 +1,3 @@
+type,value,context,source,first_seen
+url-path,/cacti/user_admin.php/logout.php/,Address that runs the user administration page without a login. The PoC posts the new user form to it,https://github.com/Cacti/cacti/security/advisories/GHSA-qpc4-4j9q-wc9g,
+url-path,/cacti/host.php/logout.php/,Address that with an edit action shows a device page with its SNMP community string without a login,https://github.com/Cacti/cacti/security/advisories/GHSA-qpc4-4j9q-wc9g,

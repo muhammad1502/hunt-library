@@ -1,0 +1,24 @@
+title: Cacti Page Requested Under A Script Name That Skips The Login Check
+id: 5503ed6e-f92c-4005-9d16-a8b732903e1f
+status: experimental
+description: Detects a web request that puts logout.php or auth_changepassword.php after another PHP file in the path. On nginx without a file check this runs a Cacti admin page without a login.
+references:
+  - https://github.com/Cacti/cacti/security/advisories/GHSA-qpc4-4j9q-wc9g
+author: Muhammad Abdullah
+date: 2026-12-27
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|contains:
+      - '.php/logout.php'
+      - '.php/auth_changepassword.php'
+  condition: selection
+falsepositives:
+  - Scanners that test for the flaw, so check the response status
+level: high

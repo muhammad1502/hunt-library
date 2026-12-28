@@ -1,0 +1,3 @@
+type,value,context,source,first_seen
+file-name,mt-wizard.cgi,Installation wizard with the command injection flaw. Not needed after setup. A request for it in the access log needs a look,https://movabletype.org/news/2026/12/mt-932-released.html,
+file-name,mt-data-api.cgi,Data API script. Six Apart tells administrators to check the access log for suspicious requests to it,https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html,

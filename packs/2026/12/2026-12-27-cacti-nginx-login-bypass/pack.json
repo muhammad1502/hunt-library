@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-27-cacti-nginx-login-bypass",
+  "title": "Cacti login check skipped on nginx, with public exploit code and no fix",
+  "date": "2026-12-27",
+  "published": "2026-12-27",
+  "severity": "critical",
+  "severity_reason": "Anyone who can reach an exposed server can create an administrator, exploit code is public and no fixed release exists.",
+  "summary": "A crafted address makes Cacti 1.2.0 to 1.2.31 run an admin page without a login when nginx does not check that the PHP file exists. Hunts find the request in web logs and the client that used it.",
+  "cves": [],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1190", "T1136.001", "T1552"],
+  "sources": [
+    {"title": "Cacti 1.2.31 and develop: a stranger without a login creates an administrator account (nginx without a file check)", "publisher": "Cacti", "url": "https://github.com/Cacti/cacti/security/advisories/GHSA-qpc4-4j9q-wc9g", "published": "2026-12-27", "tier": "primary"},
+    {"title": "Cacti nginx PHP-FPM Authentication Bypass", "publisher": "Brandefense", "url": "https://brandefense.io/security-news/cacti-nginx-php-fpm-authentication-bypass/", "published": "2026-12-28", "tier": "news"}
+  ],
+  "platforms": ["Linux", "Network"],
+  "tags": ["authentication-bypass", "no-patch", "public-exploit", "network-monitoring", "nginx"]
+}

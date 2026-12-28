@@ -1,0 +1,34 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "new user form posted through the logout name", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "203.0.113.9", "http.request.method": "POST", "http.response.status_code": 302, "url.path": "/cacti/user_admin.php/logout.php/"}]},
+      {"name": "device page read through the logout name", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "203.0.113.9", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/cacti/host.php/logout.php/", "url.query": "action=edit&id=1"}]},
+      {"name": "password change name used instead", "events": [
+        {"_index": "logs-network_traffic.http-*", "host.name": "mon01", "source.ip": "203.0.113.9", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/settings.php/auth_changepassword.php"}]}
+    ],
+    "miss": [
+      {"name": "normal logout, user page and password change", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "10.0.0.5", "http.request.method": "GET", "http.response.status_code": 302, "url.path": "/cacti/logout.php"},
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "10.0.0.5", "http.request.method": "POST", "http.response.status_code": 200, "url.path": "/cacti/user_admin.php"},
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "10.0.0.5", "http.request.method": "POST", "http.response.status_code": 200, "url.path": "/cacti/auth_changepassword.php"},
+        {"_index": "logs-nginx.access-*", "host.name": "web02", "source.ip": "10.0.0.5", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/index.php/blog/logout"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "bypass, then a sign-in from the same address", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "203.0.113.9", "http.request.method": "POST", "http.response.status_code": 302, "url.path": "/cacti/user_admin.php/logout.php/", "@timestamp": -40},
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "203.0.113.9", "http.request.method": "POST", "http.response.status_code": 302, "url.path": "/cacti/index.php", "@timestamp": -38}]}
+    ],
+    "miss": [
+      {"name": "blocked attempt, then nothing", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "203.0.113.9", "http.request.method": "POST", "http.response.status_code": 404, "url.path": "/cacti/user_admin.php/logout.php/"},
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "203.0.113.9", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/cacti/index.php"}]},
+      {"name": "administrator signs in and works", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "10.0.0.5", "http.request.method": "POST", "http.response.status_code": 302, "url.path": "/cacti/index.php"},
+        {"_index": "logs-nginx.access-*", "host.name": "mon01", "source.ip": "10.0.0.5", "http.request.method": "POST", "http.response.status_code": 200, "url.path": "/cacti/user_admin.php"}]}
+    ]
+  }
+}

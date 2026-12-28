@@ -1,0 +1,28 @@
+title: POST To The HaloPSA Ticket Or Article Vote Endpoint
+id: f48149f4-6e38-44a2-a3cb-7684d5688cf7
+status: experimental
+description: Detects a POST request to the two HaloPSA endpoints that Halo told on-premises customers to block after the Halo2Shell exploit chain was published.
+references:
+  - https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306
+  - https://github.com/MSPNightmare/CVEs/blob/main/0-Days/Halo/Halo2Shell/README.md
+author: Muhammad Abdullah
+date: 2026-12-27
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: 'POST'
+    cs-uri-stem:
+      - '/api/Tickets'
+      - '/api/tickets'
+      - '/api/TICKETS'
+      - '/api/kbarticle/vote'
+      - '/api/KBArticle/vote'
+      - '/api/KBArticle/Vote'
+  condition: selection
+falsepositives:
+  - Integrations and forms that create tickets through the API, so list their addresses and exclude them
+level: medium

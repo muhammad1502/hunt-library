@@ -1,0 +1,33 @@
+title: Program Or Script Written To The HaloPSA Attachment Store
+id: 2fb88573-ef97-4129-b04d-5c4879ea1434
+status: experimental
+description: Detects a web.config, program or script written to the SentItems attachment folder of HaloPSA, where the Halo2Shell exploit chain stages its files under the IIS web root.
+references:
+  - https://github.com/MSPNightmare/CVEs/blob/main/0-Days/Halo/Halo2Shell/README.md
+author: Muhammad Abdullah
+date: 2026-12-27
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection_folder:
+    TargetFilename|contains: '\Attachments\SentItems\'
+  selection_type:
+    TargetFilename|endswith:
+      - '\web.config'
+      - '.exe'
+      - '.dll'
+      - '.ps1'
+      - '.bat'
+      - '.cmd'
+      - '.vbs'
+      - '.js'
+      - '.aspx'
+      - '.ashx'
+  condition: all of selection_*
+falsepositives:
+  - A user who sends a program or script as an email attachment from a ticket
+level: high

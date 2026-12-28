@@ -2,6 +2,13 @@
 
 One line per pack, by the day it was added, newest first. Built by tools/release.py.
 
+## 2026-12-27
+
+- [Halo2Shell: public exploit chain takes over HaloPSA servers without a login](packs/2026/12/2026-12-27-halo2shell-halopsa-rce-chain/README.md) (critical)
+- [Cacti login check skipped on nginx, with public exploit code and no fix](packs/2026/12/2026-12-27-cacti-nginx-login-bypass/README.md) (critical)
+- [Adminer login page runs code for anyone who can open it](packs/2026/12/2026-12-25-adminer-login-page-code-execution/README.md) (critical)
+- [Movable Type flaws under attack: installation wizard, Data API and code execution](packs/2026/12/2026-12-22-movable-type-wizard-data-api-attacks/README.md) (critical)
+
 ## 2026-12-26
 
 - [PaperCut NG/MF servers attacked again through flaws with no fix yet](packs/2026/12/2026-12-25-papercut-ng-mf-zero-days/README.md) (critical)

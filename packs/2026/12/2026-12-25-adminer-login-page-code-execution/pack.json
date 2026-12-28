@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-25-adminer-login-page-code-execution",
+  "title": "Adminer login page runs code for anyone who can open it",
+  "date": "2026-12-25",
+  "published": "2026-12-27",
+  "severity": "critical",
+  "severity_reason": "Code execution without a login, a public proof of concept, and Docker image tags that still ship an affected version.",
+  "summary": "Adminer up to 6.3.3 connects to a database server named by the visitor before any login, and a NUL byte in the database name leads to code execution. Hunts cover the request, changed Adminer files and outbound connections.",
+  "cves": [],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1190", "T1129", "T1565.001"],
+  "sources": [
+    {"title": "Anyone who can open the login page can run code on the server (PDO PostgreSQL, NUL byte in db)", "publisher": "Adminer", "url": "https://github.com/vrana/adminer/security/advisories/GHSA-ppcf-545x-q33p", "published": "2026-12-25", "tier": "primary"},
+    {"title": "Adminer Pre-Auth RCE and the Official Docker Image Lag", "publisher": "Cloud Security Alliance Labs", "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-adminer-preauth-rce-official-image-lag-202/", "published": "2026-12-27", "tier": "news"}
+  ],
+  "platforms": ["Linux", "Containers", "Network"],
+  "tags": ["remote-code-execution", "public-exploit", "php", "database-tool", "docker"]
+}

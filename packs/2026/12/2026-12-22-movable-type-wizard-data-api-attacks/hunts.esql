@@ -1,0 +1,32 @@
+// H1: Request to the Movable Type installation wizard
+FROM logs-apache.access-*, logs-nginx.access-*, logs-iis.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path)
+| WHERE path RLIKE """.*/mt-wizard\.cgi(/.*)?"""
+| EVAL post = CASE(http.request.method == "POST", 1, 0),
+       answered = CASE(http.response.status_code >= 200 AND http.response.status_code < 400, 1, 0)
+| STATS requests = COUNT(*), posts = SUM(post), answered = SUM(answered), status = VALUES(http.response.status_code),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| SORT answered DESC, posts DESC, first_seen
+
+// H2: One client sends many different requests to the Data API
+FROM logs-apache.access-*, logs-nginx.access-*, logs-iis.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path)
+| WHERE path RLIKE """.*/mt-data-api\.cgi(/.*)?"""
+| EVAL refused = CASE(http.response.status_code >= 400, 1, 0)
+| STATS requests = COUNT(*), endpoints = COUNT_DISTINCT(url.path), query_strings = COUNT_DISTINCT(url.query), refused = SUM(refused),
+        methods = VALUES(http.request.method), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| WHERE query_strings >= 20 OR endpoints >= 20
+| SORT query_strings DESC
+
+// H3: Movable Type CGI script starts a shell or a download tool
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL parent = TO_LOWER(process.parent.name), parent_cmd = TO_LOWER(process.parent.command_line), name = TO_LOWER(process.name)
+| WHERE (parent RLIKE """mt(-wizard|-data-api)?\.cgi""" OR parent_cmd RLIKE """.*mt(-wizard|-data-api)?\.cgi.*""")
+  AND (name IN ("sh", "bash", "dash", "curl", "wget", "nc", "ncat", "id", "whoami", "uname") OR name RLIKE """python.*""")
+| EVAL wizard = CASE(parent LIKE "*mt-wizard*" OR parent_cmd LIKE "*mt-wizard*", 1, 0)
+| STATS events = COUNT(*), wizard = MAX(wizard), commands = VALUES(process.command_line), parents = VALUES(process.parent.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT wizard DESC, first_seen

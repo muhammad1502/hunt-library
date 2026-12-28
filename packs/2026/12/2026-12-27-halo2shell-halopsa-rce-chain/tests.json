@@ -1,0 +1,49 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "version check, ticket post, staged file and agent change", "events": [
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/api/InstanceInfo", "user_agent.original": "python-requests/2.32.3", "@timestamp": -50},
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "POST", "http.response.status_code": 201, "url.path": "/api/Tickets", "user_agent.original": "python-requests/2.32.3", "@timestamp": -49},
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/api/Attachments/SentItems/a1/run.js", "user_agent.original": "python-requests/2.32.3", "@timestamp": -48},
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "POST", "http.response.status_code": 201, "url.path": "/api/Agent", "user_agent.original": "python-requests/2.32.3", "@timestamp": -47}]},
+      {"name": "second endpoint", "events": [
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "POST", "http.response.status_code": 200, "url.path": "/api/KBArticle/vote"}]}
+    ],
+    "miss": [
+      {"name": "reading tickets and other API calls", "events": [
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "10.0.0.7", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/api/Tickets"},
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "10.0.0.7", "http.request.method": "POST", "http.response.status_code": 201, "url.path": "/api/Actions"},
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "10.0.0.7", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/api/KBArticle"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "web.config and helper staged", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "w3wp.exe", "file.path": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\a1\\web.config"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "w3wp.exe", "file.path": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\a1\\ObjrefSystemHelper.exe"}]},
+      {"name": "PowerShell runner staged", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "w3wp.exe", "file.path": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\a1\\run.ps1"}]}
+    ],
+    "miss": [
+      {"name": "normal attachments and web files elsewhere", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "w3wp.exe", "file.path": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\88\\invoice.pdf"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "w3wp.exe", "file.path": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\88\\screenshot.png"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "upgrader.exe", "file.path": "C:\\Halo\\WebApp\\api\\web.config"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "renderer starts the helper", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "halo01", "user.name": "halo-pool", "process.parent.name": "wkhtmltoimage.exe", "process.parent.executable": "C:\\Halo\\WebApp\\api\\wkhtmltoimage.exe", "process.name": "ObjrefSystemHelper.exe", "process.executable": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\a1\\ObjrefSystemHelper.exe", "process.command_line": "ObjrefSystemHelper.exe"}]},
+      {"name": "renderer starts PowerShell", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "halo01", "user.name": "halo-pool", "process.parent.name": "wkhtmltoimage.exe", "process.parent.executable": "C:\\Halo\\WebApp\\api\\wkhtmltoimage.exe", "process.name": "powershell.exe", "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "process.command_line": "powershell -File run.ps1"}]},
+      {"name": "SYSTEM shell from the helper", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "halo01", "user.name": "SYSTEM", "process.parent.name": "svc.exe", "process.parent.executable": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\a1\\svc.exe", "process.name": "powershell.exe", "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "process.command_line": "powershell -NoProfile"}]}
+    ],
+    "miss": [
+      {"name": "normal rendering", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "halo01", "user.name": "halo-pool", "process.parent.name": "w3wp.exe", "process.parent.executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe", "process.name": "wkhtmltoimage.exe", "process.executable": "C:\\Halo\\WebApp\\api\\wkhtmltoimage.exe", "process.command_line": "wkhtmltoimage.exe in.html out.png"},
+        {"_index": "logs-endpoint.events.process-*", "host.name": "halo01", "user.name": "halo-pool", "process.parent.name": "wkhtmltoimage.exe", "process.parent.executable": "C:\\Halo\\WebApp\\api\\wkhtmltoimage.exe", "process.name": "conhost.exe", "process.executable": "C:\\Windows\\System32\\conhost.exe", "process.command_line": "conhost.exe 0xffffffff -ForceV1"}]}
+    ]
+  }
+}

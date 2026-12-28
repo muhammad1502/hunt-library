@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-27-halo2shell-halopsa-rce-chain",
+  "title": "Halo2Shell: public exploit chain takes over HaloPSA servers without a login",
+  "date": "2026-12-27",
+  "published": "2026-12-27",
+  "severity": "critical",
+  "severity_reason": "Public exploit code reaches SYSTEM without a login, and self-hosted servers had no fixed release when it came out.",
+  "summary": "A public chain turns one anonymous ticket request into an Administrator API key, files in the web root and a SYSTEM shell on HaloPSA 2.250.112. Hunts cover the requests, the staged files and the renderer process.",
+  "cves": [],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1190", "T1098", "T1105", "T1059.001", "T1134.001"],
+  "sources": [
+    {"title": "Halo2Shell", "publisher": "Sean Bales", "url": "https://github.com/MSPNightmare/CVEs/blob/main/0-Days/Halo/Halo2Shell/README.md", "published": "2026-12-27", "tier": "primary"},
+    {"title": "Zero day vulnerability found in the /api/tickets endpoint", "publisher": "Halo Service Solutions", "url": "https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306", "published": "2026-12-27", "tier": "primary"},
+    {"title": "Halo2Shell could compromise Windows servers", "publisher": "Field Effect", "url": "https://fieldeffect.com/blog/halo2shell-could-compromise-windows-servers", "published": "2026-12-27", "tier": "news"}
+  ],
+  "platforms": ["Windows", "Network"],
+  "tags": ["zero-day", "public-exploit", "msp", "sql-injection", "privilege-escalation"]
+}

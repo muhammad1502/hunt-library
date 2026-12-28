@@ -1,0 +1,44 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "NUL byte in db with libpq options in username", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "db-admin", "source.ip": "203.0.113.30", "http.request.method": "POST", "http.response.status_code": 200, "url.path": "/", "url.query": "pgsql=203.0.113.31%3A15432&username=u%20sslmode%3Drequire%20sslkey%3D%2Fproc%2Fself%2Ffd%2F9&db=postgres%00&ext=pdo"}]},
+      {"name": "NUL byte in db only", "events": [
+        {"_index": "logs-apache.access-*", "host.name": "db-admin", "source.ip": "203.0.113.30", "http.request.method": "POST", "http.response.status_code": 200, "url.path": "/adminer.php", "url.query": "db=x%00y&pgsql=db.test"}]}
+    ],
+    "miss": [
+      {"name": "normal Adminer use and a NUL byte elsewhere", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "db-admin", "source.ip": "10.0.0.5", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/adminer.php", "url.query": "pgsql=db&username=app&db=shop&ns=public"},
+        {"_index": "logs-nginx.access-*", "host.name": "db-admin", "source.ip": "10.0.0.5", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/adminer.php", "url.query": "server=db&username=root&select=users"},
+        {"_index": "logs-nginx.access-*", "host.name": "web01", "source.ip": "203.0.113.30", "http.request.method": "GET", "http.response.status_code": 404, "url.path": "/search", "url.query": "q=test%00"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "marker file", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "db-admin", "event.action": "creation", "process.name": "php-fpm8.3", "file.path": "/tmp/visitor-was-here"}]},
+      {"name": "Adminer script rewritten by PHP", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "db-admin", "event.action": "modification", "process.name": "php", "file.path": "/var/www/html/adminer.php"}]},
+      {"name": "file integrity monitoring sees a change", "events": [
+        {"_index": "logs-fim.event-*", "host.name": "db-admin", "event.action": "updated", "file.path": "/var/www/html/adminer-6.3.3.php"}]}
+    ],
+    "miss": [
+      {"name": "other PHP files and temporary files", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "db-admin", "event.action": "creation", "process.name": "php-fpm8.3", "file.path": "/tmp/php8Hk2aB"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "db-admin", "event.action": "modification", "process.name": "dpkg", "file.path": "/var/www/html/index.php"},
+        {"_index": "logs-endpoint.events.file-*", "host.name": "db-admin", "event.action": "modification", "process.name": "php", "file.path": "/var/www/html/plugins/login-ip.php"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "PHP connects to a PostgreSQL port on the internet", "events": [
+        {"_index": "logs-endpoint.events.network-*", "host.name": "db-admin", "process.name": "php-fpm8.3", "destination.ip": "203.0.113.31", "destination.port": 15432}]}
+    ],
+    "miss": [
+      {"name": "internal database and web calls", "events": [
+        {"_index": "logs-endpoint.events.network-*", "host.name": "db-admin", "process.name": "php-fpm8.3", "destination.ip": "10.0.0.20", "destination.port": 5432},
+        {"_index": "logs-endpoint.events.network-*", "host.name": "db-admin", "process.name": "php-fpm8.3", "destination.ip": "203.0.113.80", "destination.port": 443},
+        {"_index": "logs-endpoint.events.network-*", "host.name": "db-admin", "process.name": "sshd", "destination.ip": "203.0.113.31", "destination.port": 15432}]}
+    ]
+  }
+}
