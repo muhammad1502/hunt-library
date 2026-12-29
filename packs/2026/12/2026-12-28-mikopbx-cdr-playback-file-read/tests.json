@@ -1,0 +1,32 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "system file asked for through the view parameter", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "pbx01", "source.ip": "203.0.113.9", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/pbxcore/api/cdr/v2/playback", "url.query": "view=/storage/../../etc/passwd"}]},
+      {"name": "configuration database asked for", "events": [
+        {"_index": "logs-network_traffic.http-*", "host.name": "pbx01", "source.ip": "203.0.113.9", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/pbxcore/api/cdr/v2/playback", "url.query": "view=/cf/conf/mikopbx.db"}]},
+      {"name": "encoded parent folder sequence", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "pbx01", "source.ip": "203.0.113.9", "http.request.method": "GET", "http.response.status_code": 403, "url.path": "/pbxcore/api/cdr/v2/playback", "url.query": "view=%2e%2e/%2e%2e/etc/hosts"}]}
+    ],
+    "miss": [
+      {"name": "recording played from the admin panel and other pages", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "pbx01", "source.ip": "10.0.0.5", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/pbxcore/api/cdr/v2/playback", "url.query": "view=/storage/usbdisk1/monitor/2026/12/20/call-101.mp3"},
+        {"_index": "logs-nginx.access-*", "host.name": "pbx01", "source.ip": "10.0.0.5", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/pbxcore/api/cdr/v2/list", "url.query": "limit=50"},
+        {"_index": "logs-nginx.access-*", "host.name": "web02", "source.ip": "10.0.0.5", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/account/reset", "url.query": "step=passwd"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "client that only asks for playback", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "pbx01", "source.ip": "203.0.113.9", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/pbxcore/api/cdr/v2/playback", "url.query": "view=abc"},
+        {"_index": "logs-nginx.access-*", "host.name": "pbx01", "source.ip": "203.0.113.9", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/pbxcore/api/cdr/v2/playback", "url.query": "view=def"}]}
+    ],
+    "miss": [
+      {"name": "administrator signs in, browses and plays a recording", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "pbx01", "source.ip": "10.0.0.5", "http.request.method": "POST", "http.response.status_code": 200, "url.path": "/admin-cabinet/session/start"},
+        {"_index": "logs-nginx.access-*", "host.name": "pbx01", "source.ip": "10.0.0.5", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/pbxcore/api/cdr/v2/playback", "url.query": "view=/storage/usbdisk1/monitor/2026/12/20/call-101.mp3"}]},
+      {"name": "client that never asks for playback", "events": [
+        {"_index": "logs-nginx.access-*", "host.name": "pbx01", "source.ip": "203.0.113.9", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/index.html"}]}
+    ]
+  }
+}

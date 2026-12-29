@@ -6,14 +6,13 @@ Threats covered by [HuntPack](https://github.com/slapopotamus/HuntPack) (MIT lic
 Each needs a pack written from the primary sources, with Elastic queries and tests. When its pack is published, delete the row and lower the count below in the same commit.
 Dates are when HuntPack first published its pack. Sources are the ones HuntPack rates as primary, or all of its references when it rates none. Read them in full before writing.
 
-385 threats to cover. 24 more are already covered here.
+384 threats to cover. 24 more are already covered here.
 Priority, highest first: 1 when a listed CVE is in the CISA Known Exploited Vulnerabilities catalog,
 2 when a source comes from a research team listed as primary in sources.yml, 3 for the rest.
 Within a priority, newest first.
 
 | Priority | Date | Threat | CVEs | Primary sources |
 | --- | --- | --- | --- | --- |
-| 1 | 2026-12-25 | Fortinet FortiManager and FortiAnalyzer Authentication Bypass (CVE-2026-147577) | CVE-2026-147577, CVE-2026-149137 | [Fortinet PSIRT FG-IR-26-290](https://www.fortiguard.com/psirt/FG-IR-26-290)<br>[CISA Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)<br>[BleepingComputer](https://www.bleepingcomputer.com/news/security/fortinet-warns-of-critical-fortimanager-flaw-exploited-in-attacks/) |
 | 1 | 2026-12-24 | Veeam Service Provider Console: CVE-2026-58073 and CVE-2026-58072 | CVE-2026-58072, CVE-2026-58073 | [Veeam KB4893: Vulnerabilities Resolved in Veeam Service Provider Console 9.3](https://www.veeam.com/kb4893)<br>[CISA Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)<br>[Canadian Centre for Cyber Security AV26-777](https://www.cyber.gc.ca/en/alerts-advisories/veeam-security-advisory-av26-777) |
 | 1 | 2026-12-23 | Vite CVE-2026-140097: Dev Server RCE Delivering Havoc | CVE-2026-140097 | [Unit 42 timely threat intel: CVE-2026-140097](https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-10-in-the-wild-exploitation-of-CVE-2026-140097.txt)<br>[Vite advisory GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7)<br>[CISA Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) |
 | 1 | 2026-12-23 | Barracuda ESG CVE-2026-151754: Unauthenticated Command Injection | CVE-2026-151754 | [Barracuda advisory](https://trust.barracuda.com/security/cve-2026-151754)<br>[Mandiant MNDT-2026-0059](https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0059.md)<br>[NVD CVE-2026-151754](https://nvd.nist.gov/vuln/detail/CVE-2026-151754) |

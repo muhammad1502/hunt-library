@@ -1,0 +1,2 @@
+type,value,context,source,first_seen
+url-path,/pbxcore/api/cdr/v2/playback,Endpoint that reads files without a login. Exploitation evidence was first seen on 2026-12-19,https://www.vulncheck.com/advisories/mikopbx-2026.11.1-unauthenticated-path-traversal-via-cdr-v2-playback-endpoint,2026-12-19

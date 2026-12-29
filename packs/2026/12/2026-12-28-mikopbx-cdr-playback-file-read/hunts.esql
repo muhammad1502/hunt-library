@@ -1,0 +1,26 @@
+// H1: Playback request that names a system file, the database or a parent folder
+FROM logs-nginx.access-*, logs-apache.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path), query = TO_LOWER(COALESCE(url.query, url.original, ""))
+| WHERE path LIKE "*/pbxcore/api/cdr/v2/playback*"
+| EVAL signal = CASE(
+    query RLIKE """.*(mikopbx\.db|passwd|shadow).*""", "names the configuration database or a system file",
+    query RLIKE """.*(\.\.|%2e%2e|%252e).*""", "has a parent folder sequence",
+    null),
+    answered = CASE(http.response.status_code >= 200 AND http.response.status_code < 400, 1, 0)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), answered = SUM(answered), signals = VALUES(signal), queries = VALUES(url.query),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| SORT answered DESC, first_seen
+
+// H2: Client that asks for the playback endpoint and nothing else
+FROM logs-nginx.access-*, logs-apache.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path)
+| EVAL playback = CASE(path LIKE "*/pbxcore/api/cdr/v2/playback*", 1, 0)
+| EVAL answered = CASE(playback == 1 AND http.response.status_code >= 200 AND http.response.status_code < 400, 1, 0),
+       query = CASE(playback == 1, url.query, null)
+| STATS playback_requests = SUM(playback), answered = SUM(answered), other_requests = SUM(1 - playback), queries = VALUES(query),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| WHERE playback_requests > 0 AND other_requests == 0
+| SORT answered DESC, first_seen

@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-28-ansible-galaxy-import-worker-compromise",
+  "title": "Ansible Galaxy compromised through code run by its collection importer",
+  "date": "2026-12-28",
+  "published": "2026-12-28",
+  "severity": "high",
+  "severity_reason": "The attacker took the registry's own credentials and users' GitHub tokens, and whether any collection was changed is not yet known.",
+  "summary": "Uploads on 7 December ran code inside the Ansible Galaxy import worker and read its credentials. Hunts find hosts that installed from Galaxy while it was compromised and the attacker's uploads on a self-hosted hub or mirror.",
+  "cves": [],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1195.002", "T1059.006", "T1552.001", "T1552.005", "T1528"],
+  "sources": [
+    {"title": "Ansible Galaxy Compromise: What We Verified Across 1,026 Collection Versions, and How to Check Your Exposure", "publisher": "StepSecurity", "url": "https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure", "published": "2026-12-28", "tier": "primary"}
+  ],
+  "platforms": ["Linux", "GitHub"],
+  "tags": ["supply-chain", "ansible", "registry-compromise", "ci-cd", "credential-theft"]
+}

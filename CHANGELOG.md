@@ -2,6 +2,12 @@
 
 One line per pack, by the day it was added, newest first. Built by tools/release.py.
 
+## 2026-12-28
+
+- [MikoPBX call recording endpoint read without a login to steal SIP credentials](packs/2026/12/2026-12-28-mikopbx-cdr-playback-file-read/README.md) (high)
+- [Ansible Galaxy compromised through code run by its collection importer](packs/2026/12/2026-12-28-ansible-galaxy-import-worker-compromise/README.md) (high)
+- [FortiManager and FortiAnalyzer login bypass used to add a rogue administrator](packs/2026/12/2026-12-09-fortimanager-fortianalyzer-auth-bypass/README.md) (critical)
+
 ## 2026-12-27
 
 - [Halo2Shell: public exploit chain takes over HaloPSA servers without a login](packs/2026/12/2026-12-27-halo2shell-halopsa-rce-chain/README.md) (critical)

@@ -1,0 +1,25 @@
+title: Ansible Content Installed With ansible-galaxy
+id: 275cff9a-ae5d-47c1-b6b0-9df5c5668cf4
+status: experimental
+description: Detects ansible-galaxy installing or downloading collections or roles on Linux. Used to list hosts that pulled content from Ansible Galaxy between 7 and 26 December 2026, while the registry was compromised.
+references:
+  - https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure
+author: Muhammad Abdullah
+date: 2026-12-28
+tags:
+  - attack.initial-access
+  - attack.t1195.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    CommandLine|contains: 'ansible-galaxy'
+  selection_action:
+    CommandLine|contains:
+      - 'install'
+      - 'download'
+  condition: selection_tool and selection_action
+falsepositives:
+  - Every normal install of Ansible content. This rule builds an exposure list and is not an alert
+level: informational

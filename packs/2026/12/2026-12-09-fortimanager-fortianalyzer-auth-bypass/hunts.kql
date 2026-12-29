@@ -1,0 +1,2 @@
+// H2: Administrator named a, or an attacker address, in FortiManager and FortiAnalyzer logs
+data_stream.dataset : "fortinet_fortimanager.log" and user.name : "a"

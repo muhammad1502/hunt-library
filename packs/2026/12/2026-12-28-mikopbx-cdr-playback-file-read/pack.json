@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-28-mikopbx-cdr-playback-file-read",
+  "title": "MikoPBX call recording endpoint read without a login to steal SIP credentials",
+  "date": "2026-12-28",
+  "published": "2026-12-28",
+  "severity": "high",
+  "severity_reason": "Attackers already read files from exposed phone systems without a login, and no stable release has the fix.",
+  "summary": "A path traversal in the MikoPBX call recording playback endpoint lets a stranger read any file, including the database with SIP passwords. Hunts find the requests in web logs and clients that use nothing but that endpoint.",
+  "cves": ["CVE-2026-160790"],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1190", "T1552.001"],
+  "sources": [
+    {"title": "MikoPBX <= 2026.11.1 Unauthenticated Path Traversal via CDR v2 Playback Endpoint", "publisher": "VulnCheck", "url": "https://www.vulncheck.com/advisories/mikopbx-2026.11.1-unauthenticated-path-traversal-via-cdr-v2-playback-endpoint", "published": "2026-12-28", "tier": "primary"},
+    {"title": "NVD record for CVE-2026-160790", "publisher": "NIST National Vulnerability Database", "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-160790", "published": "2026-12-28", "tier": "primary"},
+    {"title": "MikoPBX Vulnerability CVE-2026-160790 Exploited in the Wild", "publisher": "Daily CyberSecurity", "url": "https://securityonline.info/mikopbx-vulnerability-cve-2026-160790/", "published": "2026-12-29", "tier": "news"}
+  ],
+  "platforms": ["Linux", "Network"],
+  "tags": ["path-traversal", "voip", "pbx", "no-patch", "credential-theft"]
+}

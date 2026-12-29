@@ -1,0 +1,20 @@
+// H1: Traffic to or from the four attacker addresses
+FROM logs-endpoint.events.network-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 90 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1")
+| WHERE src IN ("166.88.100[.]226", "13.193.195[.]208", "96.126.191[.]254", "107.149.105[.]246")
+  OR dst IN ("166.88.100[.]226", "13.193.195[.]208", "96.126.191[.]254", "107.149.105[.]246")
+| STATS events = COUNT(*), ports = VALUES(destination.port), actions = VALUES(event.action),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY observer.name, src, dst
+| SORT first_seen
+
+// H2: Administrator named a, or an attacker address, in FortiManager and FortiAnalyzer logs
+FROM logs-fortinet_fortimanager.log-*
+| WHERE @timestamp > NOW() - 90 days
+| EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1")
+| WHERE user.name == "a" OR src IN ("166.88.100[.]226", "13.193.195[.]208", "96.126.191[.]254", "107.149.105[.]246")
+| EVAL signal = CASE(user.name == "a", "account named a", "event from an attacker address")
+| STATS events = COUNT(*), signals = VALUES(signal), actions = VALUES(event.action), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY observer.name, src
+| SORT first_seen

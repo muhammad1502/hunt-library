@@ -1,0 +1,2 @@
+// H1: Playback request that names a system file, the database or a parent folder
+url.path : */pbxcore/api/cdr/v2/playback* and url.query : (*mikopbx.db* or *passwd* or *shadow* or *..* or *%2e%2e* or *%252e*)

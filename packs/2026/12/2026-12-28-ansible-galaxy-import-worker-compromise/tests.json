@@ -1,0 +1,46 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "collection installed in a CI job", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "runner01", "user.name": "ci", "process.name": "python3", "process.parent.name": "bash", "process.command_line": "/usr/bin/python3 /usr/bin/ansible-galaxy collection install community.general"}]},
+      {"name": "roles installed from a requirements file", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "ops02", "user.name": "deploy", "process.name": "ansible-galaxy", "process.parent.name": "make", "process.command_line": "ansible-galaxy install -r requirements.yml"}]},
+      {"name": "collection archive downloaded", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "ops02", "user.name": "deploy", "process.name": "ansible-galaxy", "process.parent.name": "bash", "process.command_line": "ansible-galaxy collection download ansible.posix"}]}
+    ],
+    "miss": [
+      {"name": "playbook run and a list of what is present", "events": [
+        {"_index": "logs-endpoint.events.process-*", "host.name": "ops02", "user.name": "deploy", "process.name": "ansible-playbook", "process.parent.name": "bash", "process.command_line": "ansible-playbook site.yml"},
+        {"_index": "logs-endpoint.events.process-*", "host.name": "ops02", "user.name": "deploy", "process.name": "ansible-galaxy", "process.parent.name": "bash", "process.command_line": "ansible-galaxy collection list"},
+        {"_index": "logs-endpoint.events.process-*", "host.name": "ops02", "user.name": "deploy", "process.name": "pip", "process.parent.name": "bash", "process.command_line": "pip install ansible-core"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "lookup of the registry name", "events": [
+        {"_index": "logs-network_traffic.dns-*", "host.name": "runner01", "source.ip": "10.0.0.8", "dns.question.name": "@refang:galaxy[.]ansible[.]com"}]},
+      {"name": "connection to the download bucket", "events": [
+        {"_index": "logs-endpoint.events.network-*", "host.name": "runner01", "source.ip": "10.0.0.8", "process.name": "python3", "destination.domain": "@refang:ansible-galaxy-ng[.]s3[.]dualstack[.]us-east-1[.]amazonaws[.]com"}]}
+    ],
+    "miss": [
+      {"name": "documentation site and another bucket", "events": [
+        {"_index": "logs-network_traffic.dns-*", "host.name": "runner01", "source.ip": "10.0.0.8", "dns.question.name": "@refang:docs[.]ansible[.]com"},
+        {"_index": "logs-squid.log-*", "host.name": "proxy01", "source.ip": "10.0.0.8", "url.domain": "@refang:other-bucket[.]s3[.]dualstack[.]us-east-1[.]amazonaws[.]com"}]}
+    ]
+  },
+  "H3": {
+    "hit": [
+      {"name": "payload file unpacked on a hub", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "hub01", "process.name": "python3", "file.name": "pwnfrag.py", "file.path": "/tmp/tmpk3/ansible_collections/acme/tools/plugins/doc_fragments/pwnfrag.py"}]},
+      {"name": "attacker archive in a mirror cache", "events": [
+        {"_index": "logs-fim.event-*", "host.name": "mirror01", "file.name": "acme-exfilprobe2-1.0.2.tar.gz", "file.path": "/var/cache/galaxy/acme-exfilprobe2-1.0.2.tar.gz"}]},
+      {"name": "archive matched by hash under another name", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "hub01", "file.name": "upload.tar.gz", "file.path": "/var/lib/pulp/tmp/upload.tar.gz", "file.hash.sha256": "3dab1e1c08024a634568f49cccaa8d5ab9926fea65ea8d4f71b48ffd1bb18913"}]}
+    ],
+    "miss": [
+      {"name": "normal collection files", "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "hub01", "process.name": "python3", "file.name": "files.py", "file.path": "/usr/share/ansible/collections/ansible_collections/community/general/plugins/doc_fragments/files.py"},
+        {"_index": "logs-fim.event-*", "host.name": "mirror01", "file.name": "community-general-14.1.0.tar.gz", "file.path": "/var/cache/galaxy/community-general-14.1.0.tar.gz", "file.hash.sha256": "0000000000000000000000000000000000000000000000000000000000000001"}]}
+    ]
+  }
+}

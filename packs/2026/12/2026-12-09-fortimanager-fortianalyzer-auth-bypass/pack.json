@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-09-fortimanager-fortianalyzer-auth-bypass",
+  "title": "FortiManager and FortiAnalyzer login bypass used to add a rogue administrator",
+  "date": "2026-12-09",
+  "published": "2026-12-28",
+  "severity": "critical",
+  "severity_reason": "A stranger can run commands on the system that manages the firewalls, and Fortinet has seen it used in attacks.",
+  "summary": "A flaw in the FortiManager and FortiAnalyzer web interface lets a stranger run commands without a login. Hunts look for the four attacker addresses and for the rogue administrator named a in appliance logs.",
+  "cves": ["CVE-2026-147577"],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1190", "T1136.001"],
+  "sources": [
+    {"title": "Authentication bypass in administrative interface", "publisher": "Fortinet", "url": "https://www.fortiguard.com/psirt/FG-IR-26-290", "published": "2026-12-09", "tier": "primary"},
+    {"title": "Known Exploited Vulnerabilities Catalog", "publisher": "CISA", "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json", "published": "2026-12-10", "tier": "primary"}
+  ],
+  "platforms": ["Network"],
+  "tags": ["authentication-bypass", "fortinet", "fortimanager", "fortianalyzer", "known-exploited"]
+}

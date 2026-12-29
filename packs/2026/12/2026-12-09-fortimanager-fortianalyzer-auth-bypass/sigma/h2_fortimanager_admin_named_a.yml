@@ -1,0 +1,25 @@
+title: FortiManager Or FortiAnalyzer Event From An Administrator Named a
+id: 60ef1e6d-3847-4f5d-809e-1adcfacb5911
+status: experimental
+description: Detects FortiManager and FortiAnalyzer log events for an account named a. Fortinet lists a rogue administrator with this name as a sign of exploitation of CVE-2026-147577.
+references:
+  - https://www.fortiguard.com/psirt/FG-IR-26-290
+author: Muhammad Abdullah
+date: 2026-12-28
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.persistence
+  - attack.t1136.001
+  - cve.2026-147577
+logsource:
+  product: fortinet
+  service: fortimanager
+detection:
+  selection:
+    data_stream.dataset: 'fortinet_fortimanager.log'
+    user.name: 'a'
+  condition: selection
+falsepositives:
+  - A real administrator account named a, which is unlikely
+level: high

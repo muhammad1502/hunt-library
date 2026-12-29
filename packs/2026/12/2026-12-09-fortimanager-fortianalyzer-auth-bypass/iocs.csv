@@ -1,0 +1,6 @@
+type,value,context,source,first_seen
+ipv4,166.88.100[.]226,Address listed by Fortinet as an indicator of exploitation on FortiManager,https://www.fortiguard.com/psirt/FG-IR-26-290,
+ipv4,13.193.195[.]208,Address listed by Fortinet as an indicator of exploitation on FortiManager,https://www.fortiguard.com/psirt/FG-IR-26-290,
+ipv4,96.126.191[.]254,Address listed by Fortinet as an indicator of exploitation on FortiManager,https://www.fortiguard.com/psirt/FG-IR-26-290,
+ipv4,107.149.105[.]246,Address listed by Fortinet as an indicator of exploitation on FortiManager,https://www.fortiguard.com/psirt/FG-IR-26-290,
+file-path,/tmp/a_auth_keys.bak,File added on the appliance. The first letter is the name of the rogue administrator account a,https://www.fortiguard.com/psirt/FG-IR-26-290,

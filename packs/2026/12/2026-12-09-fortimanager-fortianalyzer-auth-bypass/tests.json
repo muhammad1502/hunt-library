@@ -1,0 +1,28 @@
+{
+  "H1": {
+    "hit": [
+      {"name": "attacker address reaches the management interface", "events": [
+        {"_index": "logs-fortinet_fortigate.log-*", "observer.name": "fw01", "source.ip": "@refang:166.88.100[.]226", "destination.ip": "10.1.1.10", "destination.port": 443, "event.action": "accept"}]},
+      {"name": "internal host connects out to an attacker address", "events": [
+        {"_index": "logs-panw.panos-*", "observer.name": "fw02", "source.ip": "10.1.1.10", "destination.ip": "@refang:107.149.105[.]246", "destination.port": 443, "event.action": "allow"}]}
+    ],
+    "miss": [
+      {"name": "other addresses", "events": [
+        {"_index": "logs-fortinet_fortigate.log-*", "observer.name": "fw01", "source.ip": "203.0.113.9", "destination.ip": "10.1.1.10", "destination.port": 443, "event.action": "accept"},
+        {"_index": "logs-cisco_asa.log-*", "observer.name": "fw03", "source.ip": "10.1.1.10", "destination.ip": "198.51.100.7", "destination.port": 53, "event.action": "allow"}]}
+    ]
+  },
+  "H2": {
+    "hit": [
+      {"name": "login by the account named a", "events": [
+        {"_index": "logs-fortinet_fortimanager.log-*", "data_stream.dataset": "fortinet_fortimanager.log", "observer.name": "fmg01", "user.name": "a", "source.ip": "203.0.113.9", "event.action": "login"}]},
+      {"name": "event from a listed address under another name", "esql_only": true, "events": [
+        {"_index": "logs-fortinet_fortimanager.log-*", "data_stream.dataset": "fortinet_fortimanager.log", "observer.name": "fmg01", "user.name": "admin", "source.ip": "@refang:13.193.195[.]208", "event.action": "login"}]}
+    ],
+    "miss": [
+      {"name": "normal administrators", "events": [
+        {"_index": "logs-fortinet_fortimanager.log-*", "data_stream.dataset": "fortinet_fortimanager.log", "observer.name": "fmg01", "user.name": "admin", "source.ip": "10.0.0.5", "event.action": "login"},
+        {"_index": "logs-fortinet_fortimanager.log-*", "data_stream.dataset": "fortinet_fortimanager.log", "observer.name": "fmg01", "user.name": "anna", "source.ip": "10.0.0.6", "event.action": "login"}]}
+    ]
+  }
+}

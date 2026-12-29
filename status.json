@@ -1,27 +1,28 @@
 {
   "schedule_active": true,
-  "last_run": "2026-12-28T03:36:40Z",
-  "last_success": "2026-12-28T03:36:40Z",
+  "last_run": "2026-12-29T03:32:30Z",
+  "last_success": "2026-12-29T03:32:30Z",
   "packs_written": [
-    "2026-12-22-movable-type-wizard-data-api-attacks",
-    "2026-12-25-adminer-login-page-code-execution",
-    "2026-12-27-cacti-nginx-login-bypass",
-    "2026-12-27-halo2shell-halopsa-rce-chain"
+    "2026-12-09-fortimanager-fortianalyzer-auth-bypass",
+    "2026-12-28-ansible-galaxy-import-worker-compromise",
+    "2026-12-28-mikopbx-cdr-playback-file-read"
   ],
-  "errors": [
-    "Feed failed: Kaspersky Securelist (connection reset by peer)"
-  ],
+  "errors": [],
   "added": {
     "2026-12-22-movable-type-wizard-data-api-attacks": "2026-12-28T03:36:40Z",
     "2026-12-25-adminer-login-page-code-execution": "2026-12-28T03:36:40Z",
     "2026-12-27-cacti-nginx-login-bypass": "2026-12-28T03:36:40Z",
-    "2026-12-27-halo2shell-halopsa-rce-chain": "2026-12-28T03:36:40Z"
+    "2026-12-27-halo2shell-halopsa-rce-chain": "2026-12-28T03:36:40Z",
+    "2026-12-09-fortimanager-fortianalyzer-auth-bypass": "2026-12-29T03:32:30Z",
+    "2026-12-28-ansible-galaxy-import-worker-compromise": "2026-12-29T03:32:30Z",
+    "2026-12-28-mikopbx-cdr-playback-file-read": "2026-12-29T03:32:30Z"
   },
   "pack_ids": [
     "2026-12-03-device-code-phishing-rogue-entra-devices",
     "2026-12-08-quickbooks-support-scam-logmein",
     "2026-12-09-caspian-raven-exchange-espionage",
     "2026-12-09-drupal-module-webshell-m365-aitm",
+    "2026-12-09-fortimanager-fortianalyzer-auth-bypass",
     "2026-12-09-nemesiis-iis-aspnet",
     "2026-12-10-phantompulse-obsidian-blockchain-c2",
     "2026-12-10-plume-castle-flashhill-coldstart",
@@ -47,6 +48,8 @@
     "2026-12-25-papercut-ng-mf-zero-days",
     "2026-12-25-suomirat-kongtuke-clickfix",
     "2026-12-27-cacti-nginx-login-bypass",
-    "2026-12-27-halo2shell-halopsa-rce-chain"
+    "2026-12-27-halo2shell-halopsa-rce-chain",
+    "2026-12-28-ansible-galaxy-import-worker-compromise",
+    "2026-12-28-mikopbx-cdr-playback-file-read"
   ]
 }

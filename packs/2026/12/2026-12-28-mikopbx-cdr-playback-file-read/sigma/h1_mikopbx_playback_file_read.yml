@@ -1,0 +1,30 @@
+title: MikoPBX Playback Endpoint Asked For A System File Or The Database
+id: 5ce95571-2afa-4d56-a682-2195e0dba5b1
+status: experimental
+description: Detects a request to the MikoPBX call recording playback endpoint whose query names the configuration database, a system file or a parent folder. The endpoint reads files without a login in MikoPBX through 2026.11.1.
+references:
+  - https://www.vulncheck.com/advisories/mikopbx-2026.11.1-unauthenticated-path-traversal-via-cdr-v2-playback-endpoint
+author: Muhammad Abdullah
+date: 2026-12-28
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.credential-access
+  - attack.t1552.001
+logsource:
+  category: webserver
+detection:
+  selection_path:
+    cs-uri-stem|contains: '/pbxcore/api/cdr/v2/playback'
+  selection_query:
+    cs-uri-query|contains:
+      - 'mikopbx.db'
+      - 'passwd'
+      - 'shadow'
+      - '..'
+      - '%2e%2e'
+      - '%252e'
+  condition: selection_path and selection_query
+falsepositives:
+  - Scanners that test for the flaw, so check the response status
+level: high
