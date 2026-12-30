@@ -1,0 +1,45 @@
+{
+  "id": "2026-12-29-sogo-mailcow-file-read-mailbox-access",
+  "title": "SOGo webmail flaw in mailcow gives strangers a key to every mailbox",
+  "date": "2026-12-29",
+  "published": "2026-12-29",
+  "severity": "critical",
+  "severity_reason": "Attackers already use it without a login, SOGo is on by default in mailcow, and SOGo itself has no fixed release.",
+  "summary": "A path traversal in SOGo lets a stranger read files that hold a mail store master credential. Hunts find the crafted requests in web logs and one address that signs in to many mailboxes.",
+  "cves": ["CVE-2026-160795"],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1190", "T1552.001", "T1078", "T1114.002"],
+  "sources": [
+    {
+      "title": "NVD record for CVE-2026-160795",
+      "publisher": "NIST National Vulnerability Database",
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-160795",
+      "published": "2026-12-29",
+      "tier": "primary"
+    },
+    {
+      "title": "Actively Exploited SOGo Flaw in mailcow Exposes Every Mailbox on the Server (CVE-2026-160795)",
+      "publisher": "Orca Security",
+      "url": "https://orca.security/resources/blog/actively-exploited-sogo-flaw-in-mailcow-exposes-every-mailbox-on-the-server-cve-2026-160795/",
+      "published": "2026-12-29",
+      "tier": "news"
+    },
+    {
+      "title": "mailcow Warns of Attacks Targeting SOGo Flaw That Can Expose Every Mailbox on a Server",
+      "publisher": "The Hacker News",
+      "url": "https://thehackernews.com/2026/12/mailcow-warns-of-attacks-targeting-sogo.html",
+      "published": "2026-12-29",
+      "tier": "news"
+    },
+    {
+      "title": "Dovecot Core Settings",
+      "publisher": "Dovecot",
+      "url": "https://doc.dovecot.org/2.3/settings/core/",
+      "published": "undated",
+      "tier": "documentation"
+    }
+  ],
+  "platforms": ["Linux", "Containers", "Network"],
+  "tags": ["exploited-vulnerability", "path-traversal", "webmail", "email", "credential-theft"]
+}

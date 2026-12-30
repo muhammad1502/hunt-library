@@ -1,0 +1,18 @@
+type,value,context,source,first_seen
+domain,breakingxz[.]lat,"Key server, RAT download and stolen data uploads",https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+domain,artxz[.]lat,RAT command server and CryBound sales site,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+url-path,/xd,On breakingxz[.]lat. Releases the key for the second stage,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+url-path,/in/checkin,On breakingxz[.]lat. Check-in of the second stage,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+url-path,/in/blob,On breakingxz[.]lat. Download address of the RAT,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+sha256,2d453e6bb605a42dd8e96265b57b20033a08f623ae81a0c1ccab0dd973e91b2f,Decrypted installer,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+sha256,89c82948859923d17747ff8f6104dfb6add4596995ff6882d403d46f6a7648c9,assets.exe,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+sha256,260d30a876963024d3a0a481b354ca6d9dac002515dbefed5087160111d39153,elevate.exe with the false signature,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+sha256,2d0f3b843af70d8a8e9a52bd6fbc98c25d7a4130702d04974ea85fc501c98dcb,"cry_advanced.dll, the RAT",https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+sha256,1ec69ff66addfeea9f59e602e8bd16c90175505996e52e7feebbef9239c5bf82,brand.svg with the hidden installer,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+file-path,%LOCALAPPDATA%\Microsoft\Windows\Caches\advapi32.dll,RAT under the name of a Windows library,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+file-name,advapi32_orig.dll,Copy of the real library next to the RAT,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+file-path,%APPDATA%\Microsoft\Crypto\Keys\xd.txt,Encrypted identity file,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+registry,HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SecurityHealthSystray,Autostart value,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+registry,HKCU\Environment\UserInitMprLogonScript,Logon script value,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+user-agent,CryTunnel/1.0,Network relay of the RAT,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18
+mutex,Global\RuntimeHostWorker_Mutex,Mutex of the RAT,https://safedep.io/blog/raster-svg-npm-svg-dropper,2026-12-18

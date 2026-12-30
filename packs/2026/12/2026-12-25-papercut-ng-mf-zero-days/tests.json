@@ -71,6 +71,8 @@
     "hit": [
       {"name": "campaign address reaches the server", "events": [
         {"_index": "logs-iis.access-*", "source.ip": "@refang:45.142.193[.]132", "url.path": "/app"}]},
+      {"name": "server connects to the December address", "events": [
+        {"_index": "logs-endpoint.events.*-*", "host.name": "print01", "process.name": "pc-app.exe", "destination.ip": "@refang:89.124.117[.]240"}]},
       {"name": "LSA secret reader by hash", "events": [
         {"_index": "logs-endpoint.events.*-*", "host.name": "print01", "process.hash.md5": "528cd4e69ecfa5191adbcf6ef28667bf"}]}
     ],

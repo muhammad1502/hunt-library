@@ -1,0 +1,70 @@
+// H1: CryBound files dropped or loaded from the user profile
+FROM logs-endpoint.events.file-*, logs-endpoint.events.library-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = REPLACE(TO_LOWER(COALESCE(dll.path, file.path)), """\\""", "/")
+| EVAL signal = CASE(
+    path RLIKE """.*/advapi32_orig\.dll""", "renamed copy of the real advapi32.dll",
+    path RLIKE """.*/appdata/local/microsoft/windows/caches/advapi32\.dll""", "advapi32.dll in the Caches folder",
+    path RLIKE """.*/appdata/roaming/microsoft/crypto/keys/xd\.txt""", "identity file xd.txt",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(path), programs = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H2: Autostart value that copies the Windows Security name, or a logon script set by a program
+FROM logs-endpoint.events.registry-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = REPLACE(TO_LOWER(registry.path), """\\""", "/")
+| EVAL signal = CASE(
+    path RLIKE """.*/currentversion/run/securityhealthsystray""", "Run value SecurityHealthSystray",
+    path RLIKE """.*/environment/userinitmprlogonscript""", "logon script in the user environment",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), data = VALUES(registry.data.strings), writers = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H3: Program with a false Microsoft signature or the installer's version text
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL signal = CASE(
+    TO_LOWER(process.pe.company) == "secure systems" AND TO_LOWER(process.pe.description) == "system update utility", "version text of the installer",
+    process.code_signature.subject_name == "Microsoft Corporation" AND process.code_signature.trusted == false, "Microsoft signature that Windows does not trust",
+    null)
+| WHERE signal IS NOT NULL
+| STATS starts = COUNT(*), signals = VALUES(signal), programs = VALUES(process.executable), parents = VALUES(process.parent.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H4: Package from the kit installed on a developer machine or build server
+FROM logs-endpoint.events.process-*, logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line), path = REPLACE(TO_LOWER(file.path), """\\""", "/")
+| EVAL signal = CASE(
+    path RLIKE """.*/node_modules/raster-(svg|decode|run)/.*""", "package files on disk",
+    cmd RLIKE """.*(npm|npx|pnpm|yarn|bun).* raster-(svg|decode|run)(@[^ ]*)?( .*)?""", "package named in an install command",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H5: Traffic to the CryBound servers, or a file with a known hash
+FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-network_traffic.http-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(COALESCE(dns.question.name, url.domain, destination.domain)),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256, dll.hash.sha256)
+| EVAL domain = REPLACE(name, """\.([a-z]+)$""", "[.]$1")
+| WHERE domain IN ("breakingxz[.]lat", "artxz[.]lat")
+  OR domain LIKE "*.breakingxz[.]lat" OR domain LIKE "*.artxz[.]lat"
+  OR user_agent.original == "CryTunnel/1.0"
+  OR sha256 IN (
+    "2d453e6bb605a42dd8e96265b57b20033a08f623ae81a0c1ccab0dd973e91b2f",
+    "89c82948859923d17747ff8f6104dfb6add4596995ff6882d403d46f6a7648c9",
+    "260d30a876963024d3a0a481b354ca6d9dac002515dbefed5087160111d39153",
+    "2d0f3b843af70d8a8e9a52bd6fbc98c25d7a4130702d04974ea85fc501c98dcb",
+    "1ec69ff66addfeea9f59e602e8bd16c90175505996e52e7feebbef9239c5bf82")
+| STATS events = COUNT(*), agents = VALUES(user_agent.original), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+        BY host.name, source.ip, domain, sha256
+| SORT first_seen

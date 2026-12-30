@@ -1,0 +1,342 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "fake and real library dropped",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\Microsoft\\Windows\\Caches\\advapi32.dll",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\Microsoft\\Windows\\Caches\\advapi32_orig.dll",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     }
+    ]
+   },
+   {
+    "name": "identity file",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\Users\\ana\\AppData\\Roaming\\Microsoft\\Crypto\\Keys\\xd.txt",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     }
+    ]
+   },
+   {
+    "name": "library loaded",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.library-*",
+      "host.name": "ws1",
+      "dll.path": "C:\\Users\\ana\\AppData\\Local\\Microsoft\\Windows\\Caches\\advapi32.dll",
+      "dll.name": "advapi32.dll",
+      "process.executable": "C:\\Windows\\System32\\mpnotify.exe"
+     }
+    ],
+    "esql_only": true
+   }
+  ],
+  "miss": [
+   {
+    "name": "real library, cache and key files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.library-*",
+      "host.name": "ws1",
+      "dll.path": "C:\\Windows\\System32\\advapi32.dll",
+      "dll.name": "advapi32.dll",
+      "process.executable": "C:\\Windows\\System32\\mpnotify.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\Microsoft\\Windows\\Caches\\cversions.1.db",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\Users\\ana\\AppData\\Roaming\\Microsoft\\Crypto\\Keys\\de7cf8a7901d2ad13e5c67c29e5d1662",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "Run value",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1-2-3-1001\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SecurityHealthSystray",
+      "registry.data.strings": "C:\\Users\\ana\\a.exe",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     }
+    ]
+   },
+   {
+    "name": "logon script",
+    "events": [
+     {
+      "_index": "logs-windows.sysmon_operational-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1-2-3-1001\\Environment\\UserInitMprLogonScript",
+      "registry.data.strings": "C:\\Users\\ana\\a.exe",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "real Windows Security entry and other values",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "registry.path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\SecurityHealth",
+      "registry.data.strings": "C:\\Windows\\System32\\SecurityHealthSystray.exe",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1-2-3-1001\\Environment\\Path",
+      "registry.data.strings": "C:\\tools",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "installer by version text",
+    "events": [
+     {
+      "_index": "logs-windows.sysmon_operational-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "setup.exe",
+      "process.executable": "C:\\Users\\ana\\Downloads\\setup.exe",
+      "process.command_line": "setup.exe",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe",
+      "process.pe.company": "Secure Systems",
+      "process.pe.description": "System Update Utility"
+     }
+    ]
+   },
+   {
+    "name": "signature not trusted",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "assets.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\Programs\\assets\\assets.exe",
+      "process.command_line": "assets.exe",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe",
+      "process.code_signature.subject_name": "Microsoft Corporation",
+      "process.code_signature.trusted": false
+     }
+    ],
+    "esql_only": true
+   }
+  ],
+  "miss": [
+   {
+    "name": "real Microsoft program and an unsigned tool",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "winword.exe",
+      "process.executable": "C:\\Program Files\\Microsoft Office\\winword.exe",
+      "process.command_line": "winword.exe",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe",
+      "process.code_signature.subject_name": "Microsoft Corporation",
+      "process.code_signature.trusted": true
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "tool.exe",
+      "process.executable": "C:\\tools\\tool.exe",
+      "process.command_line": "tool.exe",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe",
+      "process.code_signature.trusted": false
+     },
+     {
+      "_index": "logs-windows.sysmon_operational-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "upd.exe",
+      "process.executable": "C:\\tools\\upd.exe",
+      "process.command_line": "upd.exe",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe",
+      "process.pe.company": "Example",
+      "process.pe.description": "System Update Utility"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "install command",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "node.exe",
+      "process.executable": "C:\\Program Files\\nodejs\\node.exe",
+      "process.command_line": "npm install raster-svg raster-decode",
+      "process.parent.name": "cmd.exe",
+      "process.parent.executable": "C:\\Windows\\cmd.exe"
+     }
+    ]
+   },
+   {
+    "name": "package files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\work\\app\\node_modules\\raster-decode\\index.js",
+      "process.executable": "C:\\Program Files\\nodejs\\node.exe"
+     }
+    ]
+   },
+   {
+    "name": "pinned version on a build server",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ci1",
+      "user.name": "ci",
+      "process.name": "npm",
+      "process.command_line": "npm i raster-svg@1.0.0"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "other raster tools",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "node.exe",
+      "process.executable": "C:\\Program Files\\nodejs\\node.exe",
+      "process.command_line": "npm install rasterize-svg sharp",
+      "process.parent.name": "cmd.exe",
+      "process.parent.executable": "C:\\Windows\\cmd.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\work\\app\\node_modules\\rasterizehtml\\index.js",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "key server lookup",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "source.ip": "10.0.0.8",
+      "dns.question.name": "@refang:breakingxz[.]lat"
+     }
+    ]
+   },
+   {
+    "name": "proxy agent",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "host.name": "ws1",
+      "source.ip": "10.0.0.8",
+      "user_agent.original": "CryTunnel/1.0",
+      "url.path": "/proxy/ws"
+     }
+    ]
+   },
+   {
+    "name": "known file",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.*-*",
+      "host.name": "ws1",
+      "file.hash.sha256": "2d453e6bb605a42dd8e96265b57b20033a08f623ae81a0c1ccab0dd973e91b2f"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "other names",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "source.ip": "10.0.0.8",
+      "dns.question.name": "www.example.test"
+     },
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "source.ip": "10.0.0.8",
+      "dns.question.name": "@refang:notartxz[.]lat"
+     }
+    ]
+   }
+  ]
+ }
+}

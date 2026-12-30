@@ -1,0 +1,327 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "encoded parent folders under the resource path",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "mail01",
+      "source.ip": "203.0.113.9",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/SOGo.woa/WebServerResources/%2e%2e%2f%2e%2e%2fetc%2fpasswd",
+      "url.original": "/SOGo.woa/WebServerResources/%2e%2e%2f%2e%2e%2fetc%2fpasswd"
+     }
+    ]
+   },
+   {
+    "name": "double encoded steps",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "mail01",
+      "source.ip": "203.0.113.9",
+      "http.request.method": "GET",
+      "http.response.status_code": 404,
+      "url.path": "/SOGo.woa/WebServerResources/%252e%252e%252fetc%252fpasswd",
+      "url.original": "/SOGo.woa/WebServerResources/%252e%252e%252fetc%252fpasswd"
+     }
+    ]
+   },
+   {
+    "name": "encoded backslash",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "mail01",
+      "source.ip": "203.0.113.9",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/SOGo.woa/WebServerResources/..%5c..%5cetc",
+      "url.original": "/SOGo.woa/WebServerResources/..%5c..%5cetc"
+     }
+    ]
+   },
+   {
+    "name": "encoded slash in the first part",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "mail01",
+      "source.ip": "203.0.113.9",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/x%2f..%2fetc",
+      "url.original": "/x%2f..%2fetc"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal webmail and an encoded address in the query",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "mail01",
+      "source.ip": "10.0.0.5",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/SOGo.woa/WebServerResources/js/Common.js",
+      "url.original": "/SOGo.woa/WebServerResources/js/Common.js"
+     },
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "mail01",
+      "source.ip": "10.0.0.5",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/SOGo/so/ana/Mail/view",
+      "url.original": "/SOGo/so/ana/Mail/view"
+     },
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "mail01",
+      "source.ip": "10.0.0.5",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/",
+      "url.original": "/?next=%2FSOGo%2F..%2F",
+      "url.query": "next=%2FSOGo%2F..%2F"
+     }
+    ]
+   },
+   {
+    "name": "encoded slash deeper in the path",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "mail01",
+      "source.ip": "10.0.0.5",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/api/v4/projects/group%2Fproject",
+      "url.original": "/api/v4/projects/group%2Fproject"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "one address opens six mailboxes",
+    "events": [
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user0@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user1@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user2@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user3@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user4@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user5@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     }
+    ]
+   },
+   {
+    "name": "newer log wording in syslog",
+    "events": [
+     {
+      "_index": "logs-system.syslog-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Logged in: user=<user0@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-system.syslog-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Logged in: user=<user1@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-system.syslog-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Logged in: user=<user2@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-system.syslog-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Logged in: user=<user3@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-system.syslog-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Logged in: user=<user4@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "one person on several devices",
+    "events": [
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<ana@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<ana@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<ana@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<ana@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<ana@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<ana@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<ana@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<ana@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     }
+    ]
+   },
+   {
+    "name": "SOGo itself signs in from the container network",
+    "events": [
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user0@example.test>, method=PLAIN, rip=172.22.1.248, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user1@example.test>, method=PLAIN, rip=172.22.1.248, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user2@example.test>, method=PLAIN, rip=172.22.1.248, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user3@example.test>, method=PLAIN, rip=172.22.1.248, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user4@example.test>, method=PLAIN, rip=172.22.1.248, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user5@example.test>, method=PLAIN, rip=172.22.1.248, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user6@example.test>, method=PLAIN, rip=172.22.1.248, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user7@example.test>, method=PLAIN, rip=172.22.1.248, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Login: user=<user8@example.test>, method=PLAIN, rip=172.22.1.248, lip=172.22.1.250, mpid=511, TLS, session=<abc>"
+     }
+    ]
+   },
+   {
+    "name": "failed sign-ins",
+    "events": [
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<user0@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, TLS"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<user1@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, TLS"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<user2@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, TLS"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<user3@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, TLS"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<user4@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, TLS"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<user5@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, TLS"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<user6@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, TLS"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<user7@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, TLS"
+     },
+     {
+      "_index": "logs-docker.container_logs-*",
+      "host.name": "mail01",
+      "message": "dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<user8@example.test>, method=PLAIN, rip=203.0.113.9, lip=172.22.1.250, TLS"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,224 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "library dropped in a cache-like folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\Temp\\Chrome\\Cache\\wtsapi32.dll",
+      "process.executable": "C:\\Windows\\System32\\wscript.exe"
+     }
+    ]
+   },
+   {
+    "name": "library loaded from the install folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.library-*",
+      "host.name": "ws1",
+      "dll.path": "C:\\Users\\ana\\AppData\\Local\\ChromeUpdate\\wtsapi32.dll",
+      "dll.name": "wtsapi32.dll",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\ChromeUpdate\\ChromeUpdate.exe"
+     }
+    ],
+    "esql_only": true
+   }
+  ],
+  "miss": [
+   {
+    "name": "real library and its update",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.library-*",
+      "host.name": "ws1",
+      "dll.path": "C:\\Windows\\System32\\wtsapi32.dll",
+      "dll.name": "wtsapi32.dll",
+      "process.executable": "C:\\Windows\\System32\\mpnotify.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\Windows\\WinSxS\\amd64_x\\wtsapi32.dll",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "creation",
+      "file.path": "C:\\Windows\\SysWOW64\\wtsapi32.dll",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     }
+    ]
+   },
+   {
+    "name": "library removed",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "event.action": "deletion",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\Temp\\Chrome\\Cache\\wtsapi32.dll",
+      "process.executable": "C:\\Windows\\System32\\notepad.exe"
+     }
+    ],
+    "esql_only": true
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "launcher in the temporary folder",
+    "events": [
+     {
+      "_index": "logs-windows.sysmon_operational-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "BdeUISrv.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\Chrome\\Cache\\BdeUISrv.exe",
+      "process.command_line": "BdeUISrv.exe",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe",
+      "process.pe.description": "BDE UI Launcher"
+     }
+    ]
+   },
+   {
+    "name": "scheduled task starts the assist module",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "ChromeUpdate.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\ChromeUpdate\\ChromeUpdate.exe",
+      "process.command_line": "ChromeUpdate.exe _assist",
+      "process.parent.name": "svchost.exe",
+      "process.parent.executable": "C:\\Windows\\svchost.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "real launcher and real Google updater",
+    "events": [
+     {
+      "_index": "logs-windows.sysmon_operational-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "BdeUISrv.exe",
+      "process.executable": "C:\\Windows\\System32\\BdeUISrv.exe",
+      "process.command_line": "BdeUISrv.exe",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe",
+      "process.pe.description": "BDE UI Launcher"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "GoogleUpdate.exe",
+      "process.executable": "C:\\Program Files (x86)\\Google\\Update\\GoogleUpdate.exe",
+      "process.command_line": "GoogleUpdate.exe",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "silent install from a cache-like folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "msiexec.exe",
+      "process.executable": "C:\\Windows\\System32\\msiexec.exe",
+      "process.command_line": "\"C:\\Windows\\System32\\msiexec.exe\" /i \"C:\\Users\\ana\\AppData\\Local\\Temp\\Chrome\\Cache\\a.msi\" /qn",
+      "process.parent.name": "powershell.exe",
+      "process.parent.executable": "C:\\Windows\\powershell.exe",
+      "process.parent.command_line": "powershell -File a.ps1"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "software deployment and a user install",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "msiexec.exe",
+      "process.executable": "C:\\Windows\\System32\\msiexec.exe",
+      "process.command_line": "msiexec.exe /i C:\\Windows\\ccmcache\\1\\a.msi /qn",
+      "process.parent.name": "powershell.exe",
+      "process.parent.executable": "C:\\Windows\\powershell.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ws1",
+      "user.name": "ana",
+      "process.name": "msiexec.exe",
+      "process.executable": "C:\\Windows\\System32\\msiexec.exe",
+      "process.command_line": "msiexec.exe /i \"C:\\Users\\ana\\Downloads\\a.msi\"",
+      "process.parent.name": "explorer.exe",
+      "process.parent.executable": "C:\\Windows\\explorer.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "campaign domain",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "source.ip": "10.0.0.8",
+      "dns.question.name": "@refang:estoque[.]lojalumaia[.]store"
+     }
+    ]
+   },
+   {
+    "name": "known file",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.*-*",
+      "host.name": "ws1",
+      "dll.hash.sha256": "8579c60643bcd73be3eaab3ae8413f013b234cdd5b641f7a03a0b406d78e8e96"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "other names",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "host.name": "ws1",
+      "source.ip": "10.0.0.8",
+      "dns.question.name": "loja.example.test"
+     }
+    ]
+   }
+  ]
+ }
+}

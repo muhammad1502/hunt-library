@@ -1,0 +1,27 @@
+title: Encoded Path Traversal Sent To A Mail Web Server
+id: 5bf9a765-48c2-42e6-b2a8-66c2af4b76be
+status: experimental
+description: Detects encoded parent folder steps, backslashes and null bytes in the request path, the forms that reach files outside the resource folders in SOGo through 5.12.14.
+references:
+  - https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-160795
+author: Muhammad Abdullah
+date: 2026-12-29
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|contains:
+      - '/../'
+      - '..%2f'
+      - '%2e%2e'
+      - '%252e'
+      - '%5c'
+      - '%255c'
+      - '%00'
+  condition: selection
+falsepositives:
+  - Vulnerability scanners, so check the response status
+level: medium

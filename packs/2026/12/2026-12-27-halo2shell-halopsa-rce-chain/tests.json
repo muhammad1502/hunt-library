@@ -6,6 +6,10 @@
         {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "POST", "http.response.status_code": 201, "url.path": "/api/Tickets", "user_agent.original": "python-requests/2.32.3", "@timestamp": -49},
         {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/api/Attachments/SentItems/a1/run.js", "user_agent.original": "python-requests/2.32.3", "@timestamp": -48},
         {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "POST", "http.response.status_code": 201, "url.path": "/api/Agent", "user_agent.original": "python-requests/2.32.3", "@timestamp": -47}]},
+      {"name": "exploit user agent, no ticket post in the logs", "esql_only": true, "events": [
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "GET", "http.response.status_code": 200, "url.path": "/api/InstanceInfo", "user_agent.original": "Halo2Shell-probe/1.0"}]},
+      {"name": "listed address", "esql_only": true, "events": [
+        {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "@refang:69.8.133[.]250", "http.request.method": "GET", "http.response.status_code": 404, "url.path": "/"}]},
       {"name": "second endpoint", "events": [
         {"_index": "logs-iis.access-*", "host.name": "halo01", "source.ip": "203.0.113.20", "http.request.method": "POST", "http.response.status_code": 200, "url.path": "/api/KBArticle/vote"}]}
     ],
@@ -21,6 +25,8 @@
       {"name": "web.config and helper staged", "events": [
         {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "w3wp.exe", "file.path": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\a1\\web.config"},
         {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "w3wp.exe", "file.path": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\a1\\ObjrefSystemHelper.exe"}]},
+      {"name": "output file read back by the tool", "esql_only": true, "events": [
+        {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "cmd.exe", "file.path": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\91\\t-3fa9.rxt"}]},
       {"name": "PowerShell runner staged", "events": [
         {"_index": "logs-endpoint.events.file-*", "host.name": "halo01", "event.action": "creation", "process.name": "w3wp.exe", "file.path": "C:\\Halo\\WebApp\\api\\Attachments\\SentItems\\a1\\run.ps1"}]}
     ],

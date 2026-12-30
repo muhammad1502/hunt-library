@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-28-ui-tars-mcp-server-command-execution",
+  "title": "UI-TARS tool servers run commands for anyone who can reach the port",
+  "date": "2026-12-28",
+  "published": "2026-12-29",
+  "severity": "critical",
+  "severity_reason": "The flaw is under attack, needs no login and gives a shell, and the packages on npm have no fix.",
+  "summary": "MCP servers from ByteDance's UI-TARS listen on every network interface and run commands without a login. Hunts find servers in network mode, shells they start and tool calls from other machines.",
+  "cves": ["CVE-2026-81735"],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1190", "T1059.004", "T1059.003"],
+  "sources": [
+    {
+      "title": "TARS Wars: Exploited CVSS 10 Vulnerability in ByteDance’s AI Agent Exposes Hundreds of Thousands",
+      "publisher": "Pluto Security",
+      "url": "https://pluto.security/blog/cvss-10-in-bytedance/",
+      "published": "2026-12-28",
+      "tier": "primary"
+    },
+    {
+      "title": "UI-TARS-desktop @agent-infra MCP Servers Bind Every Interface Without Authentication, Exposing Arbitrary Command Execution",
+      "publisher": "VulnCheck",
+      "url": "https://www.vulncheck.com/advisories/ui-tars-desktop-agent-infra-mcp-servers-bind-every-interface-without-authentication-exposing-arbitrary-command-execution",
+      "published": "2026-08-27",
+      "tier": "primary"
+    }
+  ],
+  "platforms": ["Linux", "macOS", "Windows", "Network"],
+  "tags": ["exploited-vulnerability", "ai-agent", "mcp", "developer-tools", "no-patch"]
+}

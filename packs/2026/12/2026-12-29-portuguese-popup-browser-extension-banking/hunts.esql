@@ -1,0 +1,54 @@
+// H1: wtsapi32.dll written or loaded outside the Windows folder
+FROM logs-endpoint.events.file-*, logs-endpoint.events.library-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = REPLACE(TO_LOWER(COALESCE(dll.path, file.path)), """\\""", "/"), action = COALESCE(TO_LOWER(MV_CONCAT(event.action, ",")), "")
+| WHERE path RLIKE """.*/wtsapi32\.dll""" AND NOT action LIKE "*delet*"
+  AND NOT path RLIKE """[a-z]:/(windows|\$windows\.~bt|windows\.old)/.*"""
+| EVAL in_temp = CASE(path LIKE "*/temp/*", 1, 0)
+| STATS events = COUNT(*), in_temp = MAX(in_temp), paths = VALUES(path), programs = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT in_temp DESC, first_seen
+
+// H2: BitLocker launcher run under another name or from another folder
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), exe = REPLACE(TO_LOWER(process.executable), """\\""", "/"), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    TO_LOWER(process.pe.description) == "bde ui launcher" AND NOT exe RLIKE """[a-z]:/windows/(system32|syswow64|winsxs)/.*""", "BDE UI Launcher outside the Windows folder",
+    name == "chromeupdate.exe" AND cmd RLIKE """.*(_boot|_assist|_edge).*""", "chromeupdate.exe with a campaign module",
+    name == "chromeupdate.exe", "program named chromeupdate.exe",
+    null)
+| WHERE signal IS NOT NULL
+| STATS starts = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line), parents = VALUES(process.parent.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name, process.executable
+| SORT first_seen
+
+// H3: PowerShell installs an MSI package from the user profile without a window
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL name = TO_LOWER(process.name), parent = TO_LOWER(process.parent.name), cmd = TO_LOWER(process.command_line)
+| WHERE name == "msiexec.exe" AND parent IN ("powershell.exe", "pwsh.exe")
+  AND cmd RLIKE """.*(/|-)(i|package)[ \"].*""" AND cmd RLIKE """.* (/|-)q(n|b|uiet)?( .*)?""" AND cmd LIKE "*\\\\appdata\\\\*"
+| STATS installs = COUNT(*), commands = VALUES(process.command_line), scripts = VALUES(process.parent.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H4: Contact with a campaign domain, or a file with a known hash
+FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-network_traffic.http-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*
+| WHERE @timestamp > NOW() - 90 days
+| EVAL name = TO_LOWER(COALESCE(dns.question.name, url.domain, destination.domain)),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256, dll.hash.sha256)
+| EVAL domain = REPLACE(name, """\.""", "[.]")
+| WHERE domain IN (
+    "usuario[.]mdfiscal[.]com", "intranet[.]bupcartorios[.]com", "rect[.]edgefiscal[.]com", "infra[.]grupoatpv[.]com",
+    "fl[.]mvfiscal[.]com", "edata[.]psmassessoria[.]com", "intra[.]lpcontabil[.]com", "estoque[.]lojalumaia[.]store")
+  OR sha256 IN (
+    "00b0be8deed075f09f85b8e332a87f6a0198bef22f1befea8a2ed97330fe0481",
+    "8579c60643bcd73be3eaab3ae8413f013b234cdd5b641f7a03a0b406d78e8e96",
+    "74116835c2b69ba598f6008c968724950a5bb79e83293432ddc9176b2269f120",
+    "4715fa7403f4a51241e13b356ee014b22621bf734aed98a6d0412f664095ed9f",
+    "5ae40ee70bee501a46bcf0f5ed89f483e86caa9fe501182290360f44b0a0d2e1",
+    "151f1dc713682fe3c3f6afdee1b53443d3f09e47181a01be972a940e79369186")
+| STATS events = COUNT(*), programs = VALUES(process.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+        BY host.name, source.ip, domain, sha256
+| SORT first_seen

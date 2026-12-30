@@ -1,0 +1,29 @@
+// H1: Web request with an encoded path traversal sent to a mail server
+FROM logs-nginx.access-*, logs-apache.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL raw = TO_LOWER(COALESCE(url.original, url.path))
+| EVAL path = REPLACE(REPLACE(raw, """\?.*$""", ""), """^https?://[^/]+""", "")
+| EVAL signal = CASE(
+    path RLIKE """.*(/|%2f|%252f)(\.|%2e|%252e){2}(/|%2f|%252f|;).*""", "parent folder step",
+    path RLIKE """.*(\\|%5c|%255c|%00).*""", "backslash or null byte",
+    path RLIKE """/*[^/]*(%2f|%252f).*""", "encoded slash in the first part of the path",
+    null),
+    answered = CASE(http.response.status_code == 200, 1, 0),
+    names_sogo = CASE(path LIKE "*sogo*" OR path LIKE "*webserverresources*", 1, 0)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), answered = SUM(answered), names_sogo = MAX(names_sogo), signals = VALUES(signal), paths = VALUES(path),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| SORT names_sogo DESC, answered DESC, first_seen
+
+// H2: One outside address signs in to many mailboxes
+FROM logs-docker.container_logs-*, logs-system.syslog-*
+| WHERE @timestamp > NOW() - 30 days
+| WHERE message LIKE "*-login: *user=<*rip=*"
+| GROK message """%{WORD:service}-login: (Login|Logged in): user=<%{DATA:mailbox}>.* rip=%{IP:client}"""
+| WHERE mailbox IS NOT NULL AND client IS NOT NULL
+| EVAL client_ip = TO_IP(client), mailbox = TO_LOWER(mailbox)
+| WHERE NOT CIDR_MATCH(client_ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "::1/128", "fe80::/10", "fc00::/7")
+| STATS mailboxes = COUNT_DISTINCT(mailbox), logins = COUNT(*), names = VALUES(mailbox), services = VALUES(service),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, client_ip
+| WHERE mailboxes >= 5
+| SORT mailboxes DESC

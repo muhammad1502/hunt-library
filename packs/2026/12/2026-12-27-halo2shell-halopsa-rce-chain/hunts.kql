@@ -1,8 +1,8 @@
 // H1: Ticket or article vote request from a client that walks the exploit chain
-http.request.method : "POST" and url.path : ("/api/Tickets" or "/api/tickets" or "/api/TICKETS" or "/api/kbarticle/vote" or "/api/KBArticle/vote" or "/api/KBArticle/Vote")
+(http.request.method : "POST" and url.path : ("/api/Tickets" or "/api/tickets" or "/api/TICKETS" or "/api/kbarticle/vote" or "/api/KBArticle/vote" or "/api/KBArticle/Vote")) or user_agent.original : *Halo2Shell*
 
 // H2: Program, script or web.config written to the HaloPSA attachment store
-file.path : (*Attachments*SentItems*web.config or *Attachments*SentItems*.exe or *Attachments*SentItems*.dll or *Attachments*SentItems*.ps1 or *Attachments*SentItems*.bat or *Attachments*SentItems*.cmd or *Attachments*SentItems*.vbs or *Attachments*SentItems*.js or *Attachments*SentItems*.aspx or *Attachments*SentItems*.ashx) and not event.action : (deletion or deleted)
+file.path : (*Attachments*SentItems*web.config or *Attachments*SentItems*.exe or *Attachments*SentItems*.dll or *Attachments*SentItems*.ps1 or *Attachments*SentItems*.bat or *Attachments*SentItems*.cmd or *Attachments*SentItems*.vbs or *Attachments*SentItems*.js or *Attachments*SentItems*.aspx or *Attachments*SentItems*.ashx or *Attachments*SentItems*.rxt) and not event.action : (deletion or deleted)
 
 // H3: HTML renderer starts a program, or a program runs from the attachment store
 (process.parent.name : "wkhtmltoimage.exe" and not process.name : ("conhost.exe" or "WerFault.exe" or "wkhtmltoimage.exe")) or process.executable : *Attachments*SentItems* or process.parent.executable : *Attachments*SentItems* or process.name : "ObjrefSystemHelper.exe"

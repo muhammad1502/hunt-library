@@ -1,0 +1,26 @@
+title: Wtsapi32.dll Written Outside The Windows Folder
+id: f6f36573-8716-4922-8cd0-909bcf4ea6d4
+status: experimental
+description: Detects a file named wtsapi32.dll created outside the Windows folder, where a copied Windows program loads it.
+references:
+  - https://feeds.fortinet.com/~/978196715/0/fortinet/blog/threat-research~Portuguese-PopUp-Campaign-Uses-Browser-Extensions-to-Steal-Financial-Data
+author: Muhammad Abdullah
+date: 2026-12-29
+tags:
+  - attack.stealth
+  - attack.t1574.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith: '\wtsapi32.dll'
+  filter_windows:
+    TargetFilename|contains:
+      - ':\Windows\'
+      - ':\$WINDOWS.~BT\'
+      - ':\Windows.old\'
+  condition: selection and not filter_windows
+falsepositives:
+  - Compatibility layers and backup copies of the Windows folder
+level: high

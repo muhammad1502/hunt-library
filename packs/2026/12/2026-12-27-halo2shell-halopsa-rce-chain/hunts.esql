@@ -5,12 +5,16 @@ FROM logs-iis.access-*, logs-network_traffic.http-*, logs-nginx.access-*, logs-a
 | EVAL entry = CASE(method == "POST" AND path RLIKE """/api/(tickets|kbarticle/vote)/?""", 1, 0),
        version_check = CASE(method == "GET" AND path RLIKE """/api/instanceinfo/?""", 1, 0),
        staged_file = CASE(path RLIKE """/api/attachments/sentitems/.*\.(config|exe|dll|ps1|js)""", 1, 0),
-       agent_change = CASE(method == "POST" AND path RLIKE """/api/agent/?""", 1, 0)
+       agent_change = CASE(method == "POST" AND path RLIKE """/api/agent/?""", 1, 0),
+       mail_step = CASE(method == "POST" AND path RLIKE """/api/(emailstore|emailtemplate/preview)/?""", 1, 0),
+       src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1")
+| EVAL known_tool = CASE(TO_LOWER(user_agent.original) LIKE "*halo2shell*" OR src IN ("103.77.192[.]145", "69.8.133[.]250", "213.218.161[.]200"), 1, 0)
 | STATS entry_posts = SUM(entry), version_checks = SUM(version_check), staged_files = SUM(staged_file), agent_changes = SUM(agent_change),
+        mail_steps = SUM(mail_step), known_tool = MAX(known_tool),
         clients = VALUES(user_agent.original), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
-| WHERE entry_posts > 0
-| EVAL chain_steps = CASE(version_checks > 0, 1, 0) + CASE(staged_files > 0, 1, 0) + CASE(agent_changes > 0, 1, 0)
-| SORT chain_steps DESC, first_seen
+| WHERE entry_posts > 0 OR known_tool == 1
+| EVAL chain_steps = CASE(version_checks > 0, 1, 0) + CASE(staged_files > 0, 1, 0) + CASE(agent_changes > 0, 1, 0) + CASE(mail_steps > 0, 1, 0)
+| SORT known_tool DESC, chain_steps DESC, first_seen
 
 // H2: Program, script or web.config written to the HaloPSA attachment store
 FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
@@ -23,6 +27,7 @@ FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
     path RLIKE """.*\.(exe|dll)""", "program in the attachment store",
     path RLIKE """.*\.(ps1|bat|cmd|vbs)""", "script in the attachment store",
     path RLIKE """.*\.(js|aspx?|ashx)""", "web script in the attachment store",
+    path RLIKE """.*\.rxt""", "output file the tool reads back",
     null)
 | WHERE signal IS NOT NULL
 | STATS events = COUNT(*), signals = VALUES(signal), files = VALUES(file.path), writers = VALUES(process.name),

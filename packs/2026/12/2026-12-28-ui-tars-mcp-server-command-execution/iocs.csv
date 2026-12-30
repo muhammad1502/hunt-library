@@ -1,0 +1,2 @@
+type,value,context,source,first_seen
+url-path,/mcp,Address that accepts a tool call without a login. Other MCP servers use it too,https://pluto.security/blog/cvss-10-in-bytedance/,

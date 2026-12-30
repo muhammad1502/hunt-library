@@ -1,0 +1,11 @@
+// H1: CryBound files dropped or loaded from the user profile
+file.path : (*advapi32_orig.dll or *AppData*Local*Microsoft*Windows*Caches*advapi32.dll or *AppData*Roaming*Microsoft*Crypto*Keys*xd.txt) or dll.path : (*advapi32_orig.dll or *AppData*Local*Microsoft*Windows*Caches*advapi32.dll)
+
+// H2: Autostart value that copies the Windows Security name, or a logon script set by a program
+registry.path : (*CurrentVersion*Run*SecurityHealthSystray or *Environment*UserInitMprLogonScript)
+
+// H3: Program with a false Microsoft signature or the installer's version text
+(process.pe.company : "Secure Systems" and process.pe.description : "System Update Utility") or (process.code_signature.subject_name : "Microsoft Corporation" and process.code_signature.trusted : false)
+
+// H4: Package from the kit installed on a developer machine or build server
+file.path : (*node_modules*raster-svg* or *node_modules*raster-decode* or *node_modules*raster-run*) or process.command_line : (*npm*raster-svg* or *npm*raster-decode* or *npm*raster-run* or *npx*raster-* or *yarn*raster-svg* or *yarn*raster-decode* or *yarn*raster-run*)

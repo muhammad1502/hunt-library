@@ -1,0 +1,24 @@
+title: Autostart Value That Copies The Windows Security Name
+id: 20a0f31b-1eae-4c82-ac7e-da4855bc8b6b
+status: experimental
+description: Detects the Run value SecurityHealthSystray and the user logon script value that CryBound uses to start with Windows. The real Windows value is named SecurityHealth.
+references:
+  - https://safedep.io/blog/raster-svg-npm-svg-dropper
+author: Muhammad Abdullah
+date: 2026-12-29
+tags:
+  - attack.persistence
+  - attack.t1547.001
+  - attack.t1037.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|endswith:
+      - '\CurrentVersion\Run\SecurityHealthSystray'
+      - '\Environment\UserInitMprLogonScript'
+  condition: selection
+falsepositives:
+  - Old logon scripts set by administrators through UserInitMprLogonScript
+level: high

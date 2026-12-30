@@ -2,16 +2,16 @@
 
 2026-12-27
 
-**Severity: critical.** Public exploit code reaches SYSTEM without a login, and self-hosted servers had no fixed release when it came out.
+**Severity: critical.** Public exploit code reaches SYSTEM without a login, and attackers already use it on self-hosted servers without the fix.
 
 ## What happened
 
-On 27 December 2026 researcher Sean Bales published Halo2Shell, a working exploit chain that [starts without a login and ends in a SYSTEM shell][1] on HaloPSA 2.250.112. An anonymous ticket request marked as a Slack import [runs SQL as the HaloPSA database login][1] and creates an Administrator API application. With that key the exploit [writes files under the IIS web root and runs code through the bundled `wkhtmltoimage.exe`][1], then resets the Administrator password. Halo blocked the requests on its hosted platform, found [a second endpoint with the same flaw][2] and took all hosted instances offline until a fix was ready. Halo says its firewall logs show [no evidence of a breach][2], and Field Effect had [no confirmed attacks][3] to report on 27 December.
+On 27 December 2026 researcher Sean Bales published Halo2Shell, a working exploit chain that [starts without a login and ends in a SYSTEM shell][1] on HaloPSA 2.250.112. An anonymous ticket request marked as a Slack import [runs SQL as the HaloPSA database login][1] and creates an Administrator API application. With that key the exploit [writes files under the IIS web root and runs code through the bundled `wkhtmltoimage.exe`][1], then resets the Administrator password. Halo blocked the requests on its hosted platform, found [a second endpoint with the same flaw][2] and took all hosted instances offline until a fix was ready. On 28 December Halo released [2.250.115 (stable) and 2.264.9 (beta)][4] with the fix, and Huntress [saw attacks on one organisation][5] that had not installed it.
 
 ## Who is at risk
 
-- Self-hosted HaloPSA servers that the internet can reach. Halo told customers without a WAF to [take the instance down][2] until the fixed version is public.
-- The exploit was [built and tested for 2.250.112 with database version 2250][1]. Halo has not published a full list of affected versions, so Field Effect advises to [treat every self-hosted deployment as possibly open][3].
+- Self-hosted HaloPSA servers that the internet can reach. [Every version before 2.250.115 (stable) and 2.264.9 (beta)][4] is affected.
+- The exploit was [built and tested for 2.250.112 with database version 2250][1]. Halo confirms that [earlier versions are affected too][4].
 - The SYSTEM step needs an app pool with `SeImpersonatePrivilege`, a writable attachment store under the web root and [a database login with wide rights][1]. Without them the attacker still gets an Administrator API key.
 - Every credential kept in tickets and integrations. Field Effect lists them among the secrets to [rotate after a compromise][3].
 
@@ -27,7 +27,7 @@ On 27 December 2026 researcher Sean Bales published Halo2Shell, a working exploi
 
 ## IOCs
 
-The file name and address prefix from the public exploit are in [iocs.csv](iocs.csv). Both are defaults that an attacker can change. No attacker addresses or hashes have been published, and Field Effect calls its own list [investigation leads, not confirmed indicators][3].
+Three attacker addresses and two user agents from [the attack Huntress saw][5], and the file name and address prefix from the public exploit, are in [iocs.csv](iocs.csv). The names and user agents are defaults that an attacker can change. No hashes have been published.
 
 ## Hunts
 
@@ -35,7 +35,7 @@ The file name and address prefix from the public exploit are in [iocs.csv](iocs.
 
 **Hypothesis.** An attacker posts to the ticket or article vote endpoint without a login, and the same address then asks for staged files or changes an agent.
 
-**Data source.** IIS access logs of the HaloPSA server, or a proxy or WAF in front of it. Fields: `url.path`, `http.request.method`, `source.ip`, `user_agent.original`. Halo named [POST requests to `/api/tickets` and `/api/kbarticle/vote`][2]. The exploit also calls [`/api/InstanceInfo`, `/api/Attachments/SentItems/` and `/api/Agent`][1].
+**Data source.** IIS access logs of the HaloPSA server, or a proxy or WAF in front of it. Fields: `url.path`, `http.request.method`, `source.ip`, `user_agent.original`. Halo named [POST requests to `/api/tickets` and `/api/kbarticle/vote`][2]. The exploit also calls [`/api/InstanceInfo`, `/api/Attachments/SentItems/` and `/api/Agent`][1]. Halo says it cannot skip [`/api/EmailStore` and `/api/EmailTemplate/preview`][4].
 
 ```esql
 FROM logs-iis.access-*, logs-network_traffic.http-*, logs-nginx.access-*, logs-apache.access-*
@@ -44,21 +44,25 @@ FROM logs-iis.access-*, logs-network_traffic.http-*, logs-nginx.access-*, logs-a
 | EVAL entry = CASE(method == "POST" AND path RLIKE """/api/(tickets|kbarticle/vote)/?""", 1, 0),
        version_check = CASE(method == "GET" AND path RLIKE """/api/instanceinfo/?""", 1, 0),
        staged_file = CASE(path RLIKE """/api/attachments/sentitems/.*\.(config|exe|dll|ps1|js)""", 1, 0),
-       agent_change = CASE(method == "POST" AND path RLIKE """/api/agent/?""", 1, 0)
+       agent_change = CASE(method == "POST" AND path RLIKE """/api/agent/?""", 1, 0),
+       mail_step = CASE(method == "POST" AND path RLIKE """/api/(emailstore|emailtemplate/preview)/?""", 1, 0),
+       src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1")
+| EVAL known_tool = CASE(TO_LOWER(user_agent.original) LIKE "*halo2shell*" OR src IN ("103.77.192[.]145", "69.8.133[.]250", "213.218.161[.]200"), 1, 0)
 | STATS entry_posts = SUM(entry), version_checks = SUM(version_check), staged_files = SUM(staged_file), agent_changes = SUM(agent_change),
+        mail_steps = SUM(mail_step), known_tool = MAX(known_tool),
         clients = VALUES(user_agent.original), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
-| WHERE entry_posts > 0
-| EVAL chain_steps = CASE(version_checks > 0, 1, 0) + CASE(staged_files > 0, 1, 0) + CASE(agent_changes > 0, 1, 0)
-| SORT chain_steps DESC, first_seen
+| WHERE entry_posts > 0 OR known_tool == 1
+| EVAL chain_steps = CASE(version_checks > 0, 1, 0) + CASE(staged_files > 0, 1, 0) + CASE(agent_changes > 0, 1, 0) + CASE(mail_steps > 0, 1, 0)
+| SORT known_tool DESC, chain_steps DESC, first_seen
 ```
 
 ```kql
-http.request.method : "POST" and url.path : ("/api/Tickets" or "/api/tickets" or "/api/TICKETS" or "/api/kbarticle/vote" or "/api/KBArticle/vote" or "/api/KBArticle/Vote")
+(http.request.method : "POST" and url.path : ("/api/Tickets" or "/api/tickets" or "/api/TICKETS" or "/api/kbarticle/vote" or "/api/KBArticle/vote" or "/api/KBArticle/Vote")) or user_agent.original : *Halo2Shell*
 ```
 
 Sigma: [h1_halopsa_ticket_endpoint_post.yml](sigma/h1_halopsa_ticket_endpoint_post.yml)
 
-**False positives and tuning.** Email, Slack and monitoring integrations create tickets through the same endpoint all day. List their addresses and exclude them. A row with `chain_steps` above 0 from an address you do not know comes first. The exploit is a Python script built on the `requests` library, so check the `clients` column for script clients. IIS does not log the request body, so the import marker inside it cannot be seen here.
+**False positives and tuning.** Email, Slack and monitoring integrations create tickets through the same endpoint all day. List their addresses and exclude them. A row with `known_tool` set to 1 matches a published user agent or address and comes first, then rows with `chain_steps` above 0 from an address you do not know. An attacker can change the user agent, so check the `clients` column for other script clients too. IIS does not log the request body, so the import marker inside it cannot be seen here.
 
 **Rating.** Confidence medium, noise medium, cost high.
 
@@ -66,7 +70,7 @@ Sigma: [h1_halopsa_ticket_endpoint_post.yml](sigma/h1_halopsa_ticket_endpoint_po
 
 **Hypothesis.** The attacker uses the stolen API key to write a `web.config`, a helper program, a PowerShell runner and JavaScript into the folder for sent email attachments.
 
-**Data source.** File events from Elastic Defend or Sysmon. Fields: `file.path`, `event.action`, `process.name`. The exploit writes to [`Attachments\SentItems` under the web root, by default `C:\Halo\WebApp\api`][1].
+**Data source.** File events from Elastic Defend or Sysmon. Fields: `file.path`, `event.action`, `process.name`. The exploit writes to [`Attachments\SentItems` under the web root, by default `C:\Halo\WebApp\api`][1]. Halo adds [`.rxt` text files that the tool reads back][4].
 
 ```esql
 FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
@@ -79,6 +83,7 @@ FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
     path RLIKE """.*\.(exe|dll)""", "program in the attachment store",
     path RLIKE """.*\.(ps1|bat|cmd|vbs)""", "script in the attachment store",
     path RLIKE """.*\.(js|aspx?|ashx)""", "web script in the attachment store",
+    path RLIKE """.*\.rxt""", "output file the tool reads back",
     null)
 | WHERE signal IS NOT NULL
 | STATS events = COUNT(*), signals = VALUES(signal), files = VALUES(file.path), writers = VALUES(process.name),
@@ -87,7 +92,7 @@ FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
 ```
 
 ```kql
-file.path : (*Attachments*SentItems*web.config or *Attachments*SentItems*.exe or *Attachments*SentItems*.dll or *Attachments*SentItems*.ps1 or *Attachments*SentItems*.bat or *Attachments*SentItems*.cmd or *Attachments*SentItems*.vbs or *Attachments*SentItems*.js or *Attachments*SentItems*.aspx or *Attachments*SentItems*.ashx) and not event.action : (deletion or deleted)
+file.path : (*Attachments*SentItems*web.config or *Attachments*SentItems*.exe or *Attachments*SentItems*.dll or *Attachments*SentItems*.ps1 or *Attachments*SentItems*.bat or *Attachments*SentItems*.cmd or *Attachments*SentItems*.vbs or *Attachments*SentItems*.js or *Attachments*SentItems*.aspx or *Attachments*SentItems*.ashx or *Attachments*SentItems*.rxt) and not event.action : (deletion or deleted)
 ```
 
 Sigma: [h2_halopsa_attachment_store_program.yml](sigma/h2_halopsa_attachment_store_program.yml)
@@ -135,19 +140,20 @@ Sigma: [h3_halopsa_renderer_child_process.yml](sigma/h3_halopsa_renderer_child_p
 2. Copy IIS, HaloPSA, database and endpoint logs before you change anything.
 3. In HaloPSA, list API applications and look for one with Administrator rights that nobody created. The public exploit [keeps its application for 30 minutes by default][1], an attacker can keep it longer.
 4. Check for [Administrator password resets, unknown files in attachment folders and new services, scheduled tasks or local accounts][3].
-5. For each H1 hit, note whether the same address also asked for `/api/InstanceInfo` shortly before. The exploit uses it to [read the build][1].
+5. Look for the default names Halo lists: an API application described as [`HALOPSA operator temporary API key`][4] and assets that start with `HALOPSA-OP-`.
+6. For each H1 hit, note whether the same address also asked for `/api/InstanceInfo` shortly before. The exploit uses it to [read the build][1].
 
 ## Containment
 
 1. Block POST requests to [`/api/tickets` and `/api/kbarticle/vote`][2] at the WAF. Check that the rule blocks and does not only log, and that [other capital letters in the path do not get past it][3].
-2. Without a WAF, take the server offline until the fixed version is installed.
+2. Take a server without the fix offline until [2.250.115 or 2.264.9][4] is installed. Copy the logs and `SentItems` folders first, because an upgrade could overwrite them.
 3. If H2 or H3 hits, isolate the server and rebuild it from a trusted source.
 4. Delete unknown API applications and reset every agent password.
 5. Rotate the credentials stored in tickets and integrations, because an Administrator key can read them.
 
 ## Hardening
 
-- Install the fixed build once Halo confirms it, and check the build number after the upgrade.
+- Install [2.250.115 or 2.264.9][4], then check the build number. The upgrade [does not remove an attacker who already got in][4].
 - Give the HaloPSA database login only the rights it needs. The exploit relied on [rights equal to `db_owner`][1].
 - Run the app pool with an account that has few rights, and keep the attachment store outside the web root if your setup allows it.
 - Limit which addresses can reach the API, and keep the server away from domain controllers and backup systems.
@@ -157,7 +163,11 @@ Sigma: [h3_halopsa_renderer_child_process.yml](sigma/h3_halopsa_renderer_child_p
 1. [Halo2Shell][1], Sean Bales, 2026-12-27
 2. [Zero day vulnerability found in the /api/tickets endpoint][2], Halo Service Solutions, 2026-12-27
 3. [Halo2Shell could compromise Windows servers][3], Field Effect, 2026-12-27
+4. [Checking an on-premise Halo server for the Halo2Shell exploit][4], Halo Service Solutions, 2026-12-28
+5. [Public "Halo2Shell" Exploit Gives Unauthenticated Attackers SYSTEM Access on HaloPSA Servers][5], Huntress, 2026-12-27, updated 2026-12-28
 
 [1]: https://github.com/MSPNightmare/CVEs/blob/main/0-Days/Halo/Halo2Shell/README.md
 [2]: https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306
 [3]: https://fieldeffect.com/blog/halo2shell-could-compromise-windows-servers
+[4]: https://www.usehalo.com/checking-for-a-halo2shell-exploit
+[5]: https://www.huntress.com/blog/halo2shell-halopsa

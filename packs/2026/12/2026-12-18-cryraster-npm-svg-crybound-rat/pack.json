@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-18-cryraster-npm-svg-crybound-rat",
+  "title": "CryRaster: npm packages hide the CryBound trojan inside a logo file",
+  "date": "2026-12-18",
+  "published": "2026-12-29",
+  "severity": "medium",
+  "severity_reason": "The trojan steals passwords, sessions and wallets, but the packages are off npm and the known impact was small.",
+  "summary": "Two npm packages rebuild a Windows installer hidden in an SVG logo. It loads CryBound, a trojan sold as a service. Hunts cover its files, autostart values, false Microsoft signature, packages and servers.",
+  "cves": [],
+  "malware": ["CryRaster", "CryBound"],
+  "actors": [],
+  "attack": ["T1195.002", "T1027.009", "T1036.001", "T1497.001", "T1055", "T1574.001", "T1547.001", "T1037.001", "T1555.003", "T1539", "T1113", "T1059.001", "T1071.001"],
+  "sources": [
+    {
+      "title": "CryRaster: A Four-Stage npm Attack That Drops a Windows RAT",
+      "publisher": "SafeDep",
+      "url": "https://safedep.io/blog/raster-svg-npm-svg-dropper",
+      "published": "2026-12-18",
+      "tier": "primary"
+    },
+    {
+      "title": "CryRaster Hides 64 MB Windows Installer for CryBound RAT in npm Package's SVG Logo",
+      "publisher": "The Hacker News",
+      "url": "https://thehackernews.com/2026/12/cryraster-hides-64-mb-windows-installer.html",
+      "published": "2026-12-28",
+      "tier": "news"
+    }
+  ],
+  "platforms": ["Windows"],
+  "tags": ["supply-chain", "npm", "remote-access-trojan", "infostealer", "malware-as-a-service"]
+}

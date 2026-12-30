@@ -4,7 +4,7 @@
   "date": "2026-12-27",
   "published": "2026-12-27",
   "severity": "critical",
-  "severity_reason": "Public exploit code reaches SYSTEM without a login, and self-hosted servers had no fixed release when it came out.",
+  "severity_reason": "Public exploit code reaches SYSTEM without a login, and attackers already use it on self-hosted servers without the fix.",
   "summary": "A public chain turns one anonymous ticket request into an Administrator API key, files in the web root and a SYSTEM shell on HaloPSA 2.250.112. Hunts cover the requests, the staged files and the renderer process.",
   "cves": [],
   "malware": [],
@@ -13,8 +13,13 @@
   "sources": [
     {"title": "Halo2Shell", "publisher": "Sean Bales", "url": "https://github.com/MSPNightmare/CVEs/blob/main/0-Days/Halo/Halo2Shell/README.md", "published": "2026-12-27", "tier": "primary"},
     {"title": "Zero day vulnerability found in the /api/tickets endpoint", "publisher": "Halo Service Solutions", "url": "https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306", "published": "2026-12-27", "tier": "primary"},
-    {"title": "Halo2Shell could compromise Windows servers", "publisher": "Field Effect", "url": "https://fieldeffect.com/blog/halo2shell-could-compromise-windows-servers", "published": "2026-12-27", "tier": "news"}
+    {"title": "Halo2Shell could compromise Windows servers", "publisher": "Field Effect", "url": "https://fieldeffect.com/blog/halo2shell-could-compromise-windows-servers", "published": "2026-12-27", "tier": "news"},
+    {"title": "Checking an on-premise Halo server for the Halo2Shell exploit", "publisher": "Halo Service Solutions", "url": "https://www.usehalo.com/checking-for-a-halo2shell-exploit", "published": "2026-12-28", "tier": "primary"},
+    {"title": "Public \"Halo2Shell\" Exploit Gives Unauthenticated Attackers SYSTEM Access on HaloPSA Servers", "publisher": "Huntress", "url": "https://www.huntress.com/blog/halo2shell-halopsa", "published": "2026-12-27", "tier": "primary"}
   ],
   "platforms": ["Windows", "Network"],
-  "tags": ["zero-day", "public-exploit", "msp", "sql-injection", "privilege-escalation"]
+  "tags": ["zero-day", "public-exploit", "msp", "sql-injection", "privilege-escalation"],
+  "changes": [
+    {"date": "2026-12-29", "note": "Attacks on self-hosted servers are confirmed and fixed versions are out. Added three attacker addresses, the user agents and the later request steps to H1, and text files to H2."}
+  ]
 }

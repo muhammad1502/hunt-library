@@ -1,3 +1,8 @@
 type,value,context,source,first_seen
 file-name,ObjrefSystemHelper.exe,Helper in the public exploit that takes a SYSTEM token. The name is easy to change,https://github.com/MSPNightmare/CVEs/blob/main/0-Days/Halo/Halo2Shell/README.md,
 url-path,/api/Attachments/SentItems/,Default address prefix under which the exploit serves the files it wrote,https://github.com/MSPNightmare/CVEs/blob/main/0-Days/Halo/Halo2Shell/README.md,
+ipv4,103.77.192[.]145,Sent exploit requests to a self-hosted server,https://www.huntress.com/blog/halo2shell-halopsa,2026-12-28
+ipv4,69.8.133[.]250,Sent exploit requests to a self-hosted server,https://www.huntress.com/blog/halo2shell-halopsa,2026-12-28
+ipv4,213.218.161[.]200,Sent exploit requests to a self-hosted server,https://www.huntress.com/blog/halo2shell-halopsa,2026-12-28
+user-agent,Halo2Shell/1.0,Default user agent of the exploit tool,https://www.huntress.com/blog/halo2shell-halopsa,2026-12-28
+user-agent,Halo2Shell-probe/1.0,Default user agent of the exploit tool,https://www.huntress.com/blog/halo2shell-halopsa,2026-12-28

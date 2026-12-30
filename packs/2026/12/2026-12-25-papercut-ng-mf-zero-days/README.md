@@ -1,18 +1,18 @@
-# PaperCut NG/MF servers attacked again through flaws with no fix yet
+# PaperCut NG/MF servers attacked again through flaws fixed on 29 December
 
 2026-12-25
 
-**Severity: critical.** Flaws under attack with no fix until 28 December, and the August attacks on the same product reached domain admin.
+**Severity: critical.** Flaws under attack before the fix came out, and the August attacks on the same product reached domain admin.
 
 ## What happened
 
-PaperCut warned on 24 December 2026 that attackers are [exploiting NG/MF servers that can be reached from the internet][1], using a chain of several flaws. The fix, versions 26.0.8 and 25.0.15, is [due on 28 December at 23:00 UTC][1], and PaperCut will publish the CVE numbers and details with it. Until then the only public evidence is PaperCut's [list of signs of compromise][1]. It is the second wave this year: in August attackers used [CVE-2026-81578 and CVE-2026-82078][2] to run code without a login. GreyNoise counted [at least 440 compromised servers at 395 organisations][4] in that wave, 12 of them with domain admin lost. PaperCut [does not know who is behind the December attacks][1], so the hunts for the earlier tools are a best guess at what may follow.
+PaperCut warned on 24 December 2026 that attackers were [exploiting NG/MF servers that can be reached from the internet][1]. On 29 December it published the fix, versions 26.0.8 and 25.0.15, and said the attacks [chained up to four flaws to run code on the server][5]. The bulletin lists seven, from CVE-2026-160616 to CVE-2026-160621 and CVE-2026-150054, and PaperCut [has not established that all of them were used][5]. It is the second wave this year: in August attackers used [CVE-2026-81578 and CVE-2026-82078][2] to run code without a login. GreyNoise counted [at least 440 compromised servers at 395 organisations][4] in that wave, 12 of them with domain admin lost. PaperCut [did not know on 24 December who was behind the new attacks][1], so the hunts for the earlier tools are a best guess at what may follow.
 
 ## Who is at risk
 
-- Every PaperCut NG and MF server that can be reached from the internet, [including 26.0.7 and 25.0.14][1].
+- Every PaperCut NG and MF server [up to 26.0.7 and 25.0.14][5] on Windows, Linux and macOS, above all those the internet can reach.
 - Servers behind a reverse proxy, because PaperCut says a proxy [does not protect them on its own][1].
-- Version 24 and earlier, which [will not get this fix][1] and must move to version 26.
+- Version 24 and earlier, which [have no fix][5] and must move to 26.0.8.
 - Internal servers have a lower risk, but [anyone inside the network could still reach them][1].
 - PaperCut Hive, Pocket, Mobility Print and Print Deploy are [not affected][1].
 
@@ -38,7 +38,7 @@ PaperCut warned on 24 December 2026 that attackers are [exploiting NG/MF servers
 
 ## IOCs
 
-All indicators are in [iocs.csv](iocs.csv), defanged, each with its source. They come from the August and September attacks, reported by [PaperCut][2], [Huntress][3] and [GreyNoise][4]. None is confirmed for the December attacks. PaperCut has [not verified the GreyNoise list][2] itself.
+All indicators are in [iocs.csv](iocs.csv), defanged, each with its source. Most come from the August and September attacks, reported by [PaperCut][2], [Huntress][3] and [GreyNoise][4]. One address, `89.124.117[.]240`, comes from [the December bulletin][5]. The others are not confirmed for the December attacks. PaperCut has [not verified the GreyNoise list][2] itself.
 
 ## Hunts
 
@@ -196,11 +196,11 @@ process.name : ("pc-app.exe" or "pc-app") and destination.ip : * and not destina
 
 **Rating.** Confidence medium, noise medium, cost high.
 
-### H6: Published indicators from the September campaign
+### H6: Published indicators from the September and December attacks
 
-**Hypothesis.** A host contacted the infrastructure or holds a tool from the campaign that GreyNoise tracked.
+**Hypothesis.** A host contacted the December address, or the infrastructure of the campaign that GreyNoise tracked, or holds one of its tools.
 
-**Data source.** Endpoint, web and firewall logs. Fields: `source.ip`, `destination.ip`, `process.hash.md5`, `file.hash.md5`. PaperCut has published [no addresses or hashes for the December attacks][1], so this hunt covers the earlier wave only.
+**Data source.** Endpoint, web and firewall logs. Fields: `source.ip`, `destination.ip`, `process.hash.md5`, `file.hash.md5`. PaperCut has published [one address from the December attacks][5]. Everything else is from the earlier wave.
 
 ```esql
 FROM logs-endpoint.events.*, logs-apache.access-*, logs-nginx.access-*, logs-iis.access-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
@@ -208,8 +208,8 @@ FROM logs-endpoint.events.*, logs-apache.access-*, logs-nginx.access-*, logs-iis
 | EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
        dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
        md5 = COALESCE(process.hash.md5, file.hash.md5)
-| WHERE src IN ("45.142.193[.]132", "45.158.196[.]75")
-  OR dst IN ("45.142.193[.]132", "45.158.196[.]75")
+| WHERE src IN ("45.142.193[.]132", "45.158.196[.]75", "89.124.117[.]240")
+  OR dst IN ("45.142.193[.]132", "45.158.196[.]75", "89.124.117[.]240")
   OR md5 IN (
     "528cd4e69ecfa5191adbcf6ef28667bf",
     "ce870a91e8d27e8f663f0687abc60b04",
@@ -227,11 +227,12 @@ FROM logs-endpoint.events.*, logs-apache.access-*, logs-nginx.access-*, logs-iis
 ## Triage
 
 1. Find every PaperCut server, its version and whether the internet can reach it. Check firewall rules, port forwards and reverse proxies.
-2. Go through [PaperCut's list][1]: unknown administrators or users, accounts created and deleted, changed scan actions, Site Servers or settings, and unexplained restarts.
-3. Copy the whole `server/logs` folder before you upgrade or restart. Check `server.log` for gaps and for `jdbc:derby:memory:pwn`, `jdbc:no:x` and `VALUES CAST`, which [PaperCut saw in August][2].
-4. Read `server/data/internal/derby.log`. Huntress found that the August attacker [did not delete it][3], and it recorded a database named `pwn`.
-5. Look for new services, above all one called "Remote Access Service", and for new local or domain accounts such as `Administrator17`.
-6. If H1 or H4 hits, check domain controllers for new Domain Admins members and for replication requests from hosts that are not domain controllers.
+2. Search `server.log` for the three messages PaperCut [published on 29 December][5]: `created a new scan action: "Scan to Archive"`, `server "pcsite" (pcsite.local)` and `New internal user account created via card self-registration`.
+3. Go through [PaperCut's list][1]: unknown administrators or users, accounts created and deleted, changed scan actions, Site Servers or settings, and unexplained restarts.
+4. Copy the whole `server/logs` folder before you upgrade or restart. Check `server.log` for gaps and for `jdbc:derby:memory:pwn`, `jdbc:no:x` and `VALUES CAST`, which [PaperCut saw in August][2].
+5. Read `server/data/internal/derby.log`. Huntress found that the August attacker [did not delete it][3], and it recorded a database named `pwn`.
+6. Look for new services, above all one called "Remote Access Service", and for new local or domain accounts such as `Administrator17`.
+7. If H1 or H4 hits, check domain controllers for new Domain Admins members and for replication requests from hosts that are not domain controllers.
 
 ## Containment
 
@@ -242,7 +243,8 @@ FROM logs-endpoint.events.*, logs-apache.access-*, logs-nginx.access-*, logs-iis
 
 ## Hardening
 
-- Install [26.0.8 or 25.0.15][1] as soon as they are out. PaperCut expects working exploits within 24 to 48 hours of a fix.
+- Install [26.0.8 or 25.0.15][5] now, on the Application Server, Site Servers and secondary servers together. PaperCut expected working exploits [within 24 to 48 hours of a fix][1].
+- Check for signs of compromise even after the upgrade. The update [does not remove an attacker][5].
 - Keep the server off the internet afterwards too. Use a VPN for remote users.
 - Run the PaperCut service with an account that is not a domain administrator, and do not install it on a domain controller. GreyNoise saw [both cases lead straight to domain admin][4].
 - Allow outbound traffic from the server only to addresses it needs.
@@ -254,8 +256,10 @@ FROM logs-endpoint.events.*, logs-apache.access-*, logs-nginx.access-*, logs-iis
 2. [Security bulletin, 27 August 2026: urgent security advisory][2], PaperCut, 2026-08-27, updated 2026-09-10
 3. [PaperCut Actively Exploited: A Pre-Auth RCE Chain][3], Huntress, 2026-08-27, updated 2026-09-10
 4. [Agents Gone Wild: An AI-Orchestrated Global Campaign Against PaperCut NG/MF][4], GreyNoise, 2026-09-09
+5. [PaperCut NG/MF Security Bulletin (29 Dec 2026)][5], PaperCut, 2026-12-29
 
 [1]: https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/
 [2]: https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/
 [3]: https://www.huntress.com/blog/papercut-actively-exploited
 [4]: https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf
+[5]: https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/

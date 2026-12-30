@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-29-portuguese-popup-browser-extension-banking",
+  "title": "Fake Portuguese error message installs a browser extension that steals bank logins",
+  "date": "2026-12-29",
+  "published": "2026-12-29",
+  "severity": "high",
+  "severity_reason": "The extension takes cookies, one-time codes and screenshots, and a remote module lets the attacker use the browser.",
+  "summary": "A script posing as a Microsoft update ends in a malicious browser extension aimed at banks and Brazilian sites. Hunts cover the sideloaded wtsapi32.dll, the renamed launcher, the silent MSI install and the domains.",
+  "cves": [],
+  "malware": [],
+  "actors": [],
+  "attack": ["T1059.007", "T1059.001", "T1497.001", "T1574.001", "T1036.005", "T1218.007", "T1053.005", "T1547.001", "T1176.001", "T1102.001", "T1539", "T1056", "T1113"],
+  "sources": [
+    {
+      "title": "Portuguese Pop-Up Campaign Uses Browser Extensions to Steal Financial Data",
+      "publisher": "Fortinet FortiGuard Labs",
+      "url": "https://feeds.fortinet.com/~/978196715/0/fortinet/blog/threat-research~Portuguese-PopUp-Campaign-Uses-Browser-Extensions-to-Steal-Financial-Data",
+      "published": "2026-12-29",
+      "tier": "primary"
+    }
+  ],
+  "platforms": ["Windows"],
+  "tags": ["banking-trojan", "browser-extension", "dll-sideloading", "brazil", "credential-theft"]
+}

@@ -1,0 +1,34 @@
+// H1: UI-TARS tool server started in network mode
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 90 days
+| EVAL cmd = TO_LOWER(process.command_line)
+| WHERE cmd RLIKE """.*mcp-server-(commands|filesystem|browser).*"""
+  AND cmd RLIKE """.*--(port|host)[ =].*"""
+  AND NOT cmd RLIKE """.*--host[ =]\"?(127\.0\.0\.1|localhost|::1).*"""
+| EVAL runs_commands = CASE(cmd LIKE "*mcp-server-commands*", 1, 0)
+| STATS starts = COUNT(*), runs_commands = MAX(runs_commands), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT runs_commands DESC, first_seen
+
+// H2: Shell started by the UI-TARS command server in network mode
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 90 days
+| EVAL parent = TO_LOWER(process.parent.command_line), name = TO_LOWER(process.name), cmd = TO_LOWER(process.command_line)
+| WHERE parent LIKE "*mcp-server-commands*" AND parent RLIKE """.*--(port|host)[ =].*"""
+  AND name IN ("sh", "bash", "dash", "zsh", "cmd.exe", "powershell.exe", "pwsh.exe")
+  AND NOT cmd LIKE "*mcp-server-*"
+| EVAL attacker_like = CASE(cmd RLIKE """.*(whoami|uname|curl |wget |base64|/dev/tcp|\.ssh|\.aws|/etc/passwd|authorized_keys|crontab|invoke-webrequest|encodedcommand).*""", 1, 0)
+| STATS runs = COUNT(*), attacker_like = MAX(attacker_like), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT attacker_like DESC, first_seen
+
+// H3: Tool call sent over the network to an MCP server
+FROM logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 30 days AND http.request.method IN ("POST", "post") AND source.ip != destination.ip
+| EVAL path = TO_LOWER(url.path), body = TO_LOWER(http.request.body.content)
+| WHERE path RLIKE """/mcp/?"""
+| EVAL runs_commands = CASE(body RLIKE """.*(run_command|run_script).*""", 1, 0),
+       answered = CASE(http.response.status_code == 200, 1, 0)
+| STATS requests = COUNT(*), answered = SUM(answered), runs_commands = MAX(runs_commands), clients = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY destination.ip, destination.port, source.ip
+| SORT runs_commands DESC, answered DESC, first_seen

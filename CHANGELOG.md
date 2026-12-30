@@ -2,6 +2,13 @@
 
 One line per pack, by the day it was added, newest first. Built by tools/release.py.
 
+## 2026-12-29
+
+- [SOGo webmail flaw in mailcow gives strangers a key to every mailbox](packs/2026/12/2026-12-29-sogo-mailcow-file-read-mailbox-access/README.md) (critical)
+- [Fake Portuguese error message installs a browser extension that steals bank logins](packs/2026/12/2026-12-29-portuguese-popup-browser-extension-banking/README.md) (high)
+- [UI-TARS tool servers run commands for anyone who can reach the port](packs/2026/12/2026-12-28-ui-tars-mcp-server-command-execution/README.md) (critical)
+- [CryRaster: npm packages hide the CryBound trojan inside a logo file](packs/2026/12/2026-12-18-cryraster-npm-svg-crybound-rat/README.md) (medium)
+
 ## 2026-12-28
 
 - [MikoPBX call recording endpoint read without a login to steal SIP credentials](packs/2026/12/2026-12-28-mikopbx-cdr-playback-file-read/README.md) (high)
@@ -17,7 +24,7 @@ One line per pack, by the day it was added, newest first. Built by tools/release
 
 ## 2026-12-26
 
-- [PaperCut NG/MF servers attacked again through flaws with no fix yet](packs/2026/12/2026-12-25-papercut-ng-mf-zero-days/README.md) (critical)
+- [PaperCut NG/MF servers attacked again through flaws fixed on 29 December](packs/2026/12/2026-12-25-papercut-ng-mf-zero-days/README.md) (critical)
 - [Lazarus brings a rewritten BLINDINGCAN backdoor that lives in a Windows service](packs/2026/12/2026-12-25-blindingcan-lazarus-service-stager/README.md) (high)
 - [Backdoor in the Debian anacron package that runs a hidden payload as root](packs/2026/12/2026-12-25-anacron-debian-backdoor/README.md) (medium)
 - [AdalFlow releases on PyPI that steal credentials when imported](packs/2026/12/2026-12-25-adalflow-pypi-credential-stealer/README.md) (high)

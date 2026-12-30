@@ -1,0 +1,8 @@
+// H1: UI-TARS tool server started in network mode
+process.command_line : (*mcp-server-commands* or *mcp-server-filesystem* or *mcp-server-browser*) and process.command_line : (*--port* or *--host*) and not process.command_line : (*--host*127.0.0.1* or *--host*localhost*)
+
+// H2: Shell started by the UI-TARS command server in network mode
+process.parent.command_line : *mcp-server-commands* and process.parent.command_line : (*--port* or *--host*) and process.name : ("sh" or "bash" or "dash" or "zsh" or "cmd.exe" or "powershell.exe" or "pwsh.exe") and not process.command_line : *mcp-server-*
+
+// H3: Tool call sent over the network to an MCP server
+http.request.method : ("POST" or "post") and url.path : ("/mcp" or "/mcp/") and not source.ip : ("127.0.0.0/8" or "::1")

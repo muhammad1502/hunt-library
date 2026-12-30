@@ -1,0 +1,24 @@
+title: CryBound Files In The User Profile
+id: f0366c98-3f36-484a-98c4-55fdc76e70a1
+status: experimental
+description: Detects the fake advapi32.dll, the renamed real library and the identity file that the CryBound injector writes.
+references:
+  - https://safedep.io/blog/raster-svg-npm-svg-dropper
+author: Muhammad Abdullah
+date: 2026-12-29
+tags:
+  - attack.stealth
+  - attack.t1574.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith:
+      - '\advapi32_orig.dll'
+      - '\Microsoft\Windows\Caches\advapi32.dll'
+      - '\Microsoft\Crypto\Keys\xd.txt'
+  condition: selection
+falsepositives:
+  - None known
+level: high

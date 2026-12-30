@@ -67,14 +67,14 @@ FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
 | WHERE first_seen > NOW() - 14 days
 | SORT first_seen DESC
 
-// H6: Published indicators from the September campaign
+// H6: Published indicators from the September and December attacks
 FROM logs-endpoint.events.*, logs-apache.access-*, logs-nginx.access-*, logs-iis.access-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
 | WHERE @timestamp > NOW() - 120 days
 | EVAL src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
        dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
        md5 = COALESCE(process.hash.md5, file.hash.md5)
-| WHERE src IN ("45.142.193[.]132", "45.158.196[.]75")
-  OR dst IN ("45.142.193[.]132", "45.158.196[.]75")
+| WHERE src IN ("45.142.193[.]132", "45.158.196[.]75", "89.124.117[.]240")
+  OR dst IN ("45.142.193[.]132", "45.158.196[.]75", "89.124.117[.]240")
   OR md5 IN (
     "528cd4e69ecfa5191adbcf6ef28667bf",
     "ce870a91e8d27e8f663f0687abc60b04",

@@ -1,0 +1,8 @@
+// H1: wtsapi32.dll written or loaded outside the Windows folder
+(file.path : *wtsapi32.dll and not file.path : (*Windows*System32* or *Windows*SysWOW64* or *Windows*WinSxS*) and not event.action : (deletion or deleted)) or (dll.path : *wtsapi32.dll and not dll.path : (*Windows*System32* or *Windows*SysWOW64* or *Windows*WinSxS*))
+
+// H2: BitLocker launcher run under another name or from another folder
+process.name : ("chromeupdate.exe" or "ChromeUpdate.exe") or (process.pe.description : "BDE UI Launcher" and not process.executable : (*Windows*System32* or *Windows*SysWOW64* or *Windows*WinSxS*))
+
+// H3: PowerShell installs an MSI package from the user profile without a window
+process.name : "msiexec.exe" and process.parent.name : ("powershell.exe" or "pwsh.exe") and process.command_line : (*/q* or *-q*) and process.command_line : (*AppData* or *appdata* or *APPDATA*)
