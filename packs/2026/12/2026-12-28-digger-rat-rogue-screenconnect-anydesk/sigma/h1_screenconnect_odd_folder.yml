@@ -1,0 +1,25 @@
+title: ScreenConnect Client Outside Its Normal Folder
+id: b588c737-a425-54a7-9b5d-857b7b4bd82b
+status: experimental
+description: Detects a ScreenConnect client that runs outside the default ScreenConnect Client folder, such as a folder named after Microsoft Visual C++.
+references:
+  - https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+author: Muhammad Abdullah
+date: 2026-12-30
+tags:
+  - attack.command-and-control
+  - attack.t1219.002
+  - attack.t1036.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|contains: '\ScreenConnect.'
+    Image|endswith: '.exe'
+  filter_default:
+    Image|contains: '\ScreenConnect Client ('
+  condition: selection and not filter_default
+falsepositives:
+  - One-time support sessions and the ScreenConnect server itself
+level: high

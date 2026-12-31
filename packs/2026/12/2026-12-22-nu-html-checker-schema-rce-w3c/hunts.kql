@@ -1,0 +1,5 @@
+// H1: Checker request with a schema that is not built in
+url.query : (*schema=data* or *schema=http* or *preset=data* or *preset=http*) and not url.query : *validator.nu*
+
+// H2: Program started by the checker service
+process.parent.command_line : (*vnu.jar* or *nu.validator.servlet*)

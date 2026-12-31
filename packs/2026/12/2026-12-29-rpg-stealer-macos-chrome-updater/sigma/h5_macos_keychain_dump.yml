@@ -1,0 +1,24 @@
+title: macOS Keychain Dump With Secrets
+id: 43e89730-051b-5b80-a38a-5c7785381d14
+status: experimental
+description: Detects the security tool dumping keychain secrets, as RPG Stealer does once it has the Mac password.
+references:
+  - https://www.jamf.com/blog/rpg-stealer-signed-macos-stealer/
+author: Muhammad Abdullah
+date: 2026-12-30
+tags:
+  - attack.credential-access
+  - attack.t1555.001
+logsource:
+  product: macos
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '/security'
+    CommandLine|contains|all:
+      - 'dump-keychain'
+      - '-d'
+  condition: selection
+falsepositives:
+  - Support scripts that export a keychain
+level: medium

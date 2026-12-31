@@ -1,0 +1,24 @@
+title: Digger RAT Web Traffic
+id: d9bbe0b2-abf9-51d8-a043-addcfebbe9ae
+status: experimental
+description: Detects the fixed user agent and paths of the Digger RAT in proxy logs.
+references:
+  - https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+author: Muhammad Abdullah
+date: 2026-12-30
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+logsource:
+  category: proxy
+detection:
+  selection_agent:
+    c-useragent: 'MinerClient/1.0'
+  selection_path:
+    cs-uri-stem:
+      - '/api/boot/event'
+      - '/api/discord/upload'
+  condition: 1 of selection_*
+falsepositives:
+  - Another program with the same path
+level: high

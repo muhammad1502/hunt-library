@@ -1,0 +1,99 @@
+// H1: Python backdoor started from a random folder in the user profile
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL exe = TO_LOWER(process.executable), cmd = TO_LOWER(process.command_line)
+| WHERE exe RLIKE """.*\\pythonw?\.exe"""
+| EVAL random_folder = CASE(
+    exe RLIKE """.*\\appdata\\local\\[a-z0-9]{9}\\.*""" AND NOT exe LIKE "*\\\\appdata\\\\local\\\\microsoft\\\\*", 1,
+    exe RLIKE """.*\\appdata\\roaming\\[a-z0-9]{16}\\fl\\ang\\.*""", 1, 0),
+       known_script = CASE(cmd RLIKE """.*[\\ "](nn|start|ss)\.py.*""", 1, 0)
+| WHERE random_folder == 1
+| STATS starts = COUNT(*), known_script = MAX(known_script), commands = VALUES(process.command_line), parents = VALUES(process.parent.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name, exe
+| SORT known_script DESC, first_seen
+
+// H2: AzCopy upload that picks many office file types
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line)
+| WHERE cmd LIKE "*azcopy*" OR cmd LIKE "*--include-after*"
+| EVAL same_date = CASE(cmd RLIKE """.*--include-after[ =][^0-9]?2019-01-01.*""", 1, 0),
+       mail = CASE(cmd LIKE "*.pst*", 1, 0),
+       books = CASE(cmd RLIKE """.*\.qb[wbmayx].*""", 1, 0),
+       drawings = CASE(cmd LIKE "*.dwg*", 1, 0),
+       databases = CASE(cmd RLIKE """.*\.(bak|sql|mdb|accdb).*""", 1, 0)
+| EVAL file_kinds = mail + books + drawings + databases
+| WHERE same_date == 1 OR file_kinds >= 3
+| KEEP @timestamp, host.name, user.name, process.executable, process.command_line, same_date, file_kinds
+| SORT @timestamp
+
+// H3: SynkLoader installers and files
+FROM logs-endpoint.events.file-*, logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(file.path), cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    path RLIKE """.*\\(defenderupdate\.bat|wmbupd\.msi)""", "dropper on disk",
+    cmd RLIKE """.*(defenderupdate\.bat|wmbupd\.msi).*""", "dropper started",
+    path RLIKE """.*\\appdata\\local\\[a-z0-9]{9}\\(.*\\)?(ml\.txt|nn\.py)""", "loader file in a random folder",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(file.path), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H4: Python packages of the loader installed on a workstation
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line)
+| WHERE cmd RLIKE """.*pip.* install .*"""
+| EVAL web3 = CASE(cmd LIKE "*web3*", 1, 0),
+       winpty = CASE(cmd LIKE "*pywinpty*", 1, 0),
+       dotnet = CASE(cmd LIKE "*pythonnet*", 1, 0),
+       win32 = CASE(cmd LIKE "*pywin32*", 1, 0)
+| STATS web3 = MAX(web3), winpty = MAX(winpty), dotnet = MAX(dotnet), win32 = MAX(win32), commands = VALUES(process.command_line),
+        programs = VALUES(process.executable), first_seen = MIN(@timestamp) BY host.name, user.name
+| EVAL packages = web3 + winpty + dotnet + win32
+| WHERE web3 == 1 AND packages >= 3
+| SORT first_seen
+
+// H5: Python looks up a blockchain test network or an Azure virtual machine
+FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days AND TO_LOWER(process.name) IN ("python.exe", "pythonw.exe")
+| EVAL query = TO_LOWER(dns.question.name)
+| EVAL signal = CASE(
+    query LIKE "*sepolia*", "blockchain test network",
+    query RLIKE """.*\.cloudapp\.azure\.com""", "Azure virtual machine name",
+    null)
+| WHERE signal IS NOT NULL
+| STATS lookups = COUNT(*), signals = VALUES(signal), names = VALUES(query), programs = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H6: Published hosts and hashes
+FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-panw.panos-*
+| WHERE @timestamp > NOW() - 180 days
+| EVAL domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, url.domain)), """\.([a-z]+)$""", "[.]$1"),
+       address = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       sha256 = COALESCE(process.hash.sha256, dll.hash.sha256, file.hash.sha256)
+| WHERE domain IN (
+    "gearstechlow.blob.core.windows[.]net", "cloudmint.blob.core.windows[.]net",
+    "tracemesh.blob.core.windows[.]net", "devanvil.blob.core.windows[.]net",
+    "servpackage[.]com", "updateng.southcentralus.cloudapp.azure[.]com",
+    "updapi.centralus.cloudapp.azure[.]com", "msdocker.centralus.cloudapp.azure[.]com",
+    "localweb.centralus.cloudapp.azure[.]com", "neversoftmain[.]net",
+    "rootfarmapp[.]net", "tripinupdate[.]net",
+    "dondermicapp[.]net", "aroclenetapp[.]net")
+  OR address == "216.245.184[.]11"
+  OR sha256 IN (
+    "e448c68fe2f59aa63f398dfb2796e2b6e9b67a80e09e49cfec6e9a065b68244e",
+    "0ae6de85506edd19c81335ad628e9254b5b1a059995bb5b0ef1db18f03313703",
+    "151d2a7f52f047638ca8ad80c859c6bfe04d7510fb10933817fa0e3ba5d07a11",
+    "80f08360ba768b152b71abb1cab557f552a13de18c83fe8e6396a197feec9185",
+    "209f69a6ca859f05c954096b30391a43fda33c9ed264dfdccf806697f04b06a8",
+    "d150c70d2732df17aa77991b9ebf4c896f044445e900978581d9598dfa5dc98c",
+    "61f961cfebdf9967844526649b4b75bba5b1b83210b70aa1bffe3f64e6ac3112",
+    "8207d8d949530ea063ffd5d47ee81b74bf718ec0a4755e2349e6af9b91e92dc1",
+    "0428fbdefa8dda10ce8fc12b1b516641e83cd5088388168e3f1a0be1432b4077",
+    "cb1c657f74b9e57f5e81126179128e8db949d1d4196be9dcb890341e222fd384")
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip, domain, address, sha256
+| SORT first_seen

@@ -1,0 +1,33 @@
+// H1: Checker request with a schema that is not built in
+FROM logs-nginx.access-*, logs-apache.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL query = TO_LOWER(url.query)
+| WHERE query LIKE "*schema=*" OR query LIKE "*preset=*"
+| EVAL rest = REPLACE(query, """https?(:|%3a)(/|%2f){2}[sc]\.validator\.nu(/|%2f)((?!%20|%09|%0a)[a-z0-9._%/-])*""", "builtin")
+| EVAL signal = CASE(
+    rest RLIKE """(.*[&?])?(schema|preset)=[^&]*data(:|%3a).*""", "schema sent inline as a data URL",
+    rest RLIKE """(.*[&?])?(schema|preset)=[^&]*(https?|ftp|file|jar)(:|%3a).*""", "schema from another address",
+    null),
+    answered = CASE(http.response.status_code == 200, 1, 0)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), answered = SUM(answered), signals = VALUES(signal), queries = VALUES(url.query),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| SORT answered DESC, first_seen
+
+// H2: Program started by the checker service
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL parent = TO_LOWER(process.parent.command_line)
+| WHERE parent RLIKE """.*(vnu\.jar|nu\.validator\.servlet).*"""
+| STATS starts = COUNT(*), programs = VALUES(process.name), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name, parent
+| SORT first_seen
+
+// H3: One address signs in to many servers over SSH
+FROM logs-system.auth-*
+| WHERE @timestamp > NOW() - 30 days AND event.action == "ssh_login" AND event.outcome == "success"
+| EVAL window = DATE_TRUNC(1 day, @timestamp)
+| STATS servers = COUNT_DISTINCT(host.name), logins = COUNT(*), names = VALUES(host.name), accounts = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, window
+| WHERE servers >= 5
+| SORT servers DESC

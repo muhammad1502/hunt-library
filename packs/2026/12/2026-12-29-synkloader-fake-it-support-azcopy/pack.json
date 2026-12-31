@@ -1,0 +1,58 @@
+{
+  "id": "2026-12-29-synkloader-fake-it-support-azcopy",
+  "title": "Fake IT support installs SynkLoader and copies company files out with AzCopy",
+  "date": "2026-12-29",
+  "published": "2026-12-30",
+  "severity": "high",
+  "severity_reason": "Three confirmed intrusions at one organization, with 43.8 GB of files copied out in about 80 minutes.",
+  "summary": "Callers who pose as the IT help desk get staff to run SynkLoader, a Python backdoor, then copy mail, documents and backups to cloud storage. Hunts cover the loader, its installers, Python packages, DNS and the AzCopy command.",
+  "cves": [],
+  "malware": [
+    "SynkLoader"
+  ],
+  "actors": [],
+  "attack": [
+    "T1566.003",
+    "T1566.004",
+    "T1684.001",
+    "T1219.002",
+    "T1204.002",
+    "T1218.007",
+    "T1059.006",
+    "T1105",
+    "T1053.005",
+    "T1056.002",
+    "T1090",
+    "T1102",
+    "T1071.001",
+    "T1567.002"
+  ],
+  "sources": [
+    {
+      "title": "Fake IT Support Campaign Delivers SynkLoader Variants and Cloud Exfiltration for 28 File Extensions",
+      "publisher": "Unit 42",
+      "url": "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-29-Fake-IT-Support-Campaign-Delivers-SynkLoader-Variants-and-28-Extension-Cloud-Exfiltration.txt",
+      "published": "2026-12-29",
+      "tier": "primary"
+    },
+    {
+      "title": "SynkLoader: when you throw in everything but the kitchen sink",
+      "publisher": "Expel",
+      "url": "https://expel.com/blog/synkloader-when-you-throw-in-everything-but-the-kitchen-sink/",
+      "published": "2026-08-20",
+      "tier": "primary"
+    }
+  ],
+  "platforms": [
+    "Windows",
+    "Network",
+    "Azure"
+  ],
+  "tags": [
+    "social-engineering",
+    "helpdesk-impersonation",
+    "python",
+    "data-exfiltration",
+    "backdoor"
+  ]
+}

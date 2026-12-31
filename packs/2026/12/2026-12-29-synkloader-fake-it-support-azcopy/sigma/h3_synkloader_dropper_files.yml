@@ -1,0 +1,28 @@
+title: SynkLoader Dropper Files
+id: 1661792c-a9ea-57d5-85a2-f1379d737cf3
+status: experimental
+description: Detects the batch script and installer that deliver SynkLoader, and the file that holds its server name.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-29-Fake-IT-Support-Campaign-Delivers-SynkLoader-Variants-and-28-Extension-Cloud-Exfiltration.txt
+author: Muhammad Abdullah
+date: 2026-12-30
+tags:
+  - attack.execution
+  - attack.t1204.002
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection_dropper:
+    TargetFilename|endswith:
+      - '\DefenderUpdate.bat'
+      - '\wmbupd.msi'
+  selection_loader:
+    TargetFilename|contains: '\AppData\Local\'
+    TargetFilename|endswith:
+      - '\ML.txt'
+      - '\nn.py'
+  condition: 1 of selection_*
+falsepositives:
+  - Unlikely
+level: high

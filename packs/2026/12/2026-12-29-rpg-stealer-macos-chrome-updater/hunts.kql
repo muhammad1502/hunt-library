@@ -1,0 +1,14 @@
+// H1: curl saves a file from a bare address to /tmp without a certificate check
+host.os.type : "macos" and process.name : "curl" and process.command_line : */tmp/* and process.command_line : (*-k* or *-fsSk* or *--insecure*)
+
+// H2: RPG Stealer files or an Apple-named LaunchAgent in a user folder
+file.path : (*LaunchAgents/com.apple.* or *LaunchAgents/Chrome.Updater* or *com.apple.systemservices.launcher* or *Chrome.Updater/* or *Chrome.Updater.log) and file.path : /Users/*
+
+// H3: Agent, watchdog or signer seen in a process
+process.code_signature.team_id : "HFB2HC2T4J" or process.command_line : (*Chrome.Updater*--daemon* or *Chrome.Updater*--fda-probe* or *--notes-worker* or *Chrome.Updater.noteshelper* or *launchctl*com.apple.systemservices.launcher*)
+
+// H4: Browser started on a hidden copy of a profile
+host.os.type : "macos" and process.command_line : (*--user-data-dir=*hvnc_* or *--user-data-dir=*ckd_* or *--user-data-dir=*ckdlink_*)
+
+// H5: Keychain dumped from the command line
+host.os.type : "macos" and process.name : "security" and process.command_line : *dump-keychain*-d*

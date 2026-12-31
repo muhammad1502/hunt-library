@@ -2,6 +2,13 @@
 
 One line per pack, by the day it was added, newest first. Built by tools/release.py.
 
+## 2026-12-30
+
+- [Fake IT support installs SynkLoader and copies company files out with AzCopy](packs/2026/12/2026-12-29-synkloader-fake-it-support-azcopy/README.md) (high)
+- [RPG Stealer poses as a Chrome updater on Macs and stays for remote control](packs/2026/12/2026-12-29-rpg-stealer-macos-chrome-updater/README.md) (high)
+- [Digger RAT arrives through a ScreenConnect client dressed as Visual C++](packs/2026/12/2026-12-28-digger-rat-rogue-screenconnect-anydesk/README.md) (high)
+- [Nu Html Checker flaw let attackers run commands and move through W3C](packs/2026/12/2026-12-22-nu-html-checker-schema-rce-w3c/README.md) (critical)
+
 ## 2026-12-29
 
 - [SOGo webmail flaw in mailcow gives strangers a key to every mailbox](packs/2026/12/2026-12-29-sogo-mailcow-file-read-mailbox-access/README.md) (critical)

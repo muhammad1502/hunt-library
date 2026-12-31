@@ -32,6 +32,15 @@ transformations:
       User: user.name
     rule_conditions:
       - {type: logsource, product: linux, category: process_creation}
+  - id: macos_process
+    type: field_name_mapping
+    mapping:
+      Image: process.executable
+      CommandLine: process.command_line
+      ParentImage: process.parent.executable
+      User: user.name
+    rule_conditions:
+      - {type: logsource, product: macos, category: process_creation}
   - id: m365
     type: field_name_mapping
     mapping:

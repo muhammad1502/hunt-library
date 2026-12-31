@@ -1,12 +1,12 @@
 {
   "schedule_active": true,
-  "last_run": "2026-12-30T03:34:26Z",
-  "last_success": "2026-12-30T03:34:26Z",
+  "last_run": "2026-12-31T03:34:40Z",
+  "last_success": "2026-12-31T03:34:40Z",
   "packs_written": [
-    "2026-12-18-cryraster-npm-svg-crybound-rat",
-    "2026-12-28-ui-tars-mcp-server-command-execution",
-    "2026-12-29-portuguese-popup-browser-extension-banking",
-    "2026-12-29-sogo-mailcow-file-read-mailbox-access"
+    "2026-12-22-nu-html-checker-schema-rce-w3c",
+    "2026-12-28-digger-rat-rogue-screenconnect-anydesk",
+    "2026-12-29-rpg-stealer-macos-chrome-updater",
+    "2026-12-29-synkloader-fake-it-support-azcopy"
   ],
   "errors": [],
   "added": {
@@ -20,7 +20,11 @@
     "2026-12-18-cryraster-npm-svg-crybound-rat": "2026-12-30T03:34:26Z",
     "2026-12-28-ui-tars-mcp-server-command-execution": "2026-12-30T03:34:26Z",
     "2026-12-29-portuguese-popup-browser-extension-banking": "2026-12-30T03:34:26Z",
-    "2026-12-29-sogo-mailcow-file-read-mailbox-access": "2026-12-30T03:34:26Z"
+    "2026-12-29-sogo-mailcow-file-read-mailbox-access": "2026-12-30T03:34:26Z",
+    "2026-12-22-nu-html-checker-schema-rce-w3c": "2026-12-31T03:34:40Z",
+    "2026-12-28-digger-rat-rogue-screenconnect-anydesk": "2026-12-31T03:34:40Z",
+    "2026-12-29-rpg-stealer-macos-chrome-updater": "2026-12-31T03:34:40Z",
+    "2026-12-29-synkloader-fake-it-support-azcopy": "2026-12-31T03:34:40Z"
   },
   "pack_ids": [
     "2026-12-03-device-code-phishing-rogue-entra-devices",
@@ -43,6 +47,7 @@
     "2026-12-18-rekoobe-linux-backdoor-variant",
     "2026-12-22-mott-adb-android-botnet",
     "2026-12-22-movable-type-wizard-data-api-attacks",
+    "2026-12-22-nu-html-checker-schema-rce-w3c",
     "2026-12-22-storm-3429-ivanti-graph",
     "2026-12-23-wordpress-upload-plugins-alfa-webshell",
     "2026-12-25-adalflow-pypi-credential-stealer",
@@ -56,9 +61,12 @@
     "2026-12-27-cacti-nginx-login-bypass",
     "2026-12-27-halo2shell-halopsa-rce-chain",
     "2026-12-28-ansible-galaxy-import-worker-compromise",
+    "2026-12-28-digger-rat-rogue-screenconnect-anydesk",
     "2026-12-28-mikopbx-cdr-playback-file-read",
     "2026-12-28-ui-tars-mcp-server-command-execution",
     "2026-12-29-portuguese-popup-browser-extension-banking",
-    "2026-12-29-sogo-mailcow-file-read-mailbox-access"
+    "2026-12-29-rpg-stealer-macos-chrome-updater",
+    "2026-12-29-sogo-mailcow-file-read-mailbox-access",
+    "2026-12-29-synkloader-fake-it-support-azcopy"
   ]
 }

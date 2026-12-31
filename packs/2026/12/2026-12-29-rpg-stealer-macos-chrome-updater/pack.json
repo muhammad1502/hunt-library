@@ -1,0 +1,51 @@
+{
+  "id": "2026-12-29-rpg-stealer-macos-chrome-updater",
+  "title": "RPG Stealer poses as a Chrome updater on Macs and stays for remote control",
+  "date": "2026-12-29",
+  "published": "2026-12-30",
+  "severity": "high",
+  "severity_reason": "Steals passwords, wallets and cloud keys, then gives the operator a shell and hidden browser sessions on the Mac.",
+  "summary": "A pasted Terminal command installs RPG Stealer, a signed macOS stealer and remote access tool. Hunts cover the curl command, the fake Apple LaunchAgent, the agent's own flags, hidden browsers and keychain dumps.",
+  "cves": [],
+  "malware": [
+    "RPG Stealer"
+  ],
+  "actors": [],
+  "attack": [
+    "T1204.004",
+    "T1105",
+    "T1553.001",
+    "T1553.002",
+    "T1036.005",
+    "T1543.001",
+    "T1548.006",
+    "T1056.002",
+    "T1555.001",
+    "T1555.003",
+    "T1539",
+    "T1552.001",
+    "T1564.003",
+    "T1090",
+    "T1071.001",
+    "T1041"
+  ],
+  "sources": [
+    {
+      "title": "RPG Stealer: signed macOS stealer and RAT posing as a Chrome updater",
+      "publisher": "Jamf Threat Labs",
+      "url": "https://www.jamf.com/blog/rpg-stealer-signed-macos-stealer/",
+      "published": "2026-12-29",
+      "tier": "primary"
+    }
+  ],
+  "platforms": [
+    "macOS"
+  ],
+  "tags": [
+    "infostealer",
+    "remote-access-trojan",
+    "clickfix",
+    "macos",
+    "credential-theft"
+  ]
+}

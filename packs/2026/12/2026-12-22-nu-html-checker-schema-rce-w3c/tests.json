@@ -1,0 +1,190 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "inline schema",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "web01",
+      "source.ip": "203.0.113.9",
+      "http.response.status_code": 200,
+      "http.request.method": "GET",
+      "url.path": "/",
+      "url.query": "doc=https%3A%2F%2Fexample.test%2F&schema=data%3Atext%2Fxml%2C%3Cschema%3E"
+     }
+    ]
+   },
+   {
+    "name": "schema from an outside address in the preset parameter",
+    "events": [
+     {
+      "_index": "logs-apache.access-*",
+      "host.name": "web01",
+      "source.ip": "203.0.113.9",
+      "http.response.status_code": 500,
+      "http.request.method": "GET",
+      "url.path": "/",
+      "url.query": "preset=http://files.example.test/a.sch&doc=x"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "built-in preset and normal check",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "web01",
+      "source.ip": "203.0.113.9",
+      "http.response.status_code": 200,
+      "http.request.method": "GET",
+      "url.path": "/",
+      "url.query": "doc=https%3A%2F%2Fexample.test%2F&schema=http%3A%2F%2Fs.validator.nu%2Fhtml5.rnc+http%3A%2F%2Fs.validator.nu%2Fhtml5%2Fassertions.sch+http%3A%2F%2Fc.validator.nu%2Fall%2F"
+     },
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "web01",
+      "source.ip": "203.0.113.9",
+      "http.response.status_code": 200,
+      "http.request.method": "GET",
+      "url.path": "/",
+      "url.query": "doc=https%3A%2F%2Fexample.test%2Fdata%3Aa&out=json"
+     }
+    ]
+   },
+   {
+    "name": "another program with a schema name",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "host.name": "web01",
+      "source.ip": "203.0.113.9",
+      "http.response.status_code": 200,
+      "http.request.method": "GET",
+      "url.path": "/api",
+      "url.query": "schema=public&table=users"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "shell from the jar",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "web01",
+      "user.name": "vnu",
+      "process.name": "sh",
+      "process.executable": "/usr/bin/sh",
+      "process.command_line": "sh -c id",
+      "process.parent.name": "java",
+      "process.parent.command_line": "java -cp /opt/vnu.jar nu.validator.servlet.Main 8888"
+     }
+    ]
+   },
+   {
+    "name": "download tool from the servlet class",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "web01",
+      "user.name": "vnu",
+      "process.name": "curl",
+      "process.executable": "/usr/bin/curl",
+      "process.command_line": "curl -o /tmp/a https://example.test/a",
+      "process.parent.name": "java",
+      "process.parent.command_line": "/usr/bin/java nu.validator.servlet.Main 8888"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "another Java service starts a shell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "web01",
+      "user.name": "vnu",
+      "process.name": "sh",
+      "process.executable": "/usr/bin/sh",
+      "process.command_line": "sh -c df",
+      "process.parent.name": "java",
+      "process.parent.command_line": "java -jar /opt/jenkins.war"
+     }
+    ]
+   },
+   {
+    "name": "script starts the checker",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "ci1",
+      "user.name": "ci",
+      "process.name": "java",
+      "process.executable": "/usr/bin/java",
+      "process.command_line": "java -jar vnu.jar index.html",
+      "process.parent.name": "bash",
+      "process.parent.command_line": "bash test.sh"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "six servers from one address",
+    "events": [
+     {
+      "_index": "logs-system.auth-*",
+      "host.name": "srv{n}",
+      "user.name": "deploy",
+      "source.ip": "10.0.0.20",
+      "event.action": "ssh_login",
+      "event.outcome": "success",
+      "_repeat": 6,
+      "@timestamp": -1
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "many logins to one server",
+    "events": [
+     {
+      "_index": "logs-system.auth-*",
+      "host.name": "srv1",
+      "user.name": "deploy",
+      "source.ip": "10.0.0.20",
+      "event.action": "ssh_login",
+      "event.outcome": "success",
+      "_repeat": 9,
+      "@timestamp": -1
+     }
+    ]
+   },
+   {
+    "name": "failed logins to many servers",
+    "events": [
+     {
+      "_index": "logs-system.auth-*",
+      "host.name": "srv{n}",
+      "user.name": "deploy",
+      "source.ip": "10.0.0.20",
+      "event.action": "ssh_login",
+      "event.outcome": "failure",
+      "_repeat": 9,
+      "@timestamp": -1
+     }
+    ]
+   }
+  ]
+ }
+}

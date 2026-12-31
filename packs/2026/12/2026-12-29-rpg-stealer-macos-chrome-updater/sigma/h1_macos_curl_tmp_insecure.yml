@@ -1,0 +1,29 @@
+title: macOS curl To Tmp Without Certificate Check
+id: 13c51e6e-fc1f-5059-a603-847bc650c5dc
+status: experimental
+description: Detects curl on macOS that saves a file to /tmp and ignores certificate errors, as in the RPG Stealer lure command.
+references:
+  - https://www.jamf.com/blog/rpg-stealer-signed-macos-stealer/
+author: Muhammad Abdullah
+date: 2026-12-30
+tags:
+  - attack.execution
+  - attack.command-and-control
+  - attack.t1204.004
+  - attack.t1105
+logsource:
+  product: macos
+  category: process_creation
+detection:
+  selection_tool:
+    Image|endswith: '/curl'
+    CommandLine|contains: '/tmp/'
+  selection_insecure:
+    CommandLine|contains:
+      - ' -k '
+      - ' -fsSk '
+      - ' --insecure '
+  condition: all of selection_*
+falsepositives:
+  - Administrators who fetch files from lab devices
+level: medium

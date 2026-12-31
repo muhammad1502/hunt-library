@@ -1,0 +1,56 @@
+{
+  "id": "2026-12-28-digger-rat-rogue-screenconnect-anydesk",
+  "title": "Digger RAT arrives through a ScreenConnect client dressed as Visual C++",
+  "date": "2026-12-28",
+  "published": "2026-12-30",
+  "severity": "high",
+  "severity_reason": "Hundreds of victims since January 2026, with stolen logins and lasting remote control of the computer.",
+  "summary": "Fake download sites install a rogue ScreenConnect client that delivers Digger, a mining RAT that steals logins. A second case used AnyDesk on a government web server. Hunts cover both remote tools and Digger itself.",
+  "cves": [],
+  "malware": [
+    "Digger",
+    "Godzilla"
+  ],
+  "actors": [
+    "CL-CRI-1313",
+    "CL-UNK-1332"
+  ],
+  "attack": [
+    "T1204.002",
+    "T1574.001",
+    "T1219.002",
+    "T1036.005",
+    "T1543.003",
+    "T1059.001",
+    "T1685",
+    "T1053.005",
+    "T1547.001",
+    "T1564.001",
+    "T1539",
+    "T1552.001",
+    "T1496.001",
+    "T1071.001",
+    "T1105",
+    "T1505.003"
+  ],
+  "sources": [
+    {
+      "title": "Abuse With RMMs: The Needle in a Haystack",
+      "publisher": "Unit 42",
+      "url": "https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/",
+      "published": "2026-12-28",
+      "tier": "primary"
+    }
+  ],
+  "platforms": [
+    "Windows",
+    "Network"
+  ],
+  "tags": [
+    "remote-management-tools",
+    "remote-access-trojan",
+    "cryptomining",
+    "fake-download",
+    "credential-theft"
+  ]
+}

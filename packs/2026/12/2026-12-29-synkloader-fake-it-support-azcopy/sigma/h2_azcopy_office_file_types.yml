@@ -1,0 +1,28 @@
+title: AzCopy Upload Of Mail Accounting And Drawing Files
+id: 16f8529b-bb2b-5209-a2f8-d7653b7d6668
+status: experimental
+description: Detects the AzCopy filters used by the SynkLoader operators to copy company files to cloud storage.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-29-Fake-IT-Support-Campaign-Delivers-SynkLoader-Variants-and-28-Extension-Cloud-Exfiltration.txt
+author: Muhammad Abdullah
+date: 2026-12-30
+tags:
+  - attack.exfiltration
+  - attack.t1567.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_date:
+    CommandLine|contains|all:
+      - '--include-after'
+      - '2019-01-01'
+  selection_types:
+    CommandLine|contains|all:
+      - '.pst'
+      - '.qbw'
+      - '.dwg'
+  condition: 1 of selection_*
+falsepositives:
+  - File migration projects
+level: high

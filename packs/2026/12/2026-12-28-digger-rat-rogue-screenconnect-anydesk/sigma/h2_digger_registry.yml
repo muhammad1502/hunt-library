@@ -1,0 +1,24 @@
+title: Digger Campaign Service Or Run Value
+id: ad9b0f03-823e-589c-bfe7-762f4f824a5f
+status: experimental
+description: Detects a service named like a Visual C++ version number and the WindowsCacheManager Run value.
+references:
+  - https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+author: Muhammad Abdullah
+date: 2026-12-30
+tags:
+  - attack.persistence
+  - attack.t1543.003
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection_service:
+    TargetObject|contains: '\Services\14.'
+  selection_run:
+    TargetObject|endswith: '\CurrentVersion\Run\WindowsCacheManager'
+  condition: 1 of selection_*
+falsepositives:
+  - Unlikely
+level: high

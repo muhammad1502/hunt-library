@@ -1,0 +1,14 @@
+// H1: ScreenConnect client outside its normal folder
+process.executable : *ScreenConnect.*.exe and not process.executable : *ScreenConnect*Client*ScreenConnect.*
+
+// H2: Service or Run value of the campaign in the registry
+registry.path : (*Services*14.*.*.* or *CurrentVersion*Run*WindowsCacheManager)
+
+// H3: Digger files and scheduled tasks on disk
+file.path : (*Tasks*WU_???????? or *Tasks*MS_DefOff or *Caches*C6133A08* or *A26D12EF*ccv.exe or *A26D12EF*mzcv.exe)
+
+// H4: AnyDesk installed from the command line or by a web server
+(process.parent.name : "w3wp.exe" and process.command_line : (*AnyDesk* or *anydesk*)) or process.command_line : (*nyDesk*--set-password* or *nyDesk*--install*--silent*)
+
+// H5: Digger traffic in proxy logs
+user_agent.original : "MinerClient/1.0" or url.path : ("/api/boot/event" or "/api/discord/upload" or /api/cookies/tool-info*)

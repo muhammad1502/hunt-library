@@ -1,0 +1,26 @@
+title: Nu Html Checker Request With A Foreign Schema
+id: 6ee5155b-31b0-5b0b-a26f-72f7389840be
+status: experimental
+description: Detects a schema or preset parameter that holds a data URL or an outside address, the way CVE-2026-161211 is exploited.
+references:
+  - https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr
+author: Muhammad Abdullah
+date: 2026-12-30
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-query|contains:
+      - 'schema=data'
+      - 'schema=http'
+      - 'preset=data'
+      - 'preset=http'
+  filter_builtin:
+    cs-uri-query|contains: 'validator.nu'
+  condition: selection and not filter_builtin
+falsepositives:
+  - Other web programs with a parameter named schema
+level: medium

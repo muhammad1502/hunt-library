@@ -1,0 +1,72 @@
+// H1: curl saves a file from a bare address to /tmp without a certificate check
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "macos" AND process.name == "curl"
+| EVAL cmd = process.command_line
+| EVAL no_check = CASE(cmd RLIKE """.* (-[a-zA-Z]*k[a-zA-Z]*|--insecure) .*""", 1, 0),
+       bare_address = CASE(cmd RLIKE """.*https?://[0-9]{1,3}(\.[0-9]{1,3}){3}[:/].*""", 1, 0),
+       to_tmp = CASE(cmd RLIKE """.*(/private)?/tmp/.*""", 1, 0)
+| WHERE no_check + bare_address + to_tmp == 3
+| KEEP @timestamp, host.name, user.name, process.parent.name, process.command_line
+| SORT @timestamp
+
+// H2: RPG Stealer files or an Apple-named LaunchAgent in a user folder
+FROM logs-endpoint.events.file-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "macos"
+| EVAL path = TO_LOWER(file.path)
+| EVAL signal = CASE(
+    path RLIKE """.*/library/launchagents/(com\.apple\.systemservices\.launcher|chrome\.updater(\.watch)?)\.plist""", "RPG Stealer LaunchAgent",
+    path RLIKE """.*/library/application support/(com\.apple\.systemservices\.launcher|chrome\.updater)/.*""", "RPG Stealer folder",
+    path RLIKE """.*/library/logs/chrome\.updater\.log""", "RPG Stealer log",
+    path RLIKE """/users/[^/]+/library/launchagents/com\.apple\..*\.plist""", "other Apple-named LaunchAgent in a user folder",
+    null)
+| WHERE signal IS NOT NULL
+| STATS files = COUNT_DISTINCT(path), signals = VALUES(signal), paths = VALUES(file.path), writers = VALUES(process.name),
+        first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H3: Agent, watchdog or signer seen in a process
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "macos"
+| EVAL cmd = TO_LOWER(process.command_line)
+| EVAL signal = CASE(
+    process.code_signature.team_id == "HFB2HC2T4J", "signed with the revoked Developer ID",
+    cmd RLIKE """.*chrome\.updater.* --(daemon|fda-probe|reload).*""", "agent flag",
+    cmd RLIKE """.*--notes-worker.*""", "Notes copy of the agent",
+    cmd RLIKE """.*chrome\.updater\.noteshelper.*""", "agent signs its Notes copy",
+    cmd RLIKE """.*launchctl .*com\.apple\.systemservices\.launcher.*""", "LaunchAgent started or restarted",
+    null)
+| WHERE signal IS NOT NULL
+| STATS starts = COUNT(*), signals = VALUES(signal), programs = VALUES(process.executable), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H4: Browser started on a hidden copy of a profile
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "macos"
+| EVAL cmd = TO_LOWER(process.command_line)
+| WHERE cmd RLIKE """.*--user-data-dir=.*(hvnc|ckd|ckdlink)_.*"""
+| STATS starts = COUNT(*), programs = VALUES(process.name), commands = VALUES(process.command_line),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H5: Keychain dumped from the command line
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days AND host.os.type == "macos" AND process.name == "security"
+| WHERE process.command_line RLIKE """.*dump-keychain .*-d.*"""
+| KEEP @timestamp, host.name, user.name, process.parent.name, process.parent.executable, process.command_line
+| SORT @timestamp
+
+// H6: Published server address and file hashes
+FROM logs-endpoint.events.*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL address = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256)
+| WHERE address == "196.251.107[.]17"
+  OR sha256 IN (
+    "7e98217bc7fa74ccfcff44d1a832b1885e6fa6dae9e619fe26bcd7e210d70ca8",
+    "f4186e6cfd951ca37d0395a75485ef252c7c1cb9daebe07820d2239627e06ad1",
+    "39cc4d67ab53defefa3a2ae109142a5be0522b10f296b5f3c26b17d14e5d0955",
+    "0b24eff0b09dee087fbd1a2e8f1439a33eafa41e0a71afb7cd5cca1feedb571e")
+| STATS events = COUNT(*), ports = VALUES(destination.port), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    BY host.name, source.ip, address, sha256
+| SORT first_seen

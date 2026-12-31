@@ -1,0 +1,25 @@
+title: Digger RAT Files And Task Files
+id: 82a4d4bf-d0b6-5782-a31c-6b7525baa698
+status: experimental
+description: Detects the cache folder, cookie tools and scheduled task files of the Digger RAT.
+references:
+  - https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+author: Muhammad Abdullah
+date: 2026-12-30
+tags:
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection_folder:
+    TargetFilename|contains:
+      - '\Windows\Caches\C6133A08\'
+      - '\A26D12EF\'
+      - '\System32\Tasks\WU_'
+      - '\System32\Tasks\MS_DefOff'
+  condition: selection_folder
+falsepositives:
+  - Unlikely
+level: high

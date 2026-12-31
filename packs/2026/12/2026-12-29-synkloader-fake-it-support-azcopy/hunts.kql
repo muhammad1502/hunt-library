@@ -1,0 +1,14 @@
+// H1: Python backdoor started from a random folder in the user profile
+process.name : ("python.exe" or "pythonw.exe") and process.executable : *AppData* and process.command_line : (*nn.py* or *start.py* or *ang*ss.py*)
+
+// H2: AzCopy upload that picks many office file types
+process.command_line : (*--include-after*2019-01-01* or *.pst*.qbw*.dwg*)
+
+// H3: SynkLoader installers and files
+file.name : ("DefenderUpdate.bat" or "wmbupd.msi") or process.command_line : (*DefenderUpdate.bat* or *wmbupd.msi*) or file.path : (*AppData*Local*ML.txt or *AppData*Local*nn.py)
+
+// H4: Python packages of the loader installed on a workstation
+process.command_line : (*pip*install*web3* or *pip*install*pywinpty* or *pip*install*pythonnet*)
+
+// H5: Python looks up a blockchain test network or an Azure virtual machine
+process.name : ("python.exe" or "pythonw.exe") and dns.question.name : (*sepolia* or *.cloudapp.azure.*)
