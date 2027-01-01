@@ -6,3 +6,4 @@ ipv4,69.8.133[.]250,Sent exploit requests to a self-hosted server,https://www.hu
 ipv4,213.218.161[.]200,Sent exploit requests to a self-hosted server,https://www.huntress.com/blog/halo2shell-halopsa,2026-12-28
 user-agent,Halo2Shell/1.0,Default user agent of the exploit tool,https://www.huntress.com/blog/halo2shell-halopsa,2026-12-28
 user-agent,Halo2Shell-probe/1.0,Default user agent of the exploit tool,https://www.huntress.com/blog/halo2shell-halopsa,2026-12-28
+ipv4,85.193.68[.]77,Machine of the crew that created anonymous tickets before the exploit was public,https://www.lupovis.io/blog/halo2shell-numa-anonymous-tickets-24-days-before,2026-12-03

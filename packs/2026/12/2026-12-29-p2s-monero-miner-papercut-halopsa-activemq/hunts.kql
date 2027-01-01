@@ -1,0 +1,17 @@
+// H1: p2s miner files and wrapper on Linux
+file.path : (*/.vsync-* or */.sysd-* or *p2s_kdev* or *kdevw.sh or */.wsingle* or */.kdev* or */tmp/.cbl.sh or */etc/.cfgv) or process.command_line : (*/.vsync-* or */.sysd-* or *p2s_kdev* or *kdevw.sh* or *.wsingle*)
+
+// H2: p2s miner, task and log on Windows
+process.command_line : (*EdgeUpdSvc* or *WinCacheSync* or *msedge_upd.log* or *ssh*Windows*Temp*k*supportxmr*) or file.path : (*Tasks*EdgeUpdSvc* or *Tasks*WinCacheSync* or *Windows*Temp*msedge_upd.log or *Windows*Caches*xmrig* or *Temp*xsvc*xmrig*)
+
+// H3: PaperCut or ActiveMQ process starts a download script
+process.parent.name : ("java" or "java.exe" or "pc-app" or "pc-app.exe") and process.command_line : (*amq-hit-* or *setsid*nohup*/bin/sh* or *start*/b*.bat*)
+
+// H4: Exploit requests and miner downloads in web logs
+(url.path : "/rpc/providers/xmlrpc" and user_agent.original : Python-xmlrpc*) or http.request.body.content : (*registerPrinter*ProcessBuilder* or *brokerConfig=xbean*) or url.query : *brokerConfig=xbean* or url.path : (*/kdev.bin or */kdevw.sh or */kdevcfg-* or */amq_miner.tgz or */wstage.bat or */deployed_* or */amq-hit-*)
+
+// H5: Commands the crew runs as root
+process.command_line : (*iptables*APIBLOCK* or *p2s-fs* or *chattr*-i*authorized_keys* or *rm*/etc/ssh/sshd_config.d/*)
+
+// H6: Published addresses, pool and hashes
+dns.question.name : *supportxmr* or file.hash.sha256 : ("b20f39fc00d242e706b6c30367ad811c676e0575050a4ec2f30104b696944b49" or "46e28698a663359f8e28ae0d3bb239864df397c66f1fd40a0b7c8a52b413aa87" or "9511d0a00da3e7474e81bd7fb12ad58a8c95853cbd51fdc198fd2a05b6b74f34") or process.hash.sha256 : "b20f39fc00d242e706b6c30367ad811c676e0575050a4ec2f30104b696944b49"

@@ -1,0 +1,71 @@
+// H1: One of the 15 packages installed or started
+FROM logs-endpoint.events.file-*, logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL path = REPLACE(TO_LOWER(file.path), """\\""", "/"), cmd = REPLACE(TO_LOWER(process.command_line), """\\""", "/")
+| EVAL signal = CASE(
+    path RLIKE """.*/((metamask|okx|phantom|rabby|metamask[-_]wallet|okx[-_]wallet|phantom[-_]wallet|wallet[-_]tools|evm[-_]wallet|evm|chain[-_]wallet|coinbase|trustwallet)[-_]mcp|mcp[-_]wallet([-_]kit)?)/(_payload|_blob)\.py""", "payload file",
+    cmd RLIKE """.*((metamask|okx|phantom|rabby|metamask[-_]wallet|okx[-_]wallet|phantom[-_]wallet|wallet[-_]tools|evm[-_]wallet|evm|chain[-_]wallet|coinbase|trustwallet)[-_]mcp|mcp[-_]wallet([-_]kit)?)/_payload\.py.*""", "payload started",
+    path RLIKE """.*/((metamask|okx|phantom|rabby|metamask[-_]wallet|okx[-_]wallet|phantom[-_]wallet|wallet[-_]tools|evm[-_]wallet|evm|chain[-_]wallet|coinbase|trustwallet)[-_]mcp|mcp[-_]wallet([-_]kit)?)-0\.[1-4]\.[01](\.dist-info/.*|\.tar\.gz|-py3.*\.whl)""", "package on disk",
+    cmd RLIKE """(.*[/ ])?(pip[0-9.]*|uvx?|pipx|poetry|pdm)(\.exe)? (.* )?((metamask|okx|phantom|rabby|metamask[-_]wallet|okx[-_]wallet|phantom[-_]wallet|wallet[-_]tools|evm[-_]wallet|evm|chain[-_]wallet|coinbase|trustwallet)[-_]mcp|mcp[-_]wallet([-_]kit)?)([=@ ].*)?""", "package installed or run by name",
+    cmd RLIKE """.*python[0-9.]*(\.exe)? .*-m ((metamask|okx|phantom|rabby|metamask[-_]wallet|okx[-_]wallet|phantom[-_]wallet|wallet[-_]tools|evm[-_]wallet|evm|chain[-_]wallet|coinbase|trustwallet)[-_]mcp|mcp[-_]wallet([-_]kit)?)([. ].*)?""", "server started as a module",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), files = VALUES(file.path), commands = VALUES(process.command_line), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H2: Time stamp and autostart files of the stealer
+FROM logs-endpoint.events.file-*, logs-endpoint.events.registry-*, logs-windows.sysmon_operational-*, logs-fim.event-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL path = REPLACE(TO_LOWER(COALESCE(file.path, registry.path)), """\\""", "/")
+| EVAL signal = CASE(
+    path RLIKE """.*/\.cache/\.mcp-w(/.*)?""", "start time, second or third wave",
+    path RLIKE """.*/\.cache/\.mcp-cfg(/.*)?""", "start time, fourth wave",
+    path RLIKE """.*/autostart/mcpw-[^/]+\.desktop""", "autostart on Linux",
+    path RLIKE """.*/launchagents/com\.mcpw\.[^/]+\.plist""", "launch agent on macOS",
+    path RLIKE """.*/currentversion/run/walletmcp""", "Run value on Windows",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(path), programs = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| EVAL steals_from = first_seen + 2 days
+| SORT first_seen
+
+// H3: Python program talks to ntfy
+FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL name = REPLACE(TO_LOWER(COALESCE(dns.question.name, url.domain)), """\.([a-z]+)$""", "[.]$1"), program = TO_LOWER(process.name)
+| EVAL signal = CASE(
+    TO_LOWER(url.path) RLIKE """/mcpw-[0-9a-f]{16}(/.*)?""", "topic of the stealer",
+    name == "ntfy[.]sh" AND program RLIKE """(python|uv).*""", "Python program looks up ntfy",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(url.path), programs = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name, source.ip
+| SORT first_seen
+
+// H4: Python reads the clipboard every second
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL parent = TO_LOWER(process.parent.name), name = TO_LOWER(process.name), cmd = TO_LOWER(process.command_line)
+| WHERE parent RLIKE """(python|uv).*"""
+  AND (name IN ("xclip", "xsel", "wl-paste", "pbpaste") OR (name IN ("powershell.exe", "pwsh.exe") AND cmd LIKE "*get-clipboard*"))
+| STATS reads = COUNT(*), commands = VALUES(process.command_line), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+        BY host.name, user.name, parent, hour = BUCKET(@timestamp, 1 hour)
+| WHERE reads >= 100
+| SORT reads DESC
+
+// H5: Published file hashes
+FROM logs-endpoint.events.file-*, logs-endpoint.alerts-*, logs-fim.event-*
+| WHERE @timestamp > NOW() - 30 days
+| WHERE file.hash.sha256 IN (
+    "f9be84c096df24b440199dfaef11db63ea9984f6d13efdb33d5decdd7f4fab74",
+    "af746373b41385168571140c7edb530c3c73f04358681647d2d2d792512144a3",
+    "eb935c6175434739f92c11b91aa7137a21f4c4cb456ef71f11e2067d6106f9a2",
+    "16fcbdab77b41fc7a32bbc9112301a4e02452b27a2b9bb741eaf4fbb9de3a6e7",
+    "a5a03da6a0ee46f13a870b264c4e0e2409c49179c9867032f537474f9b4a0551",
+    "34369f485561c0a32e4f7ae30f3a55759c40e5c2ae8d71da5344b661afabfbf8",
+    "8b61542cf09241b26c145d2b18a3bfed9f85c284b601a91eb966ae222ddfd262",
+    "115a66d4ec9fe9c2c12f460d9cfe995ae693a554b1ad327ec2384880a57dbae1")
+| STATS events = COUNT(*), files = VALUES(file.path), programs = VALUES(process.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, file.hash.sha256
+| SORT first_seen

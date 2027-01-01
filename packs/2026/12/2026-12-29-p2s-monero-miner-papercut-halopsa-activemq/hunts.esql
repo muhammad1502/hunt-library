@@ -1,0 +1,108 @@
+// H1: p2s miner files and wrapper on Linux
+FROM logs-endpoint.events.file-*, logs-endpoint.events.process-*, logs-fim.event-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL text = CONCAT(COALESCE(file.path, ""), " ", COALESCE(process.command_line, ""))
+| EVAL signal = CASE(
+    text RLIKE """.*(p2s_kdev|kdevw\.sh|kdevcfg-).*""", "miner, settings or wrapper by name",
+    text RLIKE """.*/tmp/\.vsync-.*""", "folder of the PaperCut route",
+    text RLIKE """.*/var/lib/\.sysd-[0-9a-f]{8}.*""", "folder of the ActiveMQ route",
+    text RLIKE """.*/(var/tmp/\.cache/\.kdev|tmp/\.kdev|tmp/\.cbl\.sh|tmp/\.cmdv2|var/tmp/\.cmdv3|etc/\.cfgv).*""", "file from a server with root access",
+    text RLIKE """.*/\.wsingle.*""", "lock folder of the wrapper",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), files = VALUES(file.path), commands = VALUES(process.command_line), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H2: p2s miner, task and log on Windows
+FROM logs-endpoint.events.file-*, logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL text = REPLACE(TO_LOWER(CONCAT(COALESCE(file.path, ""), " ", COALESCE(process.executable, ""), " ", COALESCE(process.command_line, ""))), """\\""", "/")
+| EVAL signal = CASE(
+    text RLIKE """.*(edgeupdsvc|wincachesync).*""", "scheduled task of the crew",
+    text RLIKE """.*/windows/temp/msedge_upd\.log.*""", "miner log",
+    text RLIKE """.*/programdata/microsoft/windows/caches/.*xmrig.*""", "miner in the Caches folder",
+    text RLIKE """.*/temp/xsvc[^/]*/.*""", "folder of the batch script",
+    text RLIKE """.*ssh.* -i [^ ]*/windows/temp/k .*""", "SSH tunnel with the crew's key",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), files = VALUES(file.path), commands = VALUES(process.command_line), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H3: PaperCut or ActiveMQ process starts a download script
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL parent = TO_LOWER(process.parent.name), cmd = REPLACE(TO_LOWER(process.command_line), """\\""", "/")
+| WHERE parent IN ("java", "java.exe", "pc-app", "pc-app.exe")
+| EVAL signal = CASE(
+    cmd LIKE "*/amq-hit-*", "ActiveMQ payload of the crew",
+    cmd RLIKE """.*setsid nohup /bin/sh [^ ]*/s[a-z0-9]+-[0-9a-f]+\.sh.*""", "PaperCut script on Linux",
+    cmd RLIKE """.*start /b .*/w[a-z0-9]+-[0-9a-f]+\.bat.*""", "PaperCut script on Windows",
+    cmd RLIKE """.*(curl|wget) .*https?://[0-9]{1,3}(\.[0-9]{1,3}){3}[:/].*""" AND NOT cmd RLIKE """.*https?://(127|10|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\..*""", "download from a bare public address",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), commands = VALUES(process.command_line), users = VALUES(user.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, parent
+| SORT first_seen
+
+// H4: Exploit requests and miner downloads in web logs
+FROM logs-network_traffic.http-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-nginx.access-*, logs-apache.access-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path), agent = TO_LOWER(user_agent.original),
+       request = TO_LOWER(CONCAT(COALESCE(url.query, ""), " ", COALESCE(http.request.body.content, "")))
+| EVAL signal = CASE(
+    path RLIKE """/rpc/providers/xmlrpc/?""" AND request LIKE "*registerprinter*" AND request RLIKE """.*(function\s+convert|java\.lang|processbuilder).*""", "script in a printer registration",
+    path RLIKE """/rpc/providers/xmlrpc/?""" AND agent LIKE "python-xmlrpc/*", "Python client on the print provider port",
+    request RLIKE """.*brokerconfig(=|%3d)xbean(:|%3a).*""", "broker told to load a remote file",
+    path RLIKE """.*/(kdev\.bin|kdevw\.sh|kdevcfg-[^/]+\.json|amq_miner\.tgz|amq\.xml|wstage\.bat|deployed_[^/]+|amq-hit-[^/]+)""", "server fetched or called the crew's files",
+    null)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), signals = VALUES(signal), paths = VALUES(url.path), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, destination.ip
+| SORT first_seen
+
+// H5: Commands the crew runs as root
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL cmd = TO_LOWER(process.command_line)
+| EVAL firewall = CASE(cmd RLIKE """.*iptables.* apiblock.*""", 1, 0),
+       ssh_key = CASE(cmd LIKE "*p2s-fs*", 1, 0),
+       key_unlock = CASE(cmd RLIKE """.*chattr .*-[a-z]*i.*authorized_keys.*""", 1, 0),
+       ssh_config = CASE(cmd RLIKE """.*rm .*/etc/ssh/sshd_config\.d/.*""", 1, 0),
+       ban_lifted = CASE(cmd RLIKE """.*fail2ban-client .*(addignoreip|unbanip).*""", 1, 0),
+       tunnel = CASE(cmd RLIKE """.*ssh.* -l ?[0-9]+:[^ ]*supportxmr.*""", 1, 0)
+| STATS firewall = MAX(firewall), ssh_key = MAX(ssh_key), key_unlock = MAX(key_unlock), ssh_config = MAX(ssh_config),
+        ban_lifted = MAX(ban_lifted), tunnel = MAX(tunnel), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| EVAL steps = firewall + ssh_key + key_unlock + ssh_config + ban_lifted + tunnel
+| WHERE firewall == 1 OR ssh_key == 1 OR tunnel == 1 OR steps >= 2
+| SORT steps DESC, first_seen
+
+// H6: Published addresses, pool and hashes
+FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL dst = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       name = REPLACE(TO_LOWER(dns.question.name), """\.([a-z]+)$""", "[.]$1"),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256)
+| WHERE dst IN ("164.52.193[.]95", "38.17.125[.]28", "138.197.67[.]242", "159.223.110[.]159", "112.139.214[.]28", "158.220.99[.]156")
+  OR src IN ("164.52.193[.]95", "38.17.125[.]28", "138.197.67[.]242", "159.223.110[.]159", "112.139.214[.]28", "158.220.99[.]156")
+  OR name LIKE "*supportxmr[.]com"
+  OR sha256 IN (
+    "b20f39fc00d242e706b6c30367ad811c676e0575050a4ec2f30104b696944b49",
+    "46e28698a663359f8e28ae0d3bb239864df397c66f1fd40a0b7c8a52b413aa87",
+    "9511d0a00da3e7474e81bd7fb12ad58a8c95853cbd51fdc198fd2a05b6b74f34",
+    "d4eeeea12d4c0f2e9e5c1e5421c7993f2627af00521465c9ad942457e519888c",
+    "3aad655bb9457cde8028d10d54081782ef3e3aa143831880ac29c79e6e29d13d",
+    "b4cb89df0aaa03aea57a4d91359c6a2ce6034b9ecc0c8d36f381e79d9b2b435c",
+    "a7f7468f846dcf01c8b86adf0cb586a0758850d2c4d420fb1a8783f3ef78d6f3",
+    "c2b026d41bccd2505bc83c201b5a9b79295bbf820534277e13abd72fcefa3cfc",
+    "19cd33924548d329b660cbe72c3d8302db60790cac05771d9bab9437f069f226",
+    "2b7fd18d6dc5fa0af4a0ce4e926b955ba17d9c559e61b551a047adc15cffb3b4",
+    "421f9bca9fe9b843cd8354b9a93fc6810cbf281e09a571e300d37863e850ae32",
+    "b8d7b451236ff0990f04849bb8cd58dcb7de31044c306e1f54a71446f32ed259",
+    "5a51b98dcc334b37f22723e8468d1bc9fa84daf949a64f50343988e189c7ae5f",
+    "ee33cd60f7becb724894f5a6ca80bc22468e250a6401bf0ab4a30759791f9d51",
+    "a933a7e845f7a6efa83325db4a825f31f7bf280ced5fc17a65b0453dfa263d9a")
+| STATS events = COUNT(*), processes = VALUES(process.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, src, dst, name, sha256
+| SORT first_seen

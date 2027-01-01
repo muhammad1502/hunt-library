@@ -1,0 +1,58 @@
+// H1: SSL VPN session for the user anonymous
+FROM logs-citrix_adc.log-*
+| WHERE @timestamp > NOW() - 90 days
+| EVAL msg = TO_LOWER(message)
+| WHERE msg RLIKE """.*sslvpn.*""" AND msg RLIKE """.*(user|context) anonymous.*"""
+| EVAL login = CASE(msg RLIKE """.*sslvpn.* login .*""", 1, 0),
+       clientless = CASE(msg LIKE "*clientless*", 1, 0)
+| STATS events = COUNT(*), logins = SUM(login), clientless = MAX(clientless), samples = MV_SLICE(VALUES(message), 0, 4),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT logins DESC, first_seen
+
+// H2: Shell commands planted in failed login names
+FROM logs-citrix_adc.log-*
+| WHERE @timestamp > NOW() - 90 days
+| EVAL msg = TO_LOWER(message)
+| EVAL signal = CASE(
+    msg RLIKE """.*[a-z0-9]{4}[0-9a-f]{5}@(b=|echo ).*""", "script piece in a login name",
+    msg RLIKE """.*(user|login|aaa).*pitboss.*nsppe.*""", "crash line inside a login message",
+    msg RLIKE """.*pitboss.*nsppe.*""" OR msg LIKE "*unexpectedly died*", "crash line, real or planted",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), samples = MV_SLICE(VALUES(message), 0, 4),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT events DESC
+
+// H3: SAML request that starts a clientless VPN session
+FROM logs-network_traffic.http-*, logs-nginx.access-*, logs-apache.access-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL path = TO_LOWER(url.path), method = TO_UPPER(http.request.method)
+| EVAL saml = CASE(method == "POST" AND path == "/cgi/samlauth", 1, 0),
+       marked = CASE(path == "/cgi/samlauth" AND http.request.body.content RLIKE """.*RelayState=Y3R4P.*""", 1, 0),
+       switched = CASE(path == "/cgi/setclient" AND TO_LOWER(url.query) LIKE "cvpn*", 1, 0)
+| STATS saml_posts = SUM(saml), marked_posts = SUM(marked), clientless = SUM(switched), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| WHERE marked_posts > 0 OR (saml_posts > 0 AND clientless > 0)
+| SORT marked_posts DESC, first_seen
+
+// H4: Many login attempts with a bare user agent
+FROM logs-network_traffic.http-*, logs-nginx.access-*, logs-apache.access-*
+| WHERE @timestamp > NOW() - 60 days AND TO_LOWER(url.path) == "/cgi/login" AND user_agent.original == "Mozilla/5.0"
+| STATS attempts = COUNT(*), gateways = COUNT_DISTINCT(url.domain), statuses = VALUES(http.response.status_code),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, day = BUCKET(@timestamp, 1 day)
+| WHERE attempts >= 20
+| SORT attempts DESC
+
+// H5: Files that other attackers left on a NetScaler
+FROM logs-fim.event-*, logs-endpoint.events.file-*, logs-citrix_adc.log-*
+| WHERE @timestamp > NOW() - 180 days
+| EVAL text = TO_LOWER(CONCAT(COALESCE(file.path, ""), " ", COALESCE(message, "")))
+| EVAL signal = CASE(
+    text LIKE "*/logonpoint/custom/.ctxs.receiver*", "web shell",
+    text LIKE "*/var/netscaler/.ns_suidcmd*", "helper file for root commands",
+    text RLIKE """.*/var/netscaler/gui/vpn/c( .*)?""", "configuration archive in the web folder",
+    text RLIKE """.*/var/tmp/\.[a-z0-9]{15,16}([/ ].*)?""", "hidden folder with a 16-character name",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(file.path), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen

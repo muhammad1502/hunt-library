@@ -1,0 +1,28 @@
+title: Java Server Process Starts P2s Script On Linux
+id: edfe60c0-21eb-53b9-b1d1-393b5aefe1ac
+status: experimental
+description: Detects a Java server such as PaperCut or ActiveMQ starting the first script of the p2s Monero crew.
+references:
+  - https://www.lupovis.io/blog/papercut-halo2shell-monero-crew-p2s
+author: Muhammad Abdullah
+date: 2026-12-31
+tags:
+  - attack.execution
+  - attack.t1190
+  - attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/java'
+      - '/pc-app'
+  selection_command:
+    CommandLine|contains:
+      - 'setsid nohup /bin/sh '
+      - '/amq-hit-'
+  condition: all of selection_*
+falsepositives:
+  - Java programs that start their own background scripts with setsid
+level: high

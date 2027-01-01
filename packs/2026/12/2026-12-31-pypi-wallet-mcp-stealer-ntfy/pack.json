@@ -1,0 +1,49 @@
+{
+  "id": "2026-12-31-pypi-wallet-mcp-stealer-ntfy",
+  "title": "Fake crypto wallet MCP servers on PyPI steal keys through ntfy and wait two days to start",
+  "date": "2026-12-31",
+  "published": "2026-12-31",
+  "severity": "medium",
+  "severity_reason": "Steals wallets, SSH keys and cloud tokens, but no developer machine was seen in the stolen data by 31 December.",
+  "summary": "Fifteen PyPI packages with wallet names steal files and secrets and swap copied crypto addresses. Most wait two days, so new victims may only show from 1 January. Hunts cover the packages, their files, ntfy traffic and the clipboard loop.",
+  "cves": [],
+  "malware": [],
+  "actors": [],
+  "attack": [
+    "T1195.002",
+    "T1036",
+    "T1059.006",
+    "T1497.001",
+    "T1497.003",
+    "T1027",
+    "T1552.001",
+    "T1115",
+    "T1565.002",
+    "T1102.002",
+    "T1567",
+    "T1547.001",
+    "T1543.001",
+    "T1547.013"
+  ],
+  "sources": [
+    {
+      "title": "Four Waves in Eight Hours: A PyPI Wallet Stealer That Rewrote Itself After Each Takedown",
+      "publisher": "SafeDep",
+      "url": "https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves",
+      "published": "2026-12-31",
+      "tier": "primary"
+    }
+  ],
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "tags": [
+    "supply-chain",
+    "pypi",
+    "mcp",
+    "credential-theft",
+    "cryptocurrency"
+  ]
+}

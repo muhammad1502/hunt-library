@@ -1,0 +1,5 @@
+type,value,context,source,first_seen
+user-agent,Mozilla/5.0,"Bare user agent of the login planting requests. A lead only, other tools send it too",https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/,2026-12-24
+file-path,/var/netscaler/logon/LogonPoint/custom/.ctxs.receiver,Web shell of another attacker,https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/,
+file-path,/var/netscaler/.ns_suidcmd,File of another attacker,https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/,
+file-path,/var/netscaler/gui/vpn/c,Configuration archive seen in separate investigations,https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/,

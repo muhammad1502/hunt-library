@@ -1,0 +1,31 @@
+title: P2s Exploit Request Or Miner Download
+id: 201bb5c5-5094-5f0a-80b1-06d2ec4b03f8
+status: experimental
+description: Detects a Python client on the PaperCut print provider path, or requests for the files of the p2s Monero crew.
+references:
+  - https://www.lupovis.io/blog/papercut-halo2shell-monero-crew-p2s
+author: Muhammad Abdullah
+date: 2026-12-31
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: webserver
+detection:
+  selection_papercut:
+    cs-uri-stem: '/rpc/providers/xmlrpc'
+    cs-user-agent|startswith: 'Python-xmlrpc'
+  selection_files:
+    cs-uri-stem|contains:
+      - '/kdev.bin'
+      - '/kdevw.sh'
+      - '/kdevcfg-'
+      - '/amq_miner.tgz'
+      - '/wstage.bat'
+      - '/amq-hit-'
+  condition: 1 of selection_*
+falsepositives:
+  - In-house Python scripts that talk to PaperCut
+level: high

@@ -6,7 +6,7 @@
 
 ## What happened
 
-On 27 December 2026 researcher Sean Bales published Halo2Shell, a working exploit chain that [starts without a login and ends in a SYSTEM shell][1] on HaloPSA 2.250.112. An anonymous ticket request marked as a Slack import [runs SQL as the HaloPSA database login][1] and creates an Administrator API application. With that key the exploit [writes files under the IIS web root and runs code through the bundled `wkhtmltoimage.exe`][1], then resets the Administrator password. Halo blocked the requests on its hosted platform, found [a second endpoint with the same flaw][2] and took all hosted instances offline until a fix was ready. On 28 December Halo released [2.250.115 (stable) and 2.264.9 (beta)][4] with the fix, and Huntress [saw attacks on one organisation][5] that had not installed it.
+On 27 December 2026 researcher Sean Bales published Halo2Shell, a working exploit chain that [starts without a login and ends in a SYSTEM shell][1] on HaloPSA 2.250.112. An anonymous ticket request marked as a Slack import [runs SQL as the HaloPSA database login][1] and creates an Administrator API application. With that key the exploit [writes files under the IIS web root and runs code through the bundled `wkhtmltoimage.exe`][1], then resets the Administrator password. Halo blocked the requests on its hosted platform, found [a second endpoint with the same flaw][2] and took all hosted instances offline until a fix was ready. On 28 December Halo released [2.250.115 (stable) and 2.264.9 (beta)][4] with the fix, and Huntress [saw attacks on one organisation][5] that had not installed it, and on 31 December CISA listed the flaw as [exploited, under CVE-2026-160777][6].
 
 ## Who is at risk
 
@@ -27,7 +27,7 @@ On 27 December 2026 researcher Sean Bales published Halo2Shell, a working exploi
 
 ## IOCs
 
-Three attacker addresses and two user agents from [the attack Huntress saw][5], and the file name and address prefix from the public exploit, are in [iocs.csv](iocs.csv). The names and user agents are defaults that an attacker can change. No hashes have been published.
+Three attacker addresses and two user agents from [the attack Huntress saw][5], one address of a group that [created anonymous tickets on 3 December][7], before the exploit was public, and the file name and address prefix from the public exploit, are in [iocs.csv](iocs.csv). The names and user agents are defaults that an attacker can change. No hashes have been published.
 
 ## Hunts
 
@@ -47,7 +47,7 @@ FROM logs-iis.access-*, logs-network_traffic.http-*, logs-nginx.access-*, logs-a
        agent_change = CASE(method == "POST" AND path RLIKE """/api/agent/?""", 1, 0),
        mail_step = CASE(method == "POST" AND path RLIKE """/api/(emailstore|emailtemplate/preview)/?""", 1, 0),
        src = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1")
-| EVAL known_tool = CASE(TO_LOWER(user_agent.original) LIKE "*halo2shell*" OR src IN ("103.77.192[.]145", "69.8.133[.]250", "213.218.161[.]200"), 1, 0)
+| EVAL known_tool = CASE(TO_LOWER(user_agent.original) LIKE "*halo2shell*" OR src IN ("103.77.192[.]145", "69.8.133[.]250", "213.218.161[.]200", "85.193.68[.]77"), 1, 0)
 | STATS entry_posts = SUM(entry), version_checks = SUM(version_check), staged_files = SUM(staged_file), agent_changes = SUM(agent_change),
         mail_steps = SUM(mail_step), known_tool = MAX(known_tool),
         clients = VALUES(user_agent.original), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
@@ -142,6 +142,7 @@ Sigma: [h3_halopsa_renderer_child_process.yml](sigma/h3_halopsa_renderer_child_p
 4. Check for [Administrator password resets, unknown files in attachment folders and new services, scheduled tasks or local accounts][3].
 5. Look for the default names Halo lists: an API application described as [`HALOPSA operator temporary API key`][4] and assets that start with `HALOPSA-OP-`.
 6. For each H1 hit, note whether the same address also asked for `/api/InstanceInfo` shortly before. The exploit uses it to [read the build][1].
+7. Search ticket titles and texts since 1 December for [`numa` and `authorized assessment`][7]. An automated crew used the same ticket endpoint without a login on 3 December. Lupovis found no sign that it knew the rest of the chain.
 
 ## Containment
 
@@ -165,9 +166,13 @@ Sigma: [h3_halopsa_renderer_child_process.yml](sigma/h3_halopsa_renderer_child_p
 3. [Halo2Shell could compromise Windows servers][3], Field Effect, 2026-12-27
 4. [Checking an on-premise Halo server for the Halo2Shell exploit][4], Halo Service Solutions, 2026-12-28
 5. [Public "Halo2Shell" Exploit Gives Unauthenticated Attackers SYSTEM Access on HaloPSA Servers][5], Huntress, 2026-12-27, updated 2026-12-28
+6. [CISA Adds One Known Exploited Vulnerability to Catalog][6], CISA, 2026-12-31
+7. [Halo2Shell: an AI pentest crew was opening anonymous tickets on Halo 24 days before the exploit][7], Lupovis, 2026-12-28
 
 [1]: https://github.com/MSPNightmare/CVEs/blob/main/0-Days/Halo/Halo2Shell/README.md
 [2]: https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306
 [3]: https://fieldeffect.com/blog/halo2shell-could-compromise-windows-servers
 [4]: https://www.usehalo.com/checking-for-a-halo2shell-exploit
 [5]: https://www.huntress.com/blog/halo2shell-halopsa
+[6]: https://www.cisa.gov/news-events/alerts/2026/12/31/cisa-adds-one-known-exploited-vulnerability-catalog
+[7]: https://www.lupovis.io/blog/halo2shell-numa-anonymous-tickets-24-days-before

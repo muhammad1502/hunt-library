@@ -1,0 +1,27 @@
+title: P2s Miner Or Wrapper On Linux
+id: 748a0b17-632c-553a-bef8-fdee8b230328
+status: experimental
+description: Detects commands that use the folders or file names of the p2s Monero crew.
+references:
+  - https://www.lupovis.io/blog/papercut-halo2shell-monero-crew-p2s
+author: Muhammad Abdullah
+date: 2026-12-31
+tags:
+  - attack.impact
+  - attack.t1496.001
+  - attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains:
+      - '/tmp/.vsync-'
+      - '/var/lib/.sysd-'
+      - 'p2s_kdev'
+      - 'kdevw.sh'
+      - '.wsingle'
+  condition: selection
+falsepositives:
+  - Administrators who search for the files after reading the report
+level: high

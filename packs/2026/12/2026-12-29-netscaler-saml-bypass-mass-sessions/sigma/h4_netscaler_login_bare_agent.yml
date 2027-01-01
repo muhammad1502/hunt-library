@@ -1,0 +1,21 @@
+title: NetScaler Login Request With Bare User Agent
+id: 4c9d3cc3-8def-501c-a3d4-0a08c82df05d
+status: experimental
+description: Detects login requests to a NetScaler gateway with only Mozilla/5.0 as the user agent, as sent by a tool that plants commands in login names.
+references:
+  - https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/
+author: Muhammad Abdullah
+date: 2026-12-31
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem: '/cgi/login'
+    cs-user-agent: 'Mozilla/5.0'
+  condition: selection
+falsepositives:
+  - Monitoring scripts and password guessing tools
+level: medium

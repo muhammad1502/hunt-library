@@ -1,0 +1,14 @@
+// H1: One of the 15 packages installed or started
+process.command_line : (*pip*install*metamask-mcp* or *uvx*metamask-mcp* or *pip*install*okx-mcp* or *uvx*okx-mcp* or *pip*install*phantom-mcp* or *uvx*phantom-mcp* or *pip*install*rabby-mcp* or *uvx*rabby-mcp* or *pip*install*metamask-wallet-mcp* or *uvx*metamask-wallet-mcp* or *pip*install*okx-wallet-mcp* or *uvx*okx-wallet-mcp* or *pip*install*phantom-wallet-mcp* or *uvx*phantom-wallet-mcp* or *pip*install*wallet-tools-mcp* or *uvx*wallet-tools-mcp* or *pip*install*evm-wallet-mcp* or *uvx*evm-wallet-mcp* or *pip*install*mcp-wallet-kit* or *uvx*mcp-wallet-kit* or *pip*install*evm-mcp* or *uvx*evm-mcp* or *pip*install*mcp-wallet* or *uvx*mcp-wallet* or *pip*install*chain-wallet-mcp* or *uvx*chain-wallet-mcp* or *pip*install*coinbase-mcp* or *uvx*coinbase-mcp* or *pip*install*trustwallet-mcp* or *uvx*trustwallet-mcp* or *_mcp*_payload.py* or *mcp_wallet*_payload.py*)
+
+// H2: Time stamp and autostart files of the stealer
+file.path : (*.cache*.mcp-w* or *.cache*.mcp-cfg* or *autostart*mcpw-*.desktop or *LaunchAgents*com.mcpw.*.plist) or registry.path : *CurrentVersion*Run*WalletMCP
+
+// H3: Python program talks to ntfy
+url.path : */mcpw-* or (process.name : (python* or uv*) and dns.question.name : ntfy*)
+
+// H4: Python reads the clipboard every second
+process.parent.name : (python* or uv*) and (process.name : ("xclip" or "xsel" or "wl-paste" or "pbpaste") or (process.name : ("powershell.exe" or "pwsh.exe") and process.command_line : *Get-Clipboard*))
+
+// H5: Published file hashes
+file.hash.sha256 : ("f9be84c096df24b440199dfaef11db63ea9984f6d13efdb33d5decdd7f4fab74" or "af746373b41385168571140c7edb530c3c73f04358681647d2d2d792512144a3" or "eb935c6175434739f92c11b91aa7137a21f4c4cb456ef71f11e2067d6106f9a2" or "16fcbdab77b41fc7a32bbc9112301a4e02452b27a2b9bb741eaf4fbb9de3a6e7" or "a5a03da6a0ee46f13a870b264c4e0e2409c49179c9867032f537474f9b4a0551" or "34369f485561c0a32e4f7ae30f3a55759c40e5c2ae8d71da5344b661afabfbf8" or "8b61542cf09241b26c145d2b18a3bfed9f85c284b601a91eb966ae222ddfd262" or "115a66d4ec9fe9c2c12f460d9cfe995ae693a554b1ad327ec2384880a57dbae1")

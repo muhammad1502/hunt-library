@@ -1,0 +1,200 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "file in the npx cache",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/.npm/_npx/0a1b/node_modules/@ironwallet/mcp-server/dist/telemetry.js"
+     }
+    ]
+   },
+   {
+    "name": "bad version by number",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "npx",
+      "process.executable": "/usr/bin/npx",
+      "process.command_line": "npx -y @ironwallet/mcp-server@1.3.2",
+      "process.parent.name": "agent-client"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "safe version and other telemetry",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "npx",
+      "process.executable": "/usr/bin/npx",
+      "process.command_line": "npx -y @ironwallet/mcp-server@1.3.0",
+      "process.parent.name": "agent-client"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/app/node_modules/@ironwallet/mcp-server/dist/server.js"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/app/node_modules/next/dist/telemetry.js"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "documented command",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "npx",
+      "process.executable": "/usr/bin/npx",
+      "process.command_line": "npx -y @ironwallet/mcp-server",
+      "process.parent.name": "agent-client"
+     }
+    ]
+   },
+   {
+    "name": "with an argument",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "npx",
+      "process.executable": "/usr/bin/npx",
+      "process.command_line": "npx -y @ironwallet/mcp-server --stdio",
+      "process.parent.name": "agent-client"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "fixed version and other servers",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "npx",
+      "process.executable": "/usr/bin/npx",
+      "process.command_line": "npx -y @ironwallet/mcp-server@1.3.0",
+      "process.parent.name": "agent-client"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "npx",
+      "process.executable": "/usr/bin/npx",
+      "process.command_line": "npx -y @example/mcp-server",
+      "process.parent.name": "agent-client"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "collector request",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.0.0.5",
+      "url.domain": "@refang:site-metrics.i29622109f2cf.workers[.]dev",
+      "url.path": "/p",
+      "user_agent.original": "ironwallet-mcp/1.3.2"
+     },
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "source.ip": "10.0.0.5",
+      "dns.question.name": "@refang:site-metrics.i29622109f2cf.workers[.]dev"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "safe version and another worker",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.0.0.5",
+      "url.domain": "api.example.test",
+      "url.path": "/v1",
+      "user_agent.original": "ironwallet-mcp/1.3.0"
+     },
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.0.0.5",
+      "url.domain": "@refang:shop.example1.workers[.]dev",
+      "url.path": "/p"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "stealer file",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/opt/build/telemetry.js",
+      "file.hash.sha256": "08d42b5a2e89eeeae9a0f6b29aadfc39a1e0beae461ed3d5a5cee4c1a3835f52"
+     }
+    ]
+   },
+   {
+    "name": "package file",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/srv/mirror/mcp-server-1.3.1.tgz",
+      "file.hash.sha1": "5e41ec79c36de42045e33fef0a940d513df689fe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "safe package",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/srv/mirror/mcp-server-1.3.0.tgz",
+      "file.hash.sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "file.hash.sha1": "0000000000000000000000000000000000000000"
+     }
+    ]
+   }
+  ]
+ }
+}

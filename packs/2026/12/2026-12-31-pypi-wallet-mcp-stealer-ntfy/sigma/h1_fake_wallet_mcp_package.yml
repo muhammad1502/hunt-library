@@ -1,0 +1,47 @@
+title: Fake Wallet MCP Package Installed Or Started On Linux
+id: b707039c-9355-5cb9-9c6c-da15f86aa4d6
+status: experimental
+description: Detects pip, uv or Python commands that name one of the malicious wallet MCP packages from PyPI or their payload file.
+references:
+  - https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves
+author: Muhammad Abdullah
+date: 2026-12-31
+tags:
+  - attack.initial-access
+  - attack.t1195.002
+  - attack.execution
+  - attack.t1059.006
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    CommandLine|contains:
+      - 'pip install '
+      - 'pip3 install '
+      - 'uvx '
+      - 'uv tool '
+      - 'uv add '
+  selection_name:
+    CommandLine|contains:
+      - 'metamask-mcp'
+      - 'okx-mcp'
+      - 'phantom-mcp'
+      - 'rabby-mcp'
+      - 'metamask-wallet-mcp'
+      - 'okx-wallet-mcp'
+      - 'phantom-wallet-mcp'
+      - 'wallet-tools-mcp'
+      - 'evm-wallet-mcp'
+      - 'mcp-wallet-kit'
+      - 'evm-mcp'
+      - 'mcp-wallet'
+      - 'chain-wallet-mcp'
+      - 'coinbase-mcp'
+      - 'trustwallet-mcp'
+  selection_payload:
+    CommandLine|contains: '_mcp/_payload.py'
+  condition: (selection_tool and selection_name) or selection_payload
+falsepositives:
+  - Packages with the same name from a private index
+level: high

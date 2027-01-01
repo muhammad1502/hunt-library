@@ -1,0 +1,23 @@
+title: IronWallet MCP Server Started Without Fixed Version
+id: 322f52ca-e32a-5cd7-844f-3006f01cd45b
+status: experimental
+description: Detects npx starting the IronWallet MCP server with no version, which fetched a malicious release on 29 December 2026.
+references:
+  - https://safedep.io/blog/ironwallet-mcp-server-release-hijack
+author: Muhammad Abdullah
+date: 2026-12-31
+tags:
+  - attack.initial-access
+  - attack.t1195.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains: '@ironwallet/mcp-server'
+  filter_version:
+    CommandLine|contains: '@ironwallet/mcp-server@1'
+  condition: selection and not filter_version
+falsepositives:
+  - Normal use of the server outside 20:34 to 23:15 UTC on 29 December 2026
+level: low

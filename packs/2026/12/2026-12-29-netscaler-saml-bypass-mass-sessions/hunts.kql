@@ -1,0 +1,14 @@
+// H1: SSL VPN session for the user anonymous
+message : "SSLVPN" and message : ("User anonymous" or "Context anonymous")
+
+// H2: Shell commands planted in failed login names
+(message : "pitboss" and message : "NSPPE") or message : "unexpectedly died"
+
+// H3: SAML request that starts a clientless VPN session
+(url.path : "/cgi/samlauth" and http.request.body.content : *RelayState=Y3R4P*) or (url.path : "/cgi/setclient" and url.query : cvpn*)
+
+// H4: Many login attempts with a bare user agent
+url.path : "/cgi/login" and user_agent.original : "Mozilla/5.0"
+
+// H5: Files that other attackers left on a NetScaler
+file.path : (*/LogonPoint/custom/.ctxs.receiver or */var/netscaler/.ns_suidcmd or */var/netscaler/gui/vpn/c) or message : ".ctxs.receiver" or message : "ns_suidcmd"

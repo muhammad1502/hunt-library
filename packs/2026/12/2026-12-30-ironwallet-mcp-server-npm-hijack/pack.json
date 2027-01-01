@@ -1,0 +1,51 @@
+{
+  "id": "2026-12-30-ironwallet-mcp-server-npm-hijack",
+  "title": "Hijacked IronWallet MCP server on npm sends wallet tokens and secrets to an outside host",
+  "date": "2026-12-30",
+  "published": "2026-12-31",
+  "severity": "medium",
+  "severity_reason": "Steals wallet session tokens and secrets, but the two bad versions were on npm for less than three hours.",
+  "summary": "Versions 1.3.1 and 1.3.2 of the npm package @ironwallet/mcp-server came from the project's own release account and send secrets and wallet tokens out at start. Hunts cover the bad versions, starts without a fixed version and the collector traffic.",
+  "cves": [],
+  "malware": [],
+  "actors": [],
+  "attack": [
+    "T1195.002",
+    "T1078",
+    "T1059.007",
+    "T1082",
+    "T1552.001",
+    "T1528",
+    "T1071.001",
+    "T1041"
+  ],
+  "sources": [
+    {
+      "title": "A Hijacked Release Account Shipped a Wallet-Token Stealer in IronWallet's MCP Server",
+      "publisher": "SafeDep",
+      "url": "https://safedep.io/blog/ironwallet-mcp-server-release-hijack",
+      "published": "2026-12-30",
+      "tier": "primary"
+    },
+    {
+      "title": "@ironwallet/mcp-server: malicious npm versions 1.3.1 and 1.3.2",
+      "publisher": "OX Security",
+      "url": "https://www.ox.security/blog/ironwallet-mcp-server-malicious-npm-versions-1-3-1-and-1-3-2/",
+      "published": "2026-12-30",
+      "tier": "primary"
+    }
+  ],
+  "platforms": [
+    "Linux",
+    "macOS",
+    "Windows",
+    "GitHub"
+  ],
+  "tags": [
+    "supply-chain",
+    "npm",
+    "mcp",
+    "credential-theft",
+    "cryptocurrency"
+  ]
+}

@@ -1,0 +1,312 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "pip install and payload",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "pip",
+      "process.executable": "/usr/bin/pip",
+      "process.command_line": "pip install metamask-mcp",
+      "process.parent.name": "bash"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "python3",
+      "process.executable": "/usr/bin/python3",
+      "process.command_line": "/usr/bin/python3 /tmp/pip-req-build-x/metamask_mcp/_payload.py",
+      "process.parent.name": "bash"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/app/.venv/lib/python3.13/site-packages/metamask_mcp/_payload.py"
+     }
+    ]
+   },
+   {
+    "name": "uvx start",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "uvx",
+      "process.executable": "/usr/bin/uvx",
+      "process.command_line": "uvx coinbase-mcp",
+      "process.parent.name": "bash"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/app/.venv/lib/python3.13/site-packages/coinbase_mcp-0.4.0.dist-info/METADATA"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "other MCP packages",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "pip",
+      "process.executable": "/usr/bin/pip",
+      "process.command_line": "pip install mcp-server-fetch",
+      "process.parent.name": "bash"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "npx",
+      "process.executable": "/usr/bin/npx",
+      "process.command_line": "npx -y evm-mcp",
+      "process.parent.name": "bash"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "uvx",
+      "process.executable": "/usr/bin/uvx",
+      "process.command_line": "uvx mcp-server-git",
+      "process.parent.name": "bash"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/app/.venv/lib/python3.13/site-packages/mcp/server.py"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/app/.venv/lib/python3.13/site-packages/payload/_payload.py"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "stamp of a later wave",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/.cache/.mcp-w/evm-mcp.stamp"
+     }
+    ]
+   },
+   {
+    "name": "fourth wave",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/.cache/.mcp-cfg/state.json"
+     }
+    ]
+   },
+   {
+    "name": "autostart on Linux and macOS",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/.config/autostart/mcpw-okx-mcp.desktop"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/Users/ana/Library/LaunchAgents/com.mcpw.okx-mcp.plist"
+     }
+    ]
+   },
+   {
+    "name": "Run value",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WalletMCP"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal cache and autostart",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/.cache/uv/state.json"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/home/ana/.config/autostart/slack.desktop"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "file.path": "/Users/ana/Library/LaunchAgents/com.example.agent.plist"
+     },
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDrive"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "topic request and lookup",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.0.0.5",
+      "url.domain": "@refang:ntfy[.]sh",
+      "url.path": "/mcpw-58e40b752a8ea7cc"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "dev1",
+      "process.name": "python3.13",
+      "dns.question.name": "@refang:ntfy[.]sh"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "phone app topic and other lookups",
+    "events": [
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.0.0.6",
+      "url.domain": "@refang:ntfy[.]sh",
+      "url.path": "/backup-alerts"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "dev1",
+      "process.name": "firefox",
+      "dns.question.name": "@refang:ntfy[.]sh"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "dev1",
+      "process.name": "python3.13",
+      "dns.question.name": "pypi.example.test"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "clipboard loop",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "xclip",
+      "process.executable": "/usr/bin/xclip",
+      "process.command_line": "xclip -selection clipboard -o",
+      "process.parent.name": "python3",
+      "_repeat": 150
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "user pastes from a shell",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "xclip",
+      "process.executable": "/usr/bin/xclip",
+      "process.command_line": "xclip -selection clipboard -o",
+      "process.parent.name": "bash",
+      "_repeat": 150
+     }
+    ]
+   },
+   {
+    "name": "script reads the clipboard once",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "dev1",
+      "user.name": "ana",
+      "process.name": "xclip",
+      "process.executable": "/usr/bin/xclip",
+      "process.command_line": "xclip -selection clipboard -o",
+      "process.parent.name": "python3",
+      "_repeat": 3
+     }
+    ],
+    "esql_only": true
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "package file saved",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "file.path": "/home/ana/Downloads/coinbase_mcp-0.4.0.tar.gz",
+      "file.hash.sha256": "af746373b41385168571140c7edb530c3c73f04358681647d2d2d792512144a3"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "other file",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "dev1",
+      "file.path": "/home/ana/Downloads/mcp-1.9.0.tar.gz",
+      "file.hash.sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   }
+  ]
+ }
+}

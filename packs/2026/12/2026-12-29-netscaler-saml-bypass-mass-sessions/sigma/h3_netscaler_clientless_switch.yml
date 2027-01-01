@@ -1,0 +1,22 @@
+title: NetScaler Session Switched To Clientless VPN
+id: 97f860bf-52ce-5358-843e-e25bed89688c
+status: experimental
+description: Detects the request that turns a NetScaler session into clientless VPN, a step after the SAML bypass CVE-2026-19490.
+references:
+  - https://bishopfox.com/blog/mind-the-config-detecting-and-weaponizing-netscaler-cve-2026-19490
+  - https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/
+author: Muhammad Abdullah
+date: 2026-12-31
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem: '/cgi/setclient'
+    cs-uri-query|startswith: 'cvpn'
+  condition: selection
+falsepositives:
+  - Users who work through clientless VPN
+level: low

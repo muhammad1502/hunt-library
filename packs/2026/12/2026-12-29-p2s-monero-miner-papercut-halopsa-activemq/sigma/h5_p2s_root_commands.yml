@@ -1,0 +1,30 @@
+title: P2s Root Commands On Linux
+id: 529b0bad-407f-5b2b-a4de-de2a0aecb9b1
+status: experimental
+description: Detects commands the p2s Monero crew runs as root, such as its firewall chain and SSH changes.
+references:
+  - https://www.lupovis.io/blog/papercut-halo2shell-monero-crew-p2s
+author: Muhammad Abdullah
+date: 2026-12-31
+tags:
+  - attack.persistence
+  - attack.t1098.004
+  - attack.t1222.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_firewall:
+    CommandLine|contains|all:
+      - 'iptables'
+      - 'APIBLOCK'
+  selection_key:
+    CommandLine|contains: 'p2s-fs'
+  selection_unlock:
+    CommandLine|contains|all:
+      - 'chattr'
+      - 'authorized_keys'
+  condition: 1 of selection_*
+falsepositives:
+  - Configuration tools that lock and unlock authorized_keys
+level: high

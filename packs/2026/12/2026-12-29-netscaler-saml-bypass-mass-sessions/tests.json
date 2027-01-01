@@ -1,0 +1,252 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "anonymous clientless login",
+    "events": [
+     {
+      "_index": "logs-citrix_adc.log-*",
+      "host.name": "ns1",
+      "message": "12/24/2026:06:48:11 GMT ns1 0-PPE-0 : default SSLVPN LOGIN 1201 0 : Context anonymous@198.51.100.7 - SessionId: 33 - User anonymous - Client_ip 198.51.100.7 - SSLVPN_client_type Clientless"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "named user and failed anonymous ftp line",
+    "events": [
+     {
+      "_index": "logs-citrix_adc.log-*",
+      "host.name": "ns1",
+      "message": "12/24/2026:06:48:11 GMT ns1 0-PPE-0 : default SSLVPN LOGIN 1201 0 : Context maria@198.51.100.7 - SessionId: 33 - User maria - Client_ip 198.51.100.7 - SSLVPN_client_type Clientless"
+     },
+     {
+      "_index": "logs-citrix_adc.log-*",
+      "host.name": "ns1",
+      "message": "default TCP CONN_TERMINATE 77 0 : Source 198.51.100.9 user anonymous ftp"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "script piece and crash line in login names",
+    "events": [
+     {
+      "_index": "logs-citrix_adc.log-*",
+      "host.name": "ns1",
+      "message": "AAA LOGIN_FAILED 91 0 : User x7Qa0001f@b=Y3VybA - Client_ip 198.51.100.7 - Failure_reason Invalid credentials"
+     },
+     {
+      "_index": "logs-citrix_adc.log-*",
+      "host.name": "ns1",
+      "message": "AAA LOGIN_FAILED 92 0 : User pitboss NSPPE-00 unexpectedly died - Client_ip 198.51.100.7"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal failed login",
+    "events": [
+     {
+      "_index": "logs-citrix_adc.log-*",
+      "host.name": "ns1",
+      "message": "AAA LOGIN_FAILED 93 0 : User maria@example.test - Client_ip 198.51.100.9 - Failure_reason Invalid credentials"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "marked request and switch",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.7",
+      "url.path": "/cgi/samlauth",
+      "http.request.method": "POST",
+      "http.request.body.content": "SAMLResponse=AAAA&RelayState=Y3R4PWFhYWFhYWFhYWFhYQ=="
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.7",
+      "url.path": "/cgi/setclient",
+      "http.request.method": "GET",
+      "url.query": "cvpn"
+     }
+    ]
+   },
+   {
+    "name": "no request body in the log",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.7",
+      "url.path": "/cgi/samlauth",
+      "http.request.method": "POST"
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.7",
+      "url.path": "/cgi/setclient",
+      "http.request.method": "GET",
+      "url.query": "cvpn"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "SAML user with the full client",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.20",
+      "url.path": "/cgi/samlauth",
+      "http.request.method": "POST",
+      "http.request.body.content": "SAMLResponse=PHNhbWw&RelayState=aHR0cHM6Ly9n"
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.20",
+      "url.path": "/cgi/setclient",
+      "http.request.method": "GET",
+      "url.query": "wica"
+     }
+    ]
+   },
+   {
+    "name": "clientless user without SAML",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.21",
+      "url.path": "/cgi/setclient",
+      "http.request.method": "GET",
+      "url.query": "cvpn"
+     }
+    ],
+    "esql_only": true
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "planting burst",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.7",
+      "url.path": "/cgi/login",
+      "http.request.method": "POST",
+      "user_agent.original": "Mozilla/5.0",
+      "url.domain": "vpn.example.test",
+      "_repeat": 40
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "browser logins",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.22",
+      "url.path": "/cgi/login",
+      "http.request.method": "POST",
+      "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "_repeat": 40
+     }
+    ]
+   },
+   {
+    "name": "a few bare requests",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "198.51.100.23",
+      "url.path": "/cgi/login",
+      "http.request.method": "POST",
+      "user_agent.original": "Mozilla/5.0",
+      "_repeat": 3
+     }
+    ],
+    "esql_only": true
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "web shell on disk",
+    "events": [
+     {
+      "_index": "logs-fim.event-*",
+      "host.name": "ns1",
+      "file.path": "/var/netscaler/logon/LogonPoint/custom/.ctxs.receiver"
+     }
+    ]
+   },
+   {
+    "name": "archive and hidden folder",
+    "events": [
+     {
+      "_index": "logs-fim.event-*",
+      "host.name": "ns1",
+      "file.path": "/var/netscaler/gui/vpn/c"
+     },
+     {
+      "_index": "logs-fim.event-*",
+      "host.name": "ns1",
+      "file.path": "/var/tmp/.a8f3kq02mzx71bvc/run"
+     }
+    ]
+   },
+   {
+    "name": "helper named in a shell command",
+    "events": [
+     {
+      "_index": "logs-citrix_adc.log-*",
+      "host.name": "ns1",
+      "message": "shell_command=\"ls /var/netscaler/.ns_suidcmd\""
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal theme and temp files",
+    "events": [
+     {
+      "_index": "logs-fim.event-*",
+      "host.name": "ns1",
+      "file.path": "/var/netscaler/logon/LogonPoint/custom/style.css"
+     },
+     {
+      "_index": "logs-fim.event-*",
+      "host.name": "ns1",
+      "file.path": "/var/tmp/.cache/x"
+     },
+     {
+      "_index": "logs-fim.event-*",
+      "host.name": "ns1",
+      "file.path": "/var/netscaler/gui/vpn/css/base.css"
+     },
+     {
+      "_index": "logs-citrix_adc.log-*",
+      "host.name": "ns1",
+      "message": "CMD_EXECUTED show ns version"
+     }
+    ]
+   }
+  ]
+ }
+}

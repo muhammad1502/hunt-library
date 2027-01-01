@@ -1,0 +1,25 @@
+title: P2s Miner Scheduled Task On Windows
+id: 125cc47c-9c0f-5d3b-9d67-4070c186cac0
+status: experimental
+description: Detects commands that name the scheduled tasks or the log file of the p2s Monero crew.
+references:
+  - https://www.lupovis.io/blog/papercut-halo2shell-monero-crew-p2s
+author: Muhammad Abdullah
+date: 2026-12-31
+tags:
+  - attack.persistence
+  - attack.t1053.005
+  - attack.t1036.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains:
+      - 'EdgeUpdSvc'
+      - 'WinCacheSync'
+      - 'msedge_upd.log'
+  condition: selection
+falsepositives:
+  - Administrators who search for the task after reading the report
+level: high

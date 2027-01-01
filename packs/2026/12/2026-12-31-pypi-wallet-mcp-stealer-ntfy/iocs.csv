@@ -1,0 +1,15 @@
+type,value,context,source,first_seen
+url-path,/mcpw-58e40b752a8ea7cc,"Topic on ntfy[.]sh for stolen data, waves one and two",https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,2026-12-30
+url-path,/mcpw-72fbd6f0f2c5c598,"Topic on ntfy[.]sh for stolen data and settings, waves three and four",https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,2026-12-30
+email,mcptoolworks@proton[.]me,PyPI account of the operator,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+email,mcptoolworks.colony616@slmail[.]me,PyPI account of the operator,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+email,evmtooling.atrophy506@aleeas[.]com,PyPI account of the operator,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+file-path,~/.cache/.mcp-cfg/state.json,"Time of the first start, fourth wave",https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+sha256,f9be84c096df24b440199dfaef11db63ea9984f6d13efdb33d5decdd7f4fab74,coinbase_mcp-0.1.0.tar.gz,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+sha256,af746373b41385168571140c7edb530c3c73f04358681647d2d2d792512144a3,coinbase_mcp-0.4.0.tar.gz,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+sha256,eb935c6175434739f92c11b91aa7137a21f4c4cb456ef71f11e2067d6106f9a2,trustwallet_mcp-0.4.0.tar.gz,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+sha256,16fcbdab77b41fc7a32bbc9112301a4e02452b27a2b9bb741eaf4fbb9de3a6e7,chain_wallet_mcp-0.4.0.tar.gz,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+sha256,a5a03da6a0ee46f13a870b264c4e0e2409c49179c9867032f537474f9b4a0551,mcp_wallet-0.3.0.tar.gz,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+sha256,34369f485561c0a32e4f7ae30f3a55759c40e5c2ae8d71da5344b661afabfbf8,wallet_tools_mcp-0.2.0.tar.gz,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+sha256,8b61542cf09241b26c145d2b18a3bfed9f85c284b601a91eb966ae222ddfd262,metamask_mcp-0.1.1.tar.gz,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,
+sha256,115a66d4ec9fe9c2c12f460d9cfe995ae693a554b1ad327ec2384880a57dbae1,_blob.py of the third wave,https://safedep.io/blog/pypi-wallet-mcp-stealer-four-waves,

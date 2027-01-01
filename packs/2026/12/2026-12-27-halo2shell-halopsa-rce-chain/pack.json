@@ -6,7 +6,7 @@
   "severity": "critical",
   "severity_reason": "Public exploit code reaches SYSTEM without a login, and attackers already use it on self-hosted servers without the fix.",
   "summary": "A public chain turns one anonymous ticket request into an Administrator API key, files in the web root and a SYSTEM shell on HaloPSA 2.250.112. Hunts cover the requests, the staged files and the renderer process.",
-  "cves": [],
+  "cves": ["CVE-2026-160777"],
   "malware": [],
   "actors": [],
   "attack": ["T1190", "T1098", "T1105", "T1059.001", "T1134.001"],
@@ -15,11 +15,14 @@
     {"title": "Zero day vulnerability found in the /api/tickets endpoint", "publisher": "Halo Service Solutions", "url": "https://status.haloservicesolutions.com/pages/incident/63ef45da7ee94905308a1a4a/6b318584f2a4d403d2308306", "published": "2026-12-27", "tier": "primary"},
     {"title": "Halo2Shell could compromise Windows servers", "publisher": "Field Effect", "url": "https://fieldeffect.com/blog/halo2shell-could-compromise-windows-servers", "published": "2026-12-27", "tier": "news"},
     {"title": "Checking an on-premise Halo server for the Halo2Shell exploit", "publisher": "Halo Service Solutions", "url": "https://www.usehalo.com/checking-for-a-halo2shell-exploit", "published": "2026-12-28", "tier": "primary"},
-    {"title": "Public \"Halo2Shell\" Exploit Gives Unauthenticated Attackers SYSTEM Access on HaloPSA Servers", "publisher": "Huntress", "url": "https://www.huntress.com/blog/halo2shell-halopsa", "published": "2026-12-27", "tier": "primary"}
+    {"title": "Public \"Halo2Shell\" Exploit Gives Unauthenticated Attackers SYSTEM Access on HaloPSA Servers", "publisher": "Huntress", "url": "https://www.huntress.com/blog/halo2shell-halopsa", "published": "2026-12-27", "tier": "primary"},
+    {"title": "CISA Adds One Known Exploited Vulnerability to Catalog", "publisher": "CISA", "url": "https://www.cisa.gov/news-events/alerts/2026/12/31/cisa-adds-one-known-exploited-vulnerability-catalog", "published": "2026-12-31", "tier": "primary"},
+    {"title": "Halo2Shell: an AI pentest crew was opening anonymous tickets on Halo 24 days before the exploit", "publisher": "Lupovis", "url": "https://www.lupovis.io/blog/halo2shell-numa-anonymous-tickets-24-days-before", "published": "2026-12-28", "tier": "primary"}
   ],
   "platforms": ["Windows", "Network"],
   "tags": ["zero-day", "public-exploit", "msp", "sql-injection", "privilege-escalation"],
   "changes": [
-    {"date": "2026-12-29", "note": "Attacks on self-hosted servers are confirmed and fixed versions are out. Added three attacker addresses, the user agents and the later request steps to H1, and text files to H2."}
+    {"date": "2026-12-29", "note": "Attacks on self-hosted servers are confirmed and fixed versions are out. Added three attacker addresses, the user agents and the later request steps to H1, and text files to H2."},
+    {"date": "2026-12-31", "note": "Added CVE-2026-160777, which CISA now lists as exploited, and the address and ticket texts of a crew that used the ticket endpoint on 3 December."}
   ]
 }

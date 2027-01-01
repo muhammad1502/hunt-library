@@ -2,6 +2,13 @@
 
 One line per pack, by the day it was added, newest first. Built by tools/release.py.
 
+## 2026-12-31
+
+- [Fake crypto wallet MCP servers on PyPI steal keys through ntfy and wait two days to start](packs/2026/12/2026-12-31-pypi-wallet-mcp-stealer-ntfy/README.md) (medium)
+- [Hijacked IronWallet MCP server on npm sends wallet tokens and secrets to an outside host](packs/2026/12/2026-12-30-ironwallet-mcp-server-npm-hijack/README.md) (medium)
+- [p2s crew puts Monero miners on PaperCut, HaloPSA and ActiveMQ servers within days of each flaw](packs/2026/12/2026-12-29-p2s-monero-miner-papercut-halopsa-activemq/README.md) (high)
+- [One operator took sessions from 94 NetScaler gateways in minutes through CVE-2026-19490](packs/2026/12/2026-12-29-netscaler-saml-bypass-mass-sessions/README.md) (critical)
+
 ## 2026-12-30
 
 - [Fake IT support installs SynkLoader and copies company files out with AzCopy](packs/2026/12/2026-12-29-synkloader-fake-it-support-azcopy/README.md) (high)

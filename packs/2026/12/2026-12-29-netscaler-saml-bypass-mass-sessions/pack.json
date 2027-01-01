@@ -1,0 +1,55 @@
+{
+  "id": "2026-12-29-netscaler-saml-bypass-mass-sessions",
+  "title": "One operator took sessions from 94 NetScaler gateways in minutes through CVE-2026-19490",
+  "date": "2026-12-29",
+  "published": "2026-12-31",
+  "severity": "critical",
+  "severity_reason": "Login bypass under mass attack, and the list of open gateways has already been copied by others.",
+  "summary": "An operator scanned 9,337 NetScaler endpoints on 24 December and got a valid session from 94 of them without a login. Hunts cover anonymous sessions, planted login names, the SAML requests and files left by other attackers.",
+  "cves": [
+    "CVE-2026-19490",
+    "CVE-2026-88771",
+    "CVE-2026-88772"
+  ],
+  "malware": [],
+  "actors": [],
+  "attack": [
+    "T1595.002",
+    "T1190",
+    "T1090",
+    "T1059.004",
+    "T1499.004"
+  ],
+  "sources": [
+    {
+      "title": "CVE-2026-19490 Mass Exploitation Hits 94 NetScaler Endpoints",
+      "publisher": "SOCRadar",
+      "url": "https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/",
+      "published": "2026-12-29",
+      "tier": "primary"
+    },
+    {
+      "title": "Mind the Config: Detecting and Weaponizing NetScaler CVE-2026-19490",
+      "publisher": "Bishop Fox",
+      "url": "https://bishopfox.com/blog/mind-the-config-detecting-and-weaponizing-netscaler-cve-2026-19490",
+      "published": "2026-09-10",
+      "tier": "primary"
+    },
+    {
+      "title": "NetScaler ADC and NetScaler Gateway Security Bulletin CTX696939",
+      "publisher": "Citrix",
+      "url": "https://support.citrix.com/external/article/CTX696939/netscaler-adc-and-netscaler-gateway-secu.html",
+      "published": "2026-08-19",
+      "tier": "primary"
+    }
+  ],
+  "platforms": [
+    "Network"
+  ],
+  "tags": [
+    "exploited-vulnerability",
+    "edge-device",
+    "vpn",
+    "authentication-bypass"
+  ]
+}

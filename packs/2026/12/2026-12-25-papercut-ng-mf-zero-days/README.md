@@ -6,7 +6,7 @@
 
 ## What happened
 
-PaperCut warned on 24 December 2026 that attackers were [exploiting NG/MF servers that can be reached from the internet][1]. On 29 December it published the fix, versions 26.0.8 and 25.0.15, and said the attacks [chained up to four flaws to run code on the server][5]. The bulletin lists seven, from CVE-2026-160616 to CVE-2026-160621 and CVE-2026-150054, and PaperCut [has not established that all of them were used][5]. It is the second wave this year: in August attackers used [CVE-2026-81578 and CVE-2026-82078][2] to run code without a login. GreyNoise counted [at least 440 compromised servers at 395 organisations][4] in that wave, 12 of them with domain admin lost. PaperCut [did not know on 24 December who was behind the new attacks][1], so the hunts for the earlier tools are a best guess at what may follow.
+PaperCut warned on 24 December 2026 that attackers were [exploiting NG/MF servers that can be reached from the internet][1]. On 29 December it published the fix, versions 26.0.8 and 25.0.15, and said the attacks [chained up to four flaws to run code on the server][5]. The bulletin lists seven, from CVE-2026-160616 to CVE-2026-160621 and CVE-2026-150054, and PaperCut [has not established that all of them were used][5], while CISA listed [four flaws as exploited on 30 December][6]: CVE-2026-94182, CVE-2026-160616, CVE-2026-160618 and CVE-2026-160619. It is the second wave this year: in August attackers used [CVE-2026-81578 and CVE-2026-82078][2] to run code without a login. GreyNoise counted [at least 440 compromised servers at 395 organisations][4] in that wave, 12 of them with domain admin lost. PaperCut [did not know on 24 December who was behind the new attacks][1], so the hunts for the earlier tools are a best guess at what may follow.
 
 ## Who is at risk
 
@@ -257,9 +257,11 @@ FROM logs-endpoint.events.*, logs-apache.access-*, logs-nginx.access-*, logs-iis
 3. [PaperCut Actively Exploited: A Pre-Auth RCE Chain][3], Huntress, 2026-08-27, updated 2026-09-10
 4. [Agents Gone Wild: An AI-Orchestrated Global Campaign Against PaperCut NG/MF][4], GreyNoise, 2026-09-09
 5. [PaperCut NG/MF Security Bulletin (29 Dec 2026)][5], PaperCut, 2026-12-29
+6. [PaperCut security advisory (AV26-1305) - Update 1][6], Canadian Centre for Cyber Security, 2026-12-29
 
 [1]: https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/
 [2]: https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/
 [3]: https://www.huntress.com/blog/papercut-actively-exploited
 [4]: https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf
 [5]: https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/
+[6]: https://cyber.gc.ca/en/alerts-advisories/papercut-security-advisory-av26-1305
