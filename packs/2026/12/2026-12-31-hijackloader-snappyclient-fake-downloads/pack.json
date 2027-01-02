@@ -1,0 +1,61 @@
+{
+  "id": "2026-12-31-hijackloader-snappyclient-fake-downloads",
+  "title": "Fake codec and audio tool downloads install HijackLoader and SnappyClient",
+  "date": "2026-12-31",
+  "published": "2027-01-01",
+  "severity": "high",
+  "severity_reason": "The final implant gives remote access and steals browser data, and at least one fake site was live on 31 December.",
+  "summary": "Fake download pages for K-Lite, Voicemeeter, NVIDIA Broadcast and similar tools deliver a signed installer. It drops an Electron app that loads HijackLoader and SnappyClient. Hunts cover the app, the sideloading, the BITS shortcut and the control traffic.",
+  "cves": [],
+  "malware": [
+    "HijackLoader",
+    "SnappyClient"
+  ],
+  "actors": [],
+  "attack": [
+    "T1204.002",
+    "T1036",
+    "T1553.002",
+    "T1218.015",
+    "T1547.001",
+    "T1197",
+    "T1574.001",
+    "T1036.003",
+    "T1055",
+    "T1105",
+    "T1571",
+    "T1095"
+  ],
+  "sources": [
+    {
+      "title": "Trojanized Fake Software Portals & Signed Electron Dropper Deliver Dual-Track HijackLoader / SnappyClient",
+      "publisher": "Unit 42",
+      "url": "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt",
+      "published": "2026-12-31",
+      "tier": "primary"
+    },
+    {
+      "title": "Another site impersonating a legitimate software company to distribute malware",
+      "publisher": "SANS Internet Storm Center",
+      "url": "https://isc.sans.edu/diary/rss/33666",
+      "published": "2027-01-01",
+      "tier": "primary"
+    },
+    {
+      "title": "Technical Analysis of SnappyClient",
+      "publisher": "Zscaler ThreatLabz",
+      "url": "https://www.zscaler.com/blogs/security-research/technical-analysis-snappyclient",
+      "published": "2026-03-18",
+      "tier": "primary"
+    }
+  ],
+  "platforms": [
+    "Windows"
+  ],
+  "tags": [
+    "loader",
+    "infostealer",
+    "fake-software",
+    "dll-sideloading"
+  ]
+}

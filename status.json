@@ -1,12 +1,12 @@
 {
   "schedule_active": true,
-  "last_run": "2027-01-01T03:30:57Z",
-  "last_success": "2027-01-01T03:30:57Z",
+  "last_run": "2027-01-02T03:31:02Z",
+  "last_success": "2027-01-02T03:31:02Z",
   "packs_written": [
-    "2026-12-29-netscaler-saml-bypass-mass-sessions",
-    "2026-12-29-p2s-monero-miner-papercut-halopsa-activemq",
-    "2026-12-30-ironwallet-mcp-server-npm-hijack",
-    "2026-12-31-pypi-wallet-mcp-stealer-ntfy"
+    "2026-12-31-d0wnp0ur-ios-27-safari-exploit-kit",
+    "2026-12-31-foxit-admin-console-entra-secrets",
+    "2026-12-31-hijackloader-snappyclient-fake-downloads",
+    "2026-12-31-linux-vc2-iot-proxy-ddos-botnet"
   ],
   "errors": [],
   "added": {
@@ -28,7 +28,11 @@
     "2026-12-29-netscaler-saml-bypass-mass-sessions": "2027-01-01T03:30:57Z",
     "2026-12-29-p2s-monero-miner-papercut-halopsa-activemq": "2027-01-01T03:30:57Z",
     "2026-12-30-ironwallet-mcp-server-npm-hijack": "2027-01-01T03:30:57Z",
-    "2026-12-31-pypi-wallet-mcp-stealer-ntfy": "2027-01-01T03:30:57Z"
+    "2026-12-31-pypi-wallet-mcp-stealer-ntfy": "2027-01-01T03:30:57Z",
+    "2026-12-31-d0wnp0ur-ios-27-safari-exploit-kit": "2027-01-02T03:31:02Z",
+    "2026-12-31-foxit-admin-console-entra-secrets": "2027-01-02T03:31:02Z",
+    "2026-12-31-hijackloader-snappyclient-fake-downloads": "2027-01-02T03:31:02Z",
+    "2026-12-31-linux-vc2-iot-proxy-ddos-botnet": "2027-01-02T03:31:02Z"
   },
   "pack_ids": [
     "2026-12-03-device-code-phishing-rogue-entra-devices",
@@ -75,6 +79,10 @@
     "2026-12-29-sogo-mailcow-file-read-mailbox-access",
     "2026-12-29-synkloader-fake-it-support-azcopy",
     "2026-12-30-ironwallet-mcp-server-npm-hijack",
+    "2026-12-31-d0wnp0ur-ios-27-safari-exploit-kit",
+    "2026-12-31-foxit-admin-console-entra-secrets",
+    "2026-12-31-hijackloader-snappyclient-fake-downloads",
+    "2026-12-31-linux-vc2-iot-proxy-ddos-botnet",
     "2026-12-31-pypi-wallet-mcp-stealer-ntfy"
   ]
 }

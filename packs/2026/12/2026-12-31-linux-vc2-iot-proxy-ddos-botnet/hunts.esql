@@ -1,0 +1,122 @@
+// H1: Hidden folders and start-up files of the bot
+FROM logs-endpoint.events.file-*, logs-fim.event-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL path = TO_LOWER(file.path)
+| EVAL signal = CASE(
+    path RLIKE """(/var/lib/\.httpd_cache|/root/\.vc|/usr/local/bin/\.vc|/var/tmp/\.vc|/home/\.vc)(/.*)?""", "hidden folder",
+    path RLIKE """/etc/(cron\.d/\.vc2|init\.d/s99vc2|systemd/system/(\.b|vc2b-[^/]*)\.service)""", "start-up file",
+    path RLIKE """.*/\.kc\.sh""", "helper script",
+    path == "/tmp/.wl", "loader",
+    path RLIKE """(/tmp|/dev/shm|/var/lib/misc|/etc)/\.l([2-9]|1[0-2])?\.h""", "lock file",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(file.path), programs = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H2: Bot process, its settings or its hidden /proc entry
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL exe = TO_LOWER(process.executable), cmd = process.command_line
+| EVAL signal = CASE(
+    cmd RLIKE """.*VC2_[A-Z]{1,10}=.*""", "bot setting on the command line",
+    exe RLIKE """(/var/lib/\.httpd_cache|/root/\.vc|/usr/local/bin/\.vc|/var/tmp/\.vc|/home/\.vc)/.*""", "program in a hidden folder",
+    cmd RLIKE """.*/\.kc\.sh.*""", "helper script",
+    cmd RLIKE """.*mount .*bind.* /proc/[0-9]+/?""", "folder mounted over a process",
+    exe RLIKE """/(tmp|var|home|root|dev|run)/(.*/)?sshd""", "sshd in an unusual folder",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), programs = VALUES(process.executable), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.executable), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name
+| SORT first_seen
+
+// H3: Firewall rules that close telnet and other service ports
+FROM logs-endpoint.events.process-*
+| WHERE @timestamp > NOW() - 30 days AND process.name RLIKE """(xtables-.*|iptables.*)"""
+| EVAL cmd = process.command_line
+| WHERE cmd LIKE "*DROP*" AND cmd RLIKE """.*INPUT.*"""
+| EVAL port = CASE(
+    cmd RLIKE """.*port[s]? (.*,)?2323(,.*| .*)?""", "2323",
+    cmd RLIKE """.*port[s]? (.*,)?23(,.*| .*)?""", "23",
+    cmd RLIKE """.*port[s]? (.*,)?5555(,.*| .*)?""", "5555",
+    cmd RLIKE """.*port[s]? (.*,)?2375(,.*| .*)?""", "2375",
+    cmd RLIKE """.*port[s]? (.*,)?6379(,.*| .*)?""", "6379",
+    cmd RLIKE """.*port[s]? (.*,)?5038(,.*| .*)?""", "5038",
+    null)
+| WHERE port IS NOT NULL
+| STATS rules = COUNT(*), ports = COUNT_DISTINCT(port), port_list = VALUES(port), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.executable), first_seen = MIN(@timestamp) BY host.name, window = BUCKET(@timestamp, 1 hour)
+| WHERE ports >= 3
+| SORT first_seen
+
+// H4: Published names, addresses, certificate and hashes
+FROM logs-endpoint.events.*, logs-network_traffic.dns-*, logs-network_traffic.tls-*, logs-squid.log-*, logs-zscaler_zia.web-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, url.domain, tls.client.server_name)), """\.([a-z]+)$""", "[.]$1"),
+       address = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       inbound = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1"),
+       sha256 = COALESCE(process.hash.sha256, file.hash.sha256)
+| EVAL signal = CASE(
+    domain RLIKE """(.*\.)?(buberkuber\[\.\]com|mooopook\[\.\]biz)""", "host name",
+    tls.server.issuer LIKE "*VC2 Internal CA*", "certificate",
+    address IN ("77.90.185[.]224", "103.47.145[.]224", "103.47.145[.]182", "103.47.145[.]226",
+      "45.115.26[.]46", "85.155.15[.]83", "85.155.15[.]25", "2.57.122[.]65"), "address, outbound",
+    inbound IN ("77.90.185[.]224", "103.47.145[.]224", "103.47.145[.]182", "103.47.145[.]226",
+      "45.115.26[.]46", "85.155.15[.]83", "85.155.15[.]25", "2.57.122[.]65"), "address, inbound",
+    sha256 IN (
+      "3b9cd8d47e4ab9d19053eb870707cdb8d671aafd3c7ab40848420c738c4b1f73",
+      "27cc39dd989b29e8c516e9906bfcc377a677390dff4c84accb0be7d7619fa4d1",
+      "2db205a8dad08dedb9d7123466e94cdbe0afb1dcd2497d310efdcb83d25db2c8",
+      "123190befab29eb8cbd19e897e37b20aa67bbca15677883811cac368acfa5154"), "file hash",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), names = VALUES(domain), addresses = VALUES(address), ports = VALUES(destination.port),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| SORT first_seen
+
+// H5: Progress requests and signed settings over plain HTTP
+FROM logs-network_traffic.http-*, logs-squid.log-*, logs-zscaler_zia.web-*, logs-panw.panos-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL path = TO_LOWER(url.path)
+| EVAL signal = CASE(
+    path RLIKE """/m/h-.+-lp""", "waits for commands",
+    path RLIKE """/m/h-.+-fail""", "no relay reached",
+    path RLIKE """/m/(h|boot)-.+""", "progress request",
+    path RLIKE """/m/cve-ok.*""", "exploit worked",
+    path == "/cfg.sig", "signed settings",
+    null)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), signals = VALUES(signal), paths = VALUES(url.path), servers = VALUES(destination.ip),
+        agents = VALUES(user_agent.original), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| SORT first_seen
+
+// H6: Quiet device scans for telnet or uses an Ethereum gateway and port 9001
+FROM logs-panw.panos-*, logs-fortinet_fortigate.log-*, logs-cisco_asa.log-*, logs-endpoint.events.network-*, logs-network_traffic.dns-*
+| WHERE @timestamp > NOW() - 14 days AND CIDR_MATCH(source.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+| EVAL name = REPLACE(TO_LOWER(dns.question.name), """\.([a-z]+)$""", "[.]$1")
+| EVAL telnet_target = CASE(destination.port IN (23, 2323), TO_STRING(destination.ip), null),
+       relay_port = CASE(destination.port == 9001 AND NOT CIDR_MATCH(destination.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"), 1, 0),
+       gateway = CASE(name IN ("nodes.mewapi[.]io", "eth.blockscout[.]com"), 1, 0)
+| WHERE telnet_target IS NOT NULL OR relay_port == 1 OR gateway == 1
+| STATS telnet_targets = COUNT_DISTINCT(telnet_target), relay_events = SUM(relay_port), gateway_lookups = SUM(gateway),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip, day = BUCKET(@timestamp, 1 day)
+| WHERE telnet_targets >= 50 OR (relay_events > 0 AND gateway_lookups > 0)
+| SORT telnet_targets DESC
+
+// H7: Exploit requests that carry the bot's loader settings
+FROM logs-nginx.access-*, logs-apache.access-*, logs-iis.access-*, logs-network_traffic.http-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL request = COALESCE(url.original, CONCAT(url.path, "?", COALESCE(url.query, "")))
+| EVAL lower = TO_LOWER(request)
+| EVAL signal = CASE(
+    request RLIKE """.*VC2_[TH](=|%3[Dd]).*""", "Linux/VC2 loader",
+    lower RLIKE """.*invokefunction.*""", "ThinkPHP",
+    lower RLIKE """.*/gponform/diag_form.*""", "GPON router",
+    lower RLIKE """.*/sdk/weblanguage.*""", "Hikvision",
+    lower RLIKE """.*/setup\.cgi\?.*cmd=.*""", "NETGEAR",
+    null)
+| WHERE signal IS NOT NULL
+| STATS requests = COUNT(*), signals = VALUES(signal), kinds = COUNT_DISTINCT(signal), samples = VALUES(request), codes = VALUES(http.response.status_code),
+        vc2 = MAX(CASE(signal == "Linux/VC2 loader", 1, 0)), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| WHERE vc2 == 1 OR kinds >= 2
+| SORT vc2 DESC, requests DESC

@@ -1,0 +1,14 @@
+// H1: Hidden folders and start-up files of the bot
+file.path : (/var/lib/.httpd_cache* or /root/.vc/* or /usr/local/bin/.vc/* or /var/tmp/.vc/* or /home/.vc/* or "/etc/cron.d/.vc2" or "/etc/init.d/S99vc2" or "/etc/systemd/system/.b.service" or */.kc.sh or "/tmp/.wl")
+
+// H2: Bot process, its settings or its hidden /proc entry
+process.command_line : (*VC2_*=* or */.kc.sh* or *mount*bind*/proc/*) or process.executable : (/var/lib/.httpd_cache/* or /root/.vc/* or /usr/local/bin/.vc/* or /var/tmp/.vc/* or /home/.vc/* or /tmp/*sshd)
+
+// H4: Published names, addresses, certificate and hashes
+tls.server.issuer : *VC2*Internal*CA* or process.hash.sha256 : ("3b9cd8d47e4ab9d19053eb870707cdb8d671aafd3c7ab40848420c738c4b1f73" or "27cc39dd989b29e8c516e9906bfcc377a677390dff4c84accb0be7d7619fa4d1" or "2db205a8dad08dedb9d7123466e94cdbe0afb1dcd2497d310efdcb83d25db2c8" or "123190befab29eb8cbd19e897e37b20aa67bbca15677883811cac368acfa5154") or file.hash.sha256 : ("3b9cd8d47e4ab9d19053eb870707cdb8d671aafd3c7ab40848420c738c4b1f73" or "27cc39dd989b29e8c516e9906bfcc377a677390dff4c84accb0be7d7619fa4d1" or "2db205a8dad08dedb9d7123466e94cdbe0afb1dcd2497d310efdcb83d25db2c8" or "123190befab29eb8cbd19e897e37b20aa67bbca15677883811cac368acfa5154")
+
+// H5: Progress requests and signed settings over plain HTTP
+url.path : (/m/h-* or /m/boot-* or /m/cve-ok* or "/cfg.sig")
+
+// H7: Exploit requests that carry the bot's loader settings
+url.original : (*VC2_T=* or *VC2_H=* or *VC2_T%3D* or *VC2_H%3D*) or url.query : (*VC2_T=* or *VC2_H=* or *VC2_T%3D* or *VC2_H%3D*)

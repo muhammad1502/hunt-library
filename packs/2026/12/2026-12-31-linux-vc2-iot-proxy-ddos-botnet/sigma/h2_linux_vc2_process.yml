@@ -1,0 +1,36 @@
+title: Process Or Setting Of The Linux/VC2 Bot
+id: c1614b98-98fb-58de-ad21-0201d09af976
+status: experimental
+description: Detects programs started from the hidden folders of the Linux/VC2 bot, its helper script and its settings on a command line.
+references:
+  - https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html
+author: Muhammad Abdullah
+date: 2027-01-01
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_folder:
+    Image|startswith:
+      - '/var/lib/.httpd_cache/'
+      - '/root/.vc/'
+      - '/home/.vc/'
+      - '/var/tmp/.vc/'
+      - '/usr/local/bin/.vc/'
+  selection_command:
+    CommandLine|contains:
+      - 'VC2_T='
+      - 'VC2_H='
+      - 'VC2_G='
+      - 'VC2_NOSLEEP='
+      - 'VC2_REEXEC='
+      - '/.kc.sh'
+  condition: 1 of selection_*
+falsepositives:
+  - Unlikely
+level: high

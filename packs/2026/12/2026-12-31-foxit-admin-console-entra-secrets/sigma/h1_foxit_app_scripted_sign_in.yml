@@ -1,0 +1,31 @@
+title: Foxit Application Sign-In From A Scripting Client
+id: daaae484-f72b-5e74-914c-b73e25b9f053
+status: experimental
+description: Detects sign-ins of a Foxit application in Entra ID with the user agent of a scripting library. Secrets stolen from Foxit Admin Console were tested with python-requests on 31 December 2026.
+references:
+  - https://www.foxit.com/support/security-advisories/
+  - https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html
+author: Muhammad Abdullah
+date: 2027-01-01
+tags:
+  - attack.initial-access
+  - attack.t1199
+  - attack.t1078.004
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  selection_app:
+    azure.signinlogs.properties.app_display_name|contains:
+      - 'Foxit'
+      - 'foxit'
+  selection_agent:
+    user_agent.original|contains:
+      - 'python-requests'
+      - 'python-urllib'
+      - 'python-httpx'
+      - 'aiohttp'
+  condition: all of selection_*
+falsepositives:
+  - Own scripts that sign in with the Foxit application
+level: high

@@ -1,0 +1,29 @@
+title: Known HijackLoader Files Started From Temp Or ProgramData
+id: 0b92002b-6233-5d15-95a1-bce4515118ab
+status: experimental
+description: Detects the renamed signed program and the second client of a HijackLoader campaign when they start from a temp folder or the sideloading folder.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt
+author: Muhammad Abdullah
+date: 2027-01-01
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - attack.stealth
+  - attack.t1036.003
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_name:
+    Image|endswith:
+      - '\Sys-Switch.exe'
+      - '\ConfigApp.ClientQC.exe'
+  selection_folder:
+    Image|contains:
+      - '\Temp\'
+      - '\ProgramData\system_dbg\'
+  condition: all of selection_*
+falsepositives:
+  - Unlikely
+level: high

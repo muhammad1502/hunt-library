@@ -1,0 +1,59 @@
+{
+  "id": "2026-12-31-foxit-admin-console-entra-secrets",
+  "title": "Stolen Foxit Admin Console secrets used to sign in to customer Entra ID tenants",
+  "date": "2026-12-31",
+  "published": "2027-01-01",
+  "severity": "high",
+  "severity_reason": "Stolen client secrets were used against at least 100 tenants, and the vendor's fix does not revoke them.",
+  "summary": "Attackers took Entra ID client secrets from Foxit Admin Console and signed in as customer applications on 31 December. Hunts cover the app sign-ins, the sweep across Azure services, Graph use, new credentials and later Azure or mail activity.",
+  "cves": [],
+  "malware": [],
+  "actors": [],
+  "attack": [
+    "T1199",
+    "T1190",
+    "T1078.004",
+    "T1528"
+  ],
+  "sources": [
+    {
+      "title": "Security Advisory: Coordinated Cyberattack Affecting Foxit Systems, Including Foxit Admin Console",
+      "publisher": "Foxit",
+      "url": "https://www.foxit.com/support/security-advisories/",
+      "published": "2026-12-31",
+      "tier": "primary"
+    },
+    {
+      "title": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
+      "publisher": "The Hacker News",
+      "url": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html",
+      "published": "2027-01-01",
+      "tier": "news"
+    },
+    {
+      "title": "Foxit Admin Console Breach: Vendor-Held Entra Secrets Used Across Tenants",
+      "publisher": "Cloud Security Alliance Labs",
+      "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-foxit-admin-console-cross-tenant-entra-sec/",
+      "published": "2027-01-01",
+      "tier": "primary"
+    },
+    {
+      "title": "Access Microsoft Graph activity logs",
+      "publisher": "Microsoft",
+      "url": "https://learn.microsoft.com/en-us/graph/microsoft-graph-activity-logs-overview",
+      "published": "undated",
+      "tier": "documentation"
+    }
+  ],
+  "platforms": [
+    "Entra ID",
+    "Azure",
+    "Microsoft 365"
+  ],
+  "tags": [
+    "supply-chain",
+    "identity",
+    "cloud",
+    "stolen-credentials"
+  ]
+}

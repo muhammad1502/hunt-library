@@ -2,6 +2,13 @@
 
 One line per pack, by the day it was added, newest first. Built by tools/release.py.
 
+## 2027-01-01
+
+- [Linux/VC2 botnet turns routers, cameras and Linux servers into proxies and DDoS nodes](packs/2026/12/2026-12-31-linux-vc2-iot-proxy-ddos-botnet/README.md) (high)
+- [Fake codec and audio tool downloads install HijackLoader and SnappyClient](packs/2026/12/2026-12-31-hijackloader-snappyclient-fake-downloads/README.md) (high)
+- [Stolen Foxit Admin Console secrets used to sign in to customer Entra ID tenants](packs/2026/12/2026-12-31-foxit-admin-console-entra-secrets/README.md) (high)
+- [d0wnp0ur exploit kit attacks iPhones on iOS 27.0 to 27.2.1 through websites](packs/2026/12/2026-12-31-d0wnp0ur-ios-27-safari-exploit-kit/README.md) (high)
+
 ## 2026-12-31
 
 - [Fake crypto wallet MCP servers on PyPI steal keys through ntfy and wait two days to start](packs/2026/12/2026-12-31-pypi-wallet-mcp-stealer-ntfy/README.md) (medium)

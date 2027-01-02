@@ -1,0 +1,80 @@
+// H1: Foxit application signs in from a script or a new address
+FROM logs-azure.signinlogs-*
+| WHERE @timestamp > NOW() - 60 days AND user.name IS NULL AND source.ip IS NOT NULL
+| EVAL app = TO_LOWER(COALESCE(azure.signinlogs.properties.app_display_name, service.name)),
+       agent = TO_LOWER(user_agent.original)
+| WHERE app LIKE "*foxit*"
+| EVAL scripted = CASE(agent RLIKE """.*(python-requests|python-urllib|python-httpx|aiohttp|curl/|go-http-client).*""", 1, 0),
+       ok = CASE(event.outcome == "success", 1, 0)
+| STATS sign_ins = COUNT(*), successes = SUM(ok), scripted_sign_ins = SUM(scripted),
+        resources = VALUES(azure.signinlogs.properties.resource_display_name), agents = VALUES(user_agent.original),
+        networks = VALUES(source.as.organization.name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY app, source.ip
+| EVAL new_address = first_seen > NOW() - 14 days
+| WHERE scripted_sign_ins > 0 OR new_address
+| SORT scripted_sign_ins DESC, first_seen DESC
+
+// H2: One application asks for tokens to several Azure services
+FROM logs-azure.signinlogs-*
+| WHERE @timestamp > NOW() - 60 days AND user.name IS NULL AND source.ip IS NOT NULL
+| EVAL app = COALESCE(azure.signinlogs.properties.app_display_name, service.name),
+       resource = TO_LOWER(azure.signinlogs.properties.resource_display_name)
+| EVAL area = CASE(
+    resource LIKE "*graph*", "Graph",
+    resource LIKE "*key vault*", "Key Vault",
+    resource LIKE "*storage*", "Storage",
+    resource LIKE "*cognitive*", "Cognitive Services",
+    resource LIKE "*machine learning*", "Machine Learning",
+    resource LIKE "*exchange*", "Exchange Online",
+    resource LIKE "*resource manager*" OR resource LIKE "*service management*", "Resource Manager",
+    null)
+| WHERE area IS NOT NULL
+| STATS requests = COUNT(*), areas = COUNT_DISTINCT(area), area_list = VALUES(area), outcomes = VALUES(event.outcome),
+        agents = VALUES(user_agent.original), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    BY app, source.ip, window = BUCKET(@timestamp, 1 hour)
+| WHERE areas >= 4
+| SORT areas DESC, first_seen
+
+// H3: Application calls Microsoft Graph from a script
+FROM logs-azure.graphactivitylogs-*
+| WHERE @timestamp > NOW() - 60 days AND service.id IS NOT NULL AND source.ip IS NOT NULL
+| EVAL agent = TO_LOWER(user_agent.original)
+| WHERE agent RLIKE """.*(python-requests|python-urllib|python-httpx|aiohttp|curl/|go-http-client).*"""
+| EVAL area = REPLACE(TO_LOWER(url.path), """^/(v1\.0|beta)/([a-z0-9]+).*$""", "$2"),
+       write = CASE(http.request.method IN ("POST", "PATCH", "PUT", "DELETE"), 1, 0)
+| STATS requests = COUNT(*), writes = SUM(write), failed = SUM(CASE(http.response.status_code >= 400, 1, 0)),
+        areas = VALUES(area), agents = VALUES(user_agent.original),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY service.id, source.ip
+| SORT writes DESC, requests DESC
+
+// H4: Application adds credentials, permissions or roles
+FROM logs-azure.auditlogs-*
+| WHERE @timestamp > NOW() - 60 days
+  AND (azure.auditlogs.operation_name IN ("Add service principal credentials", "Add app role assignment to service principal", "Add member to role", "Add delegated permission grant")
+    OR azure.auditlogs.operation_name LIKE "Update application*Certificates and secrets management*")
+  AND azure.auditlogs.properties.initiated_by.user.userPrincipalName IS NULL
+| STATS changes = COUNT(*), succeeded = SUM(CASE(event.outcome == "success", 1, 0)),
+        operations = VALUES(azure.auditlogs.operation_name), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    BY source.ip, day = BUCKET(@timestamp, 1 day)
+| SORT first_seen DESC
+
+// H5: Azure or mail activity from an address that used the Foxit application
+FROM logs-azure.signinlogs-*, logs-azure.activitylogs-*, logs-azure.platformlogs-*, logs-o365.audit-*
+| WHERE @timestamp > NOW() - 60 days AND source.ip IS NOT NULL
+| EVAL app = TO_LOWER(COALESCE(azure.signinlogs.properties.app_display_name, service.name)),
+       dataset = TO_LOWER(event.dataset)
+| EVAL app_sign_in = CASE(app LIKE "*foxit*" AND user.name IS NULL AND event.outcome == "success", 1, 0),
+       azure_event = CASE(dataset IN ("azure.activitylogs", "azure.platformlogs"), 1, 0),
+       mail_event = CASE(dataset == "o365.audit" AND event.action == "MailItemsAccessed", 1, 0)
+| WHERE app_sign_in + azure_event + mail_event > 0
+| STATS app_sign_ins = SUM(app_sign_in), azure_events = SUM(azure_event), mail_reads = SUM(mail_event),
+        actions = VALUES(event.action), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip
+| WHERE app_sign_ins > 0 AND azure_events + mail_reads > 0
+| SORT first_seen
+
+// H6: Published address in Microsoft cloud logs
+FROM logs-azure.signinlogs-*, logs-azure.graphactivitylogs-*, logs-azure.auditlogs-*, logs-azure.activitylogs-*, logs-azure.platformlogs-*, logs-o365.audit-*
+| WHERE @timestamp > NOW() - 60 days
+| EVAL address = REPLACE(TO_STRING(source.ip), """\.([0-9]+)$""", "[.]$1")
+| WHERE address == "149.88.98[.]71"
+| STATS events = COUNT(*), datasets = VALUES(event.dataset), apps = VALUES(service.name), users = VALUES(user.name),
+        actions = VALUES(event.action), outcomes = VALUES(event.outcome), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY address

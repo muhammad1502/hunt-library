@@ -1,0 +1,25 @@
+title: Progress Request Of The Linux/VC2 Bot
+id: e4501a73-8925-56fb-b783-6a731cbc76c0
+status: experimental
+description: Detects the plain HTTP requests with which the Linux/VC2 loader and bot report their progress and fetch their signed settings.
+references:
+  - https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html
+author: Muhammad Abdullah
+date: 2027-01-01
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+logsource:
+  category: proxy
+detection:
+  selection_progress:
+    cs-uri-stem|startswith:
+      - '/m/h-'
+      - '/m/boot-'
+      - '/m/cve-ok'
+  selection_settings:
+    cs-uri-stem: '/cfg.sig'
+  condition: 1 of selection_*
+falsepositives:
+  - Another product that serves a file with the same name
+level: high

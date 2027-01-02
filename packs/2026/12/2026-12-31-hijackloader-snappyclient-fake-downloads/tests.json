@@ -1,0 +1,388 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "app files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\HyperUtilliteProPluser\\resources\\app.pak",
+      "file.name": "app.pak",
+      "process.name": "explorer.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\electron.app.HyperUtillite"
+     }
+    ]
+   },
+   {
+    "name": "sideloading folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "file.path": "C:\\ProgramData\\system_dbg\\runtimestore.dat",
+      "file.name": "runtimestore.dat",
+      "process.name": "explorer.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "other Electron app",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\slack\\resources\\app.pak",
+      "file.name": "app.pak",
+      "process.name": "explorer.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "file.path": "C:\\Users\\ana\\AppData\\Local\\configapp\\settings.json",
+      "file.name": "settings.json",
+      "process.name": "explorer.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.registry-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "registry.path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Slack"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "slack.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\slack\\slack.exe",
+      "process.command_line": "slack.exe",
+      "process.parent.name": "explorer.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "cmd starts the renamed program",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "cmd.exe /d /s /c \"C:\\Users\\ana\\AppData\\Local\\Temp\\1798012345678\\Sys-Switch.exe\"",
+      "process.parent.name": "HyperUtillite.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "Sys-Switch.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\1798012345678\\Sys-Switch.exe",
+      "process.command_line": "C:\\Users\\ana\\AppData\\Local\\Temp\\1798012345678\\Sys-Switch.exe",
+      "process.parent.name": "cmd.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal installers",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "setup.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\is-AB12C.tmp\\setup.exe",
+      "process.command_line": "setup.exe",
+      "process.parent.name": "explorer.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "setup.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\Temp\\12345\\setup.exe",
+      "process.command_line": "setup.exe",
+      "process.parent.name": "explorer.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "cmd.exe",
+      "process.executable": "C:\\Windows\\System32\\cmd.exe",
+      "process.command_line": "cmd.exe /c dir",
+      "process.parent.name": "explorer.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "false library",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.library-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "dll.path": "C:\\Users\\ana\\AppData\\Local\\Temp\\1798012345678\\Qt5Network.dll",
+      "dll.name": "Qt5Network.dll",
+      "dll.code_signature.trusted": false,
+      "process.executable": "C:\\x\\a.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.library-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "dll.path": "C:\\ProgramData\\system_dbg\\Qt5Network.dll",
+      "dll.name": "Qt5Network.dll",
+      "dll.code_signature.trusted": false,
+      "process.executable": "C:\\x\\a.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "library in a program folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.library-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "dll.path": "C:\\Program Files\\OBS\\Qt5Network.dll",
+      "dll.name": "Qt5Network.dll",
+      "dll.code_signature.trusted": false,
+      "process.executable": "C:\\x\\a.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.library-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "dll.path": "C:\\ProgramData\\ExampleApp\\Qt5Network.dll",
+      "dll.name": "Qt5Network.dll",
+      "dll.code_signature.trusted": true,
+      "process.executable": "C:\\x\\a.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "temp file and shortcut",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "file.path": "C:\\Users\\ana\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\BIT3F2A.tmp",
+      "file.name": "BIT3F2A.tmp",
+      "process.name": "svchost.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "file.path": "C:\\Users\\ana\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\NetworkNode.lnk",
+      "file.name": "NetworkNode.lnk",
+      "process.name": "svchost.exe"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal shortcut and download",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "file.path": "C:\\Users\\ana\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\OneNote.lnk",
+      "file.name": "OneNote.lnk",
+      "process.name": "explorer.exe"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "file.path": "C:\\Windows\\SoftwareDistribution\\Download\\BIT77.tmp",
+      "file.name": "BIT77.tmp",
+      "process.name": "svchost.exe"
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "both ports",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "BScanner.exe",
+      "process.executable": "C:\\Users\\ana\\BScanner.exe",
+      "destination.port": 3333,
+      "destination.ip": "198.51.100.40"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "BScanner.exe",
+      "process.executable": "C:\\Users\\ana\\BScanner.exe",
+      "destination.port": 3334,
+      "destination.ip": "198.51.100.40"
+     }
+    ]
+   },
+   {
+    "name": "other injected program",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "viewer.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\tool\\viewer.exe",
+      "destination.port": 3333,
+      "destination.ip": "198.51.100.40"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "viewer.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\tool\\viewer.exe",
+      "destination.port": 3334,
+      "destination.ip": "198.51.100.40"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "local development and a server tool",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "code.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\Programs\\code\\code.exe",
+      "destination.port": 3333,
+      "destination.ip": "127.0.0.1"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "code.exe",
+      "process.executable": "C:\\Users\\ana\\AppData\\Local\\Programs\\code\\code.exe",
+      "destination.port": 3334,
+      "destination.ip": "10.0.0.4"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "app.exe",
+      "process.executable": "C:\\Program Files\\App\\app.exe",
+      "destination.port": 3333,
+      "destination.ip": "198.51.100.40"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.name": "viewer.exe",
+      "process.executable": "C:\\Users\\ana\\viewer.exe",
+      "destination.port": 443,
+      "destination.ip": "198.51.100.40"
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "hash of the installer",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.hash.sha256": "134c5c2a557ca9a59377b9a64fe2e74a41d9a60ae6168c75a92c64a2e5b5d6e9",
+      "process.executable": "C:\\Users\\ana\\Downloads\\versio_standart_4.12.04.exe"
+     }
+    ]
+   },
+   {
+    "name": "lookup and proxy request",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "source.ip": "10.0.0.8",
+      "dns.question.name": "@refang:hostanalytics[.]cc"
+     },
+     {
+      "_index": "logs-squid.log-*",
+      "source.ip": "10.0.0.8",
+      "url.domain": "@refang:www.nvidbroadcast[.]com"
+     },
+     {
+      "_index": "logs-endpoint.events.network-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "destination.ip": "@refang:31.7.63[.]250",
+      "destination.port": 3333
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal traffic",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "source.ip": "10.0.0.8",
+      "dns.question.name": "codec.example.test"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "win1",
+      "user.name": "ana",
+      "process.hash.sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "process.executable": "C:\\Windows\\explorer.exe"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+type,value,context,source,first_seen
+domain,r1.buberkuber[.]com,Control relay and settings,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,2026-12-19
+domain,r2.mooopook[.]biz,"Control relay, settings and downloads",https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,2026-12-19
+domain,dl.buberkuber[.]com,"Downloads, listed by URLhaus",https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,2026-12-29
+ipv4,77.90.185[.]224,Address trusted by the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+ipv4,103.47.145[.]224,Address trusted by the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+ipv4,103.47.145[.]182,"Address trusted by the bot, delivered a build to a honeypot",https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,2026-12-27
+ipv4,103.47.145[.]226,Address trusted by the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+ipv4,45.115.26[.]46,Address trusted by the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+ipv4,85.155.15[.]83,Address trusted by the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+ipv4,85.155.15[.]25,Address trusted by the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+ipv4,2.57.122[.]65,Address trusted by the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+sha256,3b9cd8d47e4ab9d19053eb870707cdb8d671aafd3c7ab40848420c738c4b1f73,Packed ARM bot from the victim device,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+sha256,27cc39dd989b29e8c516e9906bfcc377a677390dff4c84accb0be7d7619fa4d1,"The same bot, unpacked",https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+sha256,2db205a8dad08dedb9d7123466e94cdbe0afb1dcd2497d310efdcb83d25db2c8,"64-bit ARM build from a honeypot, same family with high confidence",https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+sha256,123190befab29eb8cbd19e897e37b20aa67bbca15677883811cac368acfa5154,64-bit x86 build from a public sandbox run,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-path,/var/lib/.httpd_cache,Hidden folder of the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-path,/root/.vc,Hidden folder of the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-path,/usr/local/bin/.vc,Hidden folder of the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-path,/var/tmp/.vc,Hidden folder of the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-path,/home/.vc,Hidden folder of the bot,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-path,/tmp/.wl,Loader downloaded again by the helper script,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-name,.kc.sh,Helper script started every minute,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-name,.vc2,File in /etc/cron.d,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-name,S99vc2,Script in /etc/init.d,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+file-name,.b.service,Systemd unit described as sshd,https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,
+url-path,/cfg.sig,"Signature of the bot settings, requested over HTTP",https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html,

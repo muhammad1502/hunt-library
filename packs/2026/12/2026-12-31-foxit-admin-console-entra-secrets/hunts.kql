@@ -1,0 +1,8 @@
+// H1: Foxit application signs in from a script or a new address
+(azure.signinlogs.properties.app_display_name : *oxit* or service.name : *oxit*) and not user.name : * and user_agent.original : (*python* or *aiohttp* or curl* or Go-http-client*)
+
+// H3: Application calls Microsoft Graph from a script
+service.id : * and url.path : (*v1.0* or *beta*) and user_agent.original : (*python* or *aiohttp* or curl* or Go-http-client*)
+
+// H4: Application adds credentials, permissions or roles
+azure.auditlogs.operation_name : ("Add service principal credentials" or "Add app role assignment to service principal" or "Add member to role" or "Add delegated permission grant" or Update*application*Certificates*) and not azure.auditlogs.properties.initiated_by.user.userPrincipalName : *

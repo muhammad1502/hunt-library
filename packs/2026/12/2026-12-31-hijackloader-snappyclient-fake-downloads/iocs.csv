@@ -1,0 +1,23 @@
+type,value,context,source,first_seen
+domain,k-litepackage[.]com,Fake download site,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,2026-12-18
+domain,klite-codec[.]com,Fake download site,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+domain,www.nvidbroadcast[.]com,Fake NVIDIA Broadcast site,https://isc.sans.edu/diary/rss/33666,2026-12-31
+domain,furni-works[.]cc,Hosts more files and controls ConfigApp.ClientQC.exe,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,2026-12-18
+domain,hostanalytics[.]cc,Control server of the first branch,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,2026-12-18
+ipv4,31.7.63[.]250,Control server on TCP ports 3333 and 3334,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+sha256,134c5c2a557ca9a59377b9a64fe2e74a41d9a60ae6168c75a92c64a2e5b5d6e9,Installer versio_standart_4.12.04.exe,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+sha256,77c2a8944b45d1af5bfdec5862934819293eba24918ae1c5f895b9d875b8fa34,False Qt5Network.dll,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+sha256,e10dab4cf90f22525a0f5152a31df65b037609ea00f76b826dd9a44e0b9a6f7a,ConfigApp.ClientQC.exe,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+sha256,aa48bbdf71e194322d220bc6631964c2278a9c345785d9687a2ae59bdbe31642,"ZIP archive with the installer, same file under several names",https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+sha256,5f45d0e2378a7490187ae49d193a384347753e1361a620bae1050dd6e4d42e8c,Second installer bitfocus_companion_3.05.12.exe,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-name,k_lite_codec_4.05.12[.]zip,Name of the ZIP archive,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-name,equalizer_apo_4.05.12[.]zip,Name of the ZIP archive,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-name,aitum_4.05.12[.]zip,Name of the ZIP archive,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-name,voicemeeter_4.05.12[.]zip,Name of the ZIP archive,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-name,nvidia_broadcast_4.05.12[.]zip,Name of the ZIP archive,https://isc.sans.edu/diary/rss/33666,
+file-path,C:\ProgramData\system_dbg\Qt5Network.dll,False library,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-path,C:\ProgramData\system_dbg\runtimestore.dat,File of the loader,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-path,C:\ProgramData\system_dbg\viewport.log,File of the loader,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-path,%LOCALAPPDATA%\HyperUtilliteProPluser\,Folder of the Electron app,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-path,%LOCALAPPDATA%\configapp\webview2-runtime-state.json,File of the second client,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,
+file-name,NetworkNode.lnk,Shortcut in the Startup folder,https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt,

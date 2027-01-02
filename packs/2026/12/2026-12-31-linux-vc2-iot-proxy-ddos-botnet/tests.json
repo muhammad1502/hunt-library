@@ -1,0 +1,465 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "copy and start-up",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "srv1",
+      "file.path": "/var/lib/.httpd_cache/sshd",
+      "process.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "srv1",
+      "file.path": "/var/lib/.httpd_cache/.kc.sh",
+      "process.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "srv1",
+      "file.path": "/etc/cron.d/.vc2",
+      "process.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-fim.event-*",
+      "host.name": "srv1",
+      "file.path": "/etc/init.d/S99vc2",
+      "process.executable": "/bin/sh"
+     }
+    ]
+   },
+   {
+    "name": "systemd unit",
+    "events": [
+     {
+      "_index": "logs-fim.event-*",
+      "host.name": "srv1",
+      "file.path": "/etc/systemd/system/.b.service",
+      "process.executable": "/bin/sh"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal start-up files",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "srv1",
+      "file.path": "/etc/cron.d/sysstat",
+      "process.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "srv1",
+      "file.path": "/etc/systemd/system/backup.service",
+      "process.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "srv1",
+      "file.path": "/var/lib/httpd/cache",
+      "process.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "srv1",
+      "file.path": "/root/.vimrc",
+      "process.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "srv1",
+      "file.path": "/home/ana/.vscode/settings.json",
+      "process.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.file-*",
+      "host.name": "srv1",
+      "file.path": "/usr/include/l.h",
+      "process.executable": "/bin/sh"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "copy in a hidden folder",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "sshd",
+      "process.executable": "/var/lib/.httpd_cache/sshd",
+      "process.command_line": "sshd",
+      "process.parent.executable": "/bin/sh"
+     }
+    ]
+   },
+   {
+    "name": "loader settings",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "sh",
+      "process.executable": "/bin/sh",
+      "process.command_line": "sh -c VC2_T=abc VC2_H=x sh /tmp/.wl",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "mount",
+      "process.executable": "/bin/mount",
+      "process.command_line": "mount --bind /root/.vc/.x /proc/812",
+      "process.parent.executable": "/bin/sh"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "real sshd and mounts",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "sshd",
+      "process.executable": "/usr/sbin/sshd",
+      "process.command_line": "/usr/sbin/sshd -D",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "sshd-session",
+      "process.executable": "/usr/lib/openssh/sshd-session",
+      "process.command_line": "sshd-session: ana",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "mount",
+      "process.executable": "/bin/mount",
+      "process.command_line": "mount --bind /srv/data /mnt/data",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "sh",
+      "process.executable": "/bin/sh",
+      "process.command_line": "sh /opt/app/kc.sh",
+      "process.parent.executable": "/bin/sh"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "four ports closed",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "iptables",
+      "process.executable": "/usr/sbin/iptables",
+      "process.command_line": "iptables -I INPUT -p tcp --dport 23 -j DROP",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "iptables",
+      "process.executable": "/usr/sbin/iptables",
+      "process.command_line": "iptables -I INPUT -p tcp --dport 2323 -j DROP",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "iptables",
+      "process.executable": "/usr/sbin/iptables",
+      "process.command_line": "iptables -I INPUT -p tcp --dport 5555 -j DROP",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "iptables",
+      "process.executable": "/usr/sbin/iptables",
+      "process.command_line": "iptables -I INPUT -p tcp --dport 6379 -j DROP",
+      "process.parent.executable": "/bin/sh"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "one rule by an administrator",
+    "events": [
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "iptables",
+      "process.executable": "/usr/sbin/iptables",
+      "process.command_line": "iptables -I INPUT -p tcp --dport 23 -j DROP",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "iptables",
+      "process.executable": "/usr/sbin/iptables",
+      "process.command_line": "iptables -I INPUT -p tcp --dport 443 -j ACCEPT",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "iptables",
+      "process.executable": "/usr/sbin/iptables",
+      "process.command_line": "iptables -A INPUT -p tcp --dport 8023 -j DROP",
+      "process.parent.executable": "/bin/sh"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.name": "iptables",
+      "process.executable": "/usr/sbin/iptables",
+      "process.command_line": "iptables -A INPUT -p tcp --dport 23750 -j DROP",
+      "process.parent.executable": "/bin/sh"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "certificate and hash",
+    "events": [
+     {
+      "_index": "logs-network_traffic.tls-*",
+      "source.ip": "10.0.9.7",
+      "destination.port": 9001,
+      "tls.server.issuer": "CN=VC2 Internal CA"
+     },
+     {
+      "_index": "logs-endpoint.events.process-*",
+      "host.name": "srv1",
+      "process.hash.sha256": "3b9cd8d47e4ab9d19053eb870707cdb8d671aafd3c7ab40848420c738c4b1f73"
+     }
+    ]
+   },
+   {
+    "name": "lookup and trusted address",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "source.ip": "10.0.9.7",
+      "dns.question.name": "@refang:r1.buberkuber[.]com"
+     },
+     {
+      "_index": "logs-fortinet_fortigate.log-*",
+      "source.ip": "10.0.9.7",
+      "destination.ip": "@refang:77.90.185[.]224",
+      "destination.port": 9001
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal traffic",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "source.ip": "10.0.9.7",
+      "dns.question.name": "time.example.test"
+     },
+     {
+      "_index": "logs-network_traffic.tls-*",
+      "source.ip": "10.0.9.7",
+      "tls.server.issuer": "CN=Example Internal CA"
+     },
+     {
+      "_index": "logs-fortinet_fortigate.log-*",
+      "source.ip": "10.0.9.7",
+      "destination.ip": "203.0.113.9",
+      "destination.port": 443
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "steps of an infection",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "10.0.9.7",
+      "url.path": "/cfg",
+      "user_agent.original": "Wget/1.21"
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "10.0.9.7",
+      "url.path": "/cfg.sig",
+      "user_agent.original": "Wget/1.21"
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "10.0.9.7",
+      "url.path": "/m/h-ab12cd-rok",
+      "user_agent.original": "Wget/1.21"
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "10.0.9.7",
+      "url.path": "/m/h-ab12cd-lp",
+      "user_agent.original": "Wget/1.21"
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "10.0.9.7",
+      "url.path": "/m/boot-ab12cd-2",
+      "user_agent.original": "Wget/1.21"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "other paths",
+    "events": [
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "10.0.9.8",
+      "url.path": "/cfg"
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "10.0.9.8",
+      "url.path": "/m/home"
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "10.0.9.8",
+      "url.path": "/mobile/boot"
+     },
+     {
+      "_index": "logs-network_traffic.http-*",
+      "source.ip": "10.0.9.8",
+      "url.path": "/config.sig"
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "telnet scan",
+    "events": [
+     {
+      "_index": "logs-fortinet_fortigate.log-*",
+      "source.ip": "10.0.9.7",
+      "_repeat": 60,
+      "destination.ip": "198.51.100.{n}",
+      "destination.port": 23
+     }
+    ]
+   },
+   {
+    "name": "gateway and relay port",
+    "events": [
+     {
+      "_index": "logs-fortinet_fortigate.log-*",
+      "source.ip": "10.0.9.7",
+      "destination.ip": "203.0.113.9",
+      "destination.port": 9001
+     },
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "source.ip": "10.0.9.7",
+      "dns.question.name": "@refang:eth.blockscout[.]com"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "administrator uses telnet",
+    "events": [
+     {
+      "_index": "logs-fortinet_fortigate.log-*",
+      "source.ip": "10.0.9.7",
+      "_repeat": 3,
+      "destination.ip": "198.51.100.{n}",
+      "destination.port": 23
+     }
+    ]
+   },
+   {
+    "name": "wallet user without the relay port",
+    "events": [
+     {
+      "_index": "logs-network_traffic.dns-*",
+      "source.ip": "10.0.4.4",
+      "dns.question.name": "@refang:eth.blockscout[.]com"
+     }
+    ]
+   }
+  ]
+ },
+ "H7": {
+  "hit": [
+   {
+    "name": "loader in a request",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "source.ip": "198.51.100.30",
+      "url.original": "/index.php?s=/index/x/invokefunction&a=VC2_T%3Dab12%20VC2_H%3Dx",
+      "url.path": "/index.php",
+      "url.query": "s=/index/x/invokefunction&a=VC2_T%3Dab12%20VC2_H%3Dx",
+      "http.response.status_code": 404
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "normal requests and one old exploit",
+    "events": [
+     {
+      "_index": "logs-nginx.access-*",
+      "source.ip": "198.51.100.31",
+      "url.original": "/index.php?s=shoes",
+      "url.path": "/index.php",
+      "url.query": "s=shoes"
+     },
+     {
+      "_index": "logs-nginx.access-*",
+      "source.ip": "198.51.100.32",
+      "url.original": "/SDK/webLanguage",
+      "url.path": "/SDK/webLanguage"
+     }
+    ]
+   }
+  ]
+ }
+}

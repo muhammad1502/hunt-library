@@ -1,0 +1,93 @@
+// H1: Folder, files and Run value of the Electron app
+FROM logs-endpoint.events.file-*, logs-endpoint.events.process-*, logs-endpoint.events.registry-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL path = REPLACE(TO_LOWER(COALESCE(registry.path, file.path, process.executable)), """\\""", "/")
+| EVAL signal = CASE(
+    path RLIKE """.*/appdata/local/hyperutilliteproplus[a-z]*/.*""", "Electron app",
+    path RLIKE """.*/programdata/system_dbg/.*""", "sideloading folder",
+    path RLIKE """.*/appdata/local/configapp/(webview2-runtime-state\.json|event-queue.*)""", "second client",
+    path RLIKE """.*/(configapp\.clientqc|versio_standart_[0-9.]+)\.exe""", "file name of the campaign",
+    path RLIKE """.*/currentversion/run/electron\.app\..*""", "Run value",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(path), programs = VALUES(process.name),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H2: Program started from a temp folder named after a timestamp
+FROM logs-endpoint.events.process-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL exe = REPLACE(TO_LOWER(process.executable), """\\""", "/"), cmd = REPLACE(TO_LOWER(process.command_line), """\\""", "/"),
+       parent = TO_LOWER(process.parent.name)
+| EVAL signal = CASE(
+    exe RLIKE """.*/temp/[0-9]{13}/[^/]+\.exe""", "program in the folder",
+    exe RLIKE """.*/cmd\.exe""" AND cmd RLIKE """.*/temp/[0-9]{13}/[^/]+\.exe.*""", "started through cmd.exe",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), programs = VALUES(process.executable), commands = VALUES(process.command_line),
+        parents = VALUES(process.parent.executable), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H3: Qt5Network.dll loaded from a temp or ProgramData folder
+FROM logs-endpoint.events.library-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL path = REPLACE(TO_LOWER(COALESCE(dll.path, file.path)), """\\""", "/")
+| WHERE path RLIKE """.*/(temp/[0-9]{13}|programdata/[^/]+)/qt5network\.dll"""
+| EVAL known_folder = CASE(path RLIKE """.*/(temp/[0-9]{13}|programdata/system_dbg)/.*""", 1, 0),
+       signed = CASE(dll.code_signature.trusted == true, 1, 0)
+| WHERE signed == 0
+| STATS loads = COUNT(*), known_folder = MAX(known_folder), paths = VALUES(dll.path), programs = VALUES(process.executable),
+        hashes = VALUES(dll.hash.sha256), first_seen = MIN(@timestamp) BY host.name, user.name
+| SORT known_folder DESC, first_seen
+
+// H4: BITS writes a shortcut to the Startup folder
+FROM logs-endpoint.events.file-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL path = REPLACE(TO_LOWER(file.path), """\\""", "/")
+| WHERE path LIKE "*/start menu/programs/startup/*"
+| EVAL signal = CASE(
+    path LIKE "*/networknode.lnk", "shortcut of the campaign",
+    path RLIKE """.*/bit[0-9a-z]+\.tmp""", "BITS temp file",
+    TO_LOWER(process.name) == "svchost.exe" AND path LIKE "*.lnk", "shortcut written by a service",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), paths = VALUES(file.path), programs = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name
+| SORT first_seen
+
+// H5: Program in a user folder connects to ports 3333 and 3334
+FROM logs-endpoint.events.network-*, logs-windows.sysmon_operational-*
+| WHERE @timestamp > NOW() - 30 days AND destination.port IN (3333, 3334)
+  AND NOT CIDR_MATCH(destination.ip, "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8")
+| EVAL exe = REPLACE(TO_LOWER(process.executable), """\\""", "/")
+| EVAL place = CASE(
+    exe RLIKE """.*/bscanner\.exe""", "BScanner.exe",
+    exe RLIKE """.:/(users|programdata)/.*""", "user or data folder",
+    null)
+| WHERE place IS NOT NULL
+| STATS connections = COUNT(*), ports = COUNT_DISTINCT(destination.port), port_list = VALUES(destination.port), places = VALUES(place),
+        addresses = VALUES(destination.ip), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, user.name, process.executable
+| WHERE ports == 2 OR places == "BScanner.exe"
+| SORT first_seen
+
+// H6: Published domains, address and hashes
+FROM logs-endpoint.events.*, logs-windows.sysmon_operational-*, logs-network_traffic.dns-*, logs-zscaler_zia.web-*, logs-squid.log-*, logs-panw.panos-*, logs-fortinet_fortigate.log-*
+| WHERE @timestamp > NOW() - 30 days
+| EVAL domain = REPLACE(TO_LOWER(COALESCE(dns.question.name, url.domain)), """\.([a-z]+)$""", "[.]$1"),
+       address = REPLACE(TO_STRING(destination.ip), """\.([0-9]+)$""", "[.]$1"),
+       sha256 = COALESCE(process.hash.sha256, dll.hash.sha256, file.hash.sha256)
+| EVAL signal = CASE(
+    domain RLIKE """(.*\.)?(k-litepackage\[\.\]com|klite-codec\[\.\]com|nvidbroadcast\[\.\]com)""", "fake download site",
+    domain RLIKE """(.*\.)?(furni-works\[\.\]cc|hostanalytics\[\.\]cc)""", "control server name",
+    address == "31.7.63[.]250", "control server address",
+    sha256 IN (
+      "134c5c2a557ca9a59377b9a64fe2e74a41d9a60ae6168c75a92c64a2e5b5d6e9",
+      "77c2a8944b45d1af5bfdec5862934819293eba24918ae1c5f895b9d875b8fa34",
+      "e10dab4cf90f22525a0f5152a31df65b037609ea00f76b826dd9a44e0b9a6f7a",
+      "aa48bbdf71e194322d220bc6631964c2278a9c345785d9687a2ae59bdbe31642",
+      "5f45d0e2378a7490187ae49d193a384347753e1361a620bae1050dd6e4d42e8c"), "file hash",
+    null)
+| WHERE signal IS NOT NULL
+| STATS events = COUNT(*), signals = VALUES(signal), names = VALUES(domain), files = VALUES(file.path), programs = VALUES(process.executable),
+        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY host.name, source.ip
+| SORT first_seen

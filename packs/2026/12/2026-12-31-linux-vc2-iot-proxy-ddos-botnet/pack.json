@@ -1,0 +1,61 @@
+{
+  "id": "2026-12-31-linux-vc2-iot-proxy-ddos-botnet",
+  "title": "Linux/VC2 botnet turns routers, cameras and Linux servers into proxies and DDoS nodes",
+  "date": "2026-12-31",
+  "published": "2027-01-01",
+  "severity": "high",
+  "severity_reason": "Gives the operator full control of the device, survives reboots, and its control server was live on 30 December.",
+  "summary": "A new bot for routers, cameras, DVRs and small Linux servers. It floods targets, relays traffic for others and gives a remote shell. Hunts cover its hidden folders, start-up entries, firewall changes, relay traffic, progress requests and exploits.",
+  "cves": [
+    "CVE-2014-8361",
+    "CVE-2017-17215",
+    "CVE-2018-10561",
+    "CVE-2018-10562",
+    "CVE-2018-20062",
+    "CVE-2021-36260",
+    "CVE-2024-12847"
+  ],
+  "malware": [
+    "Linux/VC2"
+  ],
+  "actors": [],
+  "attack": [
+    "T1078.001",
+    "T1110.001",
+    "T1190",
+    "T1595.002",
+    "T1059.004",
+    "T1053.003",
+    "T1543.002",
+    "T1037.004",
+    "T1564.001",
+    "T1564.013",
+    "T1036.005",
+    "T1027.002",
+    "T1685",
+    "T1686",
+    "T1102.001",
+    "T1571",
+    "T1496.002",
+    "T1498.001"
+  ],
+  "sources": [
+    {
+      "title": "MMD-074-2026 - Linux/VC2 - yet another ELF IoT botnet evolution",
+      "publisher": "MalwareMustDie",
+      "url": "https://blog.malwaremustdie.org/2026/12/mmd-074-2026-linuxvc2-yet-another-elf.html",
+      "published": "2026-12-31",
+      "tier": "primary"
+    }
+  ],
+  "platforms": [
+    "Linux",
+    "Network"
+  ],
+  "tags": [
+    "botnet",
+    "iot",
+    "ddos",
+    "proxy"
+  ]
+}

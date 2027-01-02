@@ -1,0 +1,17 @@
+// H1: Folder, files and Run value of the Electron app
+file.path : (*HyperUtilliteProPlus* or *ProgramData*system_dbg* or *configapp*webview2-runtime-state.json) or process.executable : (*HyperUtilliteProPlus* or *ProgramData*system_dbg* or *ConfigApp.ClientQC.exe or *versio_standart_*.exe)
+
+// H2: Program started from a temp folder named after a timestamp
+process.executable : (*Temp*Sys-Switch.exe or *Temp*ConfigApp.ClientQC.exe or *system_dbg*Sys-Switch.exe) or (process.name : "cmd.exe" and process.command_line : (*Temp*Sys-Switch.exe* or *Temp*ConfigApp.ClientQC.exe*))
+
+// H3: Qt5Network.dll loaded from a temp or ProgramData folder
+dll.path : (*Temp*Qt5Network.dll or *ProgramData*Qt5Network.dll) and not dll.code_signature.trusted : true
+
+// H4: BITS writes a shortcut to the Startup folder
+file.path : (*Startup*NetworkNode.lnk or *Startup*BIT*.tmp)
+
+// H5: Program in a user folder connects to ports 3333 and 3334
+destination.port : (3333 or 3334) and process.executable : (*BScanner.exe or *Users* or *ProgramData*) and not destination.ip : ("10.0.0.0/8" or "172.16.0.0/12" or "192.168.0.0/16" or "127.0.0.0/8")
+
+// H6: Published domains, address and hashes
+process.hash.sha256 : ("134c5c2a557ca9a59377b9a64fe2e74a41d9a60ae6168c75a92c64a2e5b5d6e9" or "77c2a8944b45d1af5bfdec5862934819293eba24918ae1c5f895b9d875b8fa34" or "e10dab4cf90f22525a0f5152a31df65b037609ea00f76b826dd9a44e0b9a6f7a" or "aa48bbdf71e194322d220bc6631964c2278a9c345785d9687a2ae59bdbe31642" or "5f45d0e2378a7490187ae49d193a384347753e1361a620bae1050dd6e4d42e8c") or dll.hash.sha256 : ("134c5c2a557ca9a59377b9a64fe2e74a41d9a60ae6168c75a92c64a2e5b5d6e9" or "77c2a8944b45d1af5bfdec5862934819293eba24918ae1c5f895b9d875b8fa34" or "e10dab4cf90f22525a0f5152a31df65b037609ea00f76b826dd9a44e0b9a6f7a" or "aa48bbdf71e194322d220bc6631964c2278a9c345785d9687a2ae59bdbe31642" or "5f45d0e2378a7490187ae49d193a384347753e1361a620bae1050dd6e4d42e8c") or file.hash.sha256 : ("134c5c2a557ca9a59377b9a64fe2e74a41d9a60ae6168c75a92c64a2e5b5d6e9" or "77c2a8944b45d1af5bfdec5862934819293eba24918ae1c5f895b9d875b8fa34" or "e10dab4cf90f22525a0f5152a31df65b037609ea00f76b826dd9a44e0b9a6f7a" or "aa48bbdf71e194322d220bc6631964c2278a9c345785d9687a2ae59bdbe31642" or "5f45d0e2378a7490187ae49d193a384347753e1361a620bae1050dd6e4d42e8c")

@@ -26,6 +26,7 @@ logs-o365.audit:
 logs-azure.signinlogs:
   azure.signinlogs.properties.user_principal_name: keyword
   azure.signinlogs.properties.app_display_name: keyword
+  azure.signinlogs.properties.resource_display_name: keyword
 logs-azure.auditlogs:
   azure.auditlogs.operation_name: keyword
   azure.auditlogs.properties.result_reason: keyword

@@ -1,0 +1,27 @@
+title: BITS Temp File Or NetworkNode Shortcut In Startup Folder
+id: a110fd5e-f135-56c8-84c2-23adda79e358
+status: experimental
+description: Detects a BITS temp file or the shortcut NetworkNode.lnk in the Startup folder. HijackLoader used BITS to create its autostart entry.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-31-HijackLoader-SnappyClient-activity.txt
+author: Muhammad Abdullah
+date: 2027-01-01
+tags:
+  - attack.persistence
+  - attack.t1547.001
+  - attack.t1197
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection_folder:
+    TargetFilename|contains: '\Start Menu\Programs\Startup\'
+  selection_bits:
+    TargetFilename|contains: '\Startup\BIT'
+    TargetFilename|endswith: '.tmp'
+  selection_link:
+    TargetFilename|endswith: '\NetworkNode.lnk'
+  condition: selection_folder and (selection_bits or selection_link)
+falsepositives:
+  - Software deployment that downloads to the Startup folder with BITS
+level: high

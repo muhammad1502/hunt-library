@@ -1,0 +1,439 @@
+{
+ "H1": {
+  "hit": [
+   {
+    "name": "python-requests with the stolen secret",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "@refang:149.88.98[.]71",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "Foxit sync from its usual address",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "203.0.113.5",
+      "user_agent.original": "node-fetch/1.0",
+      "event.outcome": "success",
+      "@timestamp": -50000
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "203.0.113.5",
+      "user_agent.original": "node-fetch/1.0",
+      "event.outcome": "success"
+     }
+    ]
+   },
+   {
+    "name": "other app and a person in a browser",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Backup Connector",
+      "azure.signinlogs.properties.app_display_name": "Backup Connector",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "203.0.113.5",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit SSO",
+      "azure.signinlogs.properties.app_display_name": "Foxit SSO",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "203.0.113.5",
+      "user_agent.original": "Mozilla/5.0",
+      "event.outcome": "success",
+      "user.name": "ana@example.test"
+     }
+    ]
+   }
+  ]
+ },
+ "H2": {
+  "hit": [
+   {
+    "name": "sweep across five services",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "198.51.100.20",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success",
+      "@timestamp": -90
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Azure Resource Manager",
+      "source.ip": "198.51.100.20",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success",
+      "@timestamp": -90
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Azure Key Vault",
+      "source.ip": "198.51.100.20",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success",
+      "@timestamp": -90
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Azure Storage",
+      "source.ip": "198.51.100.20",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success",
+      "@timestamp": -90
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Office 365 Exchange Online",
+      "source.ip": "198.51.100.20",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success",
+      "@timestamp": -90
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "sync only uses Graph",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "203.0.113.5",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success",
+      "_repeat": 40
+     }
+    ]
+   },
+   {
+    "name": "backup tool uses two services",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Backup Connector",
+      "azure.signinlogs.properties.app_display_name": "Backup Connector",
+      "azure.signinlogs.properties.resource_display_name": "Azure Storage",
+      "source.ip": "203.0.113.5",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Backup Connector",
+      "azure.signinlogs.properties.app_display_name": "Backup Connector",
+      "azure.signinlogs.properties.resource_display_name": "Azure Key Vault",
+      "source.ip": "203.0.113.5",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ]
+ },
+ "H3": {
+  "hit": [
+   {
+    "name": "directory read from a script",
+    "events": [
+     {
+      "_index": "logs-azure.graphactivitylogs-*",
+      "event.dataset": "azure.graphactivitylogs",
+      "service.id": "sp-foxit",
+      "source.ip": "198.51.100.20",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/v1.0/users",
+      "user_agent.original": "python-requests/2.34.2"
+     },
+     {
+      "_index": "logs-azure.graphactivitylogs-*",
+      "event.dataset": "azure.graphactivitylogs",
+      "service.id": "sp-foxit",
+      "source.ip": "198.51.100.20",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/v1.0/groups",
+      "user_agent.original": "python-requests/2.34.2"
+     },
+     {
+      "_index": "logs-azure.graphactivitylogs-*",
+      "event.dataset": "azure.graphactivitylogs",
+      "service.id": "sp-foxit",
+      "source.ip": "198.51.100.20",
+      "http.request.method": "POST",
+      "http.response.status_code": 200,
+      "url.path": "/beta/applications/1/addPassword",
+      "user_agent.original": "python-requests/2.34.2"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "sync client and a signed-in person",
+    "events": [
+     {
+      "_index": "logs-azure.graphactivitylogs-*",
+      "event.dataset": "azure.graphactivitylogs",
+      "service.id": "sp-foxit",
+      "source.ip": "198.51.100.20",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/v1.0/users",
+      "user_agent.original": "ExampleSync/3.1"
+     },
+     {
+      "_index": "logs-azure.graphactivitylogs-*",
+      "event.dataset": "azure.graphactivitylogs",
+      "source.ip": "198.51.100.20",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/v1.0/users",
+      "user_agent.original": "python-requests/2.34.2",
+      "user.id": "u1"
+     }
+    ]
+   }
+  ]
+ },
+ "H4": {
+  "hit": [
+   {
+    "name": "application grants itself more access",
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "azure.auditlogs.operation_name": "Add app role assignment to service principal",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.20"
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "azure.auditlogs.operation_name": "Add service principal credentials",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.20"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "administrator rotates a secret",
+    "esql_only": true,
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "azure.auditlogs.operation_name": "Add service principal credentials",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.20",
+      "azure.auditlogs.properties.initiated_by.user.userPrincipalName": "admin@example.test"
+     }
+    ]
+   },
+   {
+    "name": "other audit events",
+    "events": [
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "azure.auditlogs.operation_name": "Update user",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.20"
+     },
+     {
+      "_index": "logs-azure.auditlogs-*",
+      "azure.auditlogs.operation_name": "Update application",
+      "event.outcome": "success",
+      "source.ip": "198.51.100.20"
+     }
+    ]
+   }
+  ]
+ },
+ "H5": {
+  "hit": [
+   {
+    "name": "sign-in, then storage keys",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "198.51.100.20",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.activitylogs-*",
+      "event.dataset": "azure.activitylogs",
+      "source.ip": "198.51.100.20",
+      "event.action": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "event.outcome": "success"
+     }
+    ]
+   },
+   {
+    "name": "sign-in, then mail",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "198.51.100.20",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-o365.audit-*",
+      "event.dataset": "o365.audit",
+      "source.ip": "198.51.100.20",
+      "event.action": "MailItemsAccessed"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "different addresses",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "203.0.113.5",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.activitylogs-*",
+      "event.dataset": "azure.activitylogs",
+      "source.ip": "203.0.113.9",
+      "event.action": "MICROSOFT.COMPUTE/VIRTUALMACHINES/READ",
+      "event.outcome": "success"
+     }
+    ]
+   },
+   {
+    "name": "failed sign-in only",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "198.51.100.20",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "failure"
+     },
+     {
+      "_index": "logs-o365.audit-*",
+      "event.dataset": "o365.audit",
+      "source.ip": "198.51.100.20",
+      "event.action": "MailItemsAccessed"
+     }
+    ]
+   }
+  ]
+ },
+ "H6": {
+  "hit": [
+   {
+    "name": "published address",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "@refang:149.88.98[.]71",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success"
+     }
+    ]
+   }
+  ],
+  "miss": [
+   {
+    "name": "documentation address",
+    "events": [
+     {
+      "_index": "logs-azure.signinlogs-*",
+      "event.dataset": "azure.signinlogs",
+      "service.name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.app_display_name": "Foxit Directory Sync",
+      "azure.signinlogs.properties.resource_display_name": "Microsoft Graph",
+      "source.ip": "203.0.113.5",
+      "user_agent.original": "python-requests/2.34.2",
+      "event.outcome": "success"
+     },
+     {
+      "_index": "logs-azure.graphactivitylogs-*",
+      "event.dataset": "azure.graphactivitylogs",
+      "service.id": "sp-foxit",
+      "source.ip": "198.51.100.20",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+      "url.path": "/v1.0/users",
+      "user_agent.original": "python-requests/2.34.2"
+     }
+    ]
+   }
+  ]
+ }
+}
